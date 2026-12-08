@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tony Steeleyes</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tony Steeleyes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#2b170c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html, body { margin: 0; padding: 0; background: #2b170c; overflow: hidden; height: 100%; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; font-family: "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+  /* both canvases are pinned to the screen size in CSS pixels; the drawing buffers are bigger on dense screens */
+  #scene, #hud { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+  #hud { pointer-events: none; }
+  #ui { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; color: #fff7e6; }
+  #ui.play { display: none; }
+  #ui:not(.play) { background: linear-gradient(90deg, rgba(43,23,12,0.85), rgba(43,23,12,0.35) 62%, rgba(43,23,12,0.1)); }
+  #ui.dim { background: rgba(30,15,8,0.72); }
+  .panel { pointer-events: auto; text-align: center; max-width: 94vw; max-height: 94vh; padding: 2.4vh 3vw; box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: center; background: rgba(58,30,14,0.9); border-radius: 18px; border: 2px solid #c0603a; }
+  .panel.wide { width: 92vw; height: 92vh; }
+  .title { flex-direction: column; align-items: flex-start; background: none; border: none; width: 96vw; height: 96vh; justify-content: center; text-align: left; }
+  .logo { font-size: min(14vh, 8.5vw); margin: 0; font-weight: 900; letter-spacing: 0.01em; color: #ffd23f; line-height: 0.95;
+    text-shadow: 0.05em 0.05em 0 #c0603a, 0.1em 0.1em 0 #2a9d8f, 0 0 26px rgba(0,0,0,0.5); }
+  .logo small { display: block; font-size: 0.42em; color: #fff7e6; letter-spacing: 0.18em; text-shadow: 0.06em 0.06em 0 #c0603a; }
+  .tag { margin: 1.4vh 0 3vh; color: #9fe3d9; letter-spacing: 0.22em; text-transform: uppercase; font-size: 2.6vh; font-weight: 700; }
+  h2 { margin: 0 0 1.6vh; font-size: 5.2vh; color: #ffd23f; }
+  h3 { margin: 2.2vh 0 0.8vh; font-size: 3vh; color: #9fe3d9; text-align: left; letter-spacing: 0.08em; text-transform: uppercase; width: 100%; }
+  p { font-size: 3vh; line-height: 1.35; margin: 0.5vh 0 1.1vh; text-align: left; }
+  .menu { display: flex; flex-direction: column; gap: 1.4vh; align-items: stretch; min-width: 40vw; }
+  .row { display: flex; gap: 1.2vw; justify-content: center; margin-top: 1.4vh; flex-wrap: wrap; }
+  .menu .row { margin-top: 0; }
+  .menu .row button { flex: 1; }
+  button { font: inherit; color: #fff7e6; background: rgba(43,23,12,0.92); border: 2px solid #c0603a; border-radius: 12px;
+    padding: 1.4vh 2.2vw; font-size: 3.5vh; font-weight: 800; min-height: 8.5vh; cursor: pointer; }
+  button:active { background: #c0603a; }
+  button.go { background: #c0603a; border-color: #ffd23f; color: #fff; }
+  button.big { font-size: 4.4vh; display: flex; flex-direction: column; align-items: center; }
+  button small { font-size: 2.4vh; font-weight: 500; opacity: 0.85; margin-top: 0.3vh; }
+  .tiers { display: flex; gap: 2vw; width: 100%; justify-content: center; margin: 1vh 0; }
+  .tiers button { flex: 1; max-width: 28vw; min-height: 30vh; justify-content: center; }
+  .tiers button b { font-size: 4.6vh; color: #ffd23f; }
+  .ver { position: fixed; left: 2vw; bottom: 1.5vh; font-size: 2.2vh; opacity: 0.45; }
+  .credit { position: fixed; right: 2vw; bottom: 1.5vh; font-size: 2.4vh; opacity: 0.8; text-align: right; color: #ffe2a8; }
+  .scroll { overflow-y: auto; width: 100%; flex: 1; padding-right: 1vw; -webkit-overflow-scrolling: touch; touch-action: pan-y; text-align: left; }
+  .head { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 2vw; margin-bottom: 1vh; }
+  .head h2 { margin: 0; }
+  .head button { min-height: 7vh; font-size: 3vh; }
+  .set { display: flex; align-items: center; justify-content: space-between; gap: 2vw; padding: 0.9vh 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .set label { text-align: left; font-size: 3.3vh; display: flex; flex-direction: column; flex: 1; }
+  .set label small { font-size: 2.3vh; opacity: 0.65; font-weight: 400; }
+  .seg { display: flex; gap: 0.5vw; flex-wrap: wrap; justify-content: flex-end; max-width: 58vw; }
+  .seg button { font-size: 2.8vh; padding: 0.9vh 1.4vw; min-height: 6.6vh; border-radius: 9px; border-width: 1.5px; font-weight: 700; }
+  .seg button.on { background: #c0603a; border-color: #ffd23f; }
+  .words { font-size: 7vh; font-weight: 900; color: #ffd23f; margin: 0.5vh 0 0; text-align: center; }
+  .eng { font-size: 3vh; font-style: italic; color: #fff7e6; opacity: 0.9; margin: 0 0 0.4vh; text-align: center; }
+  .who { font-size: 2.3vh; color: #9fe3d9; margin: 0 0 1.8vh; text-align: center; letter-spacing: 0.08em; }
+  .big2 { font-size: 4.6vh; font-weight: 900; color: #fff; margin: 0.6vh 0; text-align: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 3vh; }
+  td { padding: 0.6vh 1vw; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  td.n { text-align: right; color: #ffd23f; font-weight: 800; }
+  .cols { display: flex; gap: 3vw; width: 100%; }
+  .cols > div { flex: 1; }
+  .key { color: #ffd23f; font-weight: 800; }
+  button { touch-action: manipulation; }
+  /* the iPhone version: held upright, ask to turn the phone sideways */
+  #turn { display: none; position: fixed; inset: 0; z-index: 50; background: #2b170c; color: #fff7e6; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; padding: 24px; }
+  body.tall #turn { display: flex; }
+  #turn b { font-size: 30px; color: #ffd23f; font-weight: 900; }
+  #turn span { font-size: 17px; opacity: 0.85; max-width: 320px; line-height: 1.4; }
+  #turn svg { width: 120px; height: 120px; animation: tip 2.4s ease-in-out infinite; }
+  @keyframes tip { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+  @media (prefers-reduced-motion: reduce) { #turn svg { animation: none; transform: rotate(-90deg); } }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<canvas id="hud"></canvas>
+<div id="ui"></div>
+<div id="turn"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="38" y="14" width="44" height="92" rx="9" fill="none" stroke="#ffd23f" stroke-width="6"/><circle cx="60" cy="94" r="4" fill="#ffd23f"/></svg><b>Turn your phone sideways</b><span>Tony Steeleyes plays in landscape. Turn off rotation lock if the game stays upright, and flip off silent mode to hear it. Tip: Share, then Add to Home Screen, plays it full screen.</span></div>
+<script src="app.js"></script>
+</body>
+</html>
