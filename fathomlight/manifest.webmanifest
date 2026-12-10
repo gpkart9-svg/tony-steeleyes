@@ -1,0 +1,16 @@
+{
+  "name": "Fathomlight",
+  "short_name": "Fathomlight",
+  "description": "A calm, endless deep-sea match-3 dive. No ads, no store, no account.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#021020",
+  "theme_color": "#04182c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
