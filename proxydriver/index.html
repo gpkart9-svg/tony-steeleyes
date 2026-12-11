@@ -55,6 +55,9 @@
   @keyframes tin { from { opacity: 0; transform: scale(0.92); } }
   .chat { left: 50%; bottom: calc(var(--sb) + 150px); transform: translateX(-50%); background: #fff; color: #1b2a36; padding: 7px 12px; border-radius: 14px; font-size: 14px; max-width: 46vw; opacity: 0; transition: opacity 0.3s; }
   .chat b { margin-right: 6px; color: var(--teal2); } .chat.show { opacity: 1; }
+  .chat img { width: 34px; height: 34px; border-radius: 50%; vertical-align: middle; margin-right: 8px; float: left; }
+  .chat.cameo { max-width: 62vw; } .chat.cameo b { display: block; color: #d6457f; }
+  .hale.cameo { background: rgba(238,95,149,0.12); border-color: rgba(238,95,149,0.45); } .hale.cameo b { color: #ee5f95; } .hale.cameo img { width: 44px; height: 44px; border-radius: 50%; flex: none; }
 
   /* speedometer, bottom centre */
   .speedo { left: 50%; bottom: var(--sb); transform: translateX(-50%); display: flex; align-items: flex-end; gap: 10px; }
@@ -63,6 +66,8 @@
   .spd { background: var(--glass); border-radius: 14px; padding: 4px 14px; text-align: center; line-height: 1; min-width: 70px; }
   .spd b { font-size: 40px; font-weight: 900; font-variant-numeric: tabular-nums; } .spd small { display: block; font-size: 10px; opacity: 0.8; letter-spacing: 0.1em; }
   .hud.over .spd b { color: var(--red); }
+  .lanechip { display: none; margin-top: 4px; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; color: #0b3b3a; background: #9ff0e6; border-radius: 8px; padding: 2px 6px; text-align: center; }
+  .hud.laneon .lanechip { display: block; }
   .allow { background: var(--glass); border: 1px solid rgba(46,196,182,0.7); color: #9ff0e6; border-radius: 10px; padding: 5px 9px; font-weight: 800; font-size: 13px; }
   .report { left: 50%; top: 22%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; color: var(--mag); font-weight: 900; font-size: 13px; letter-spacing: 0.08em; }
   .report svg { width: 34px; height: 34px; transform: rotate(-90deg); } .report circle { fill: none; stroke: rgba(255,61,242,0.25); stroke-width: 5; } .report circle.p { stroke: var(--mag); stroke-dasharray: 100.5; }
