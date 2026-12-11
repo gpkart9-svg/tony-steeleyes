@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0d1e">
+<title>Shelfbreak</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shelfbreak">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0d1e; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #eef; }
+  #scene, #hud { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #hud { z-index: 2; }
+  #ui { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+  #ui > .screen { position: absolute; inset: 0; pointer-events: auto; display: flex; flex-direction: column; align-items: center; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); box-sizing: border-box; touch-action: pan-y; }
+  .dim { background: rgba(6, 8, 22, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .fade { background: linear-gradient(180deg, rgba(6,8,22,0.55), rgba(6,8,22,0.15) 35%, rgba(6,8,22,0.15) 60%, rgba(6,8,22,0.75)); }
+  .logo { font-weight: 900; letter-spacing: 0.06em; font-size: clamp(44px, 11vw, 92px); line-height: 1; margin: 6vh 0 4px; text-align: center;
+    background: linear-gradient(180deg, #fff 0%, #ffe08a 45%, #ff8a5c 70%, #ee5f95 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 0 rgba(30, 10, 40, 0.65)) drop-shadow(0 0 22px rgba(255, 140, 120, 0.45)); }
+  .tag { font-size: 15px; opacity: 0.9; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 3vh; text-align: center; }
+  .menu { display: flex; flex-direction: column; gap: 10px; width: min(340px, 86vw); margin-top: auto; margin-bottom: 4vh; }
+  .landscape .menu { margin-top: 2vh; }
+  #ui > .screen.side { align-items: flex-start; padding-left: max(6vw, env(safe-area-inset-left)) !important; background: linear-gradient(90deg, rgba(6,8,22,0.8), rgba(6,8,22,0.35) 45%, rgba(6,8,22,0) 70%); }
+  .side .logo { text-align: left; margin-top: 8vh; font-size: clamp(44px, 7.5vw, 92px); }
+  .side .tag { text-align: left; }
+  .side .menu { margin-top: 3vh; }
+  .side > .muted { text-align: left !important; }
+  button { font: inherit; font-weight: 800; font-size: 17px; color: #fff; border: 0; border-radius: 14px; padding: 14px 18px; background: rgba(255,255,255,0.12);
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.18); cursor: pointer; touch-action: manipulation; }
+  button:active { transform: scale(0.97); }
+  button.main { background: linear-gradient(180deg, #ff8a6a, #ee5f95); box-shadow: 0 6px 18px rgba(238, 95, 149, 0.35); }
+  button.gold { background: linear-gradient(180deg, #ffd86a, #e9a43a); color: #2a1a05; }
+  button.small { font-size: 14px; padding: 8px 12px; border-radius: 10px; }
+  button:disabled { opacity: 0.4; }
+  button.sel { box-shadow: inset 0 0 0 2.5px #ffe08a; background: rgba(255, 224, 138, 0.16); }
+  .panel { width: min(820px, 100%); background: rgba(16, 18, 40, 0.82); border-radius: 18px; padding: 16px; box-sizing: border-box; box-shadow: 0 10px 40px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.08); }
+  h1 { font-size: 26px; margin: 4px 0 12px; } h2 { font-size: 18px; margin: 14px 0 8px; } h3 { font-size: 15px; margin: 8px 0 4px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .between { justify-content: space-between; }
+  .muted { opacity: 0.7; font-size: 14px; }
+  .lands { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .land { border-radius: 16px; padding: 14px; background: rgba(255,255,255,0.07); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 6px; }
+  .land.sel { box-shadow: inset 0 0 0 2.5px #ffe08a; }
+  .land .name { font-weight: 900; font-size: 19px; }
+  .land.locked { opacity: 0.5; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,0.14); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+  .tabs button { flex: 1; display: flex; align-items: center; gap: 8px; justify-content: center; padding: 8px; }
+  .tabs img { width: 34px; height: 34px; border-radius: 50%; }
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .slot, .item { border-radius: 12px; padding: 10px; background: rgba(255,255,255,0.06); font-size: 13px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.08); }
+  .slot .k, .item .k { font-size: 11px; opacity: 0.65; text-transform: uppercase; letter-spacing: 0.08em; }
+  .iname { font-weight: 800; font-size: 14px; }
+  .items { display: flex; flex-direction: column; gap: 8px; }
+  .item { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+  .item .acts { display: flex; gap: 6px; flex-shrink: 0; }
+  .up { color: #7cff9a; font-weight: 800; } .down { color: #ff8a8a; font-weight: 800; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; font-size: 14px; }
+  .set { display: grid; grid-template-columns: 1fr auto; gap: 10px 14px; align-items: center; font-size: 15px; }
+  .seg { display: inline-flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .seg button { font-size: 13px; padding: 8px 10px; border-radius: 10px; }
+  input[type=range] { width: 160px; }
+  .story { max-width: 640px; font-size: 18px; line-height: 1.5; margin: auto; text-align: center; }
+  .story p { margin: 0 0 16px; }
+  .big { font-size: 36px; font-weight: 900; text-align: center; margin: 4vh 0 6px; }
+  .cry { font-size: 30px; color: #ffd23f; font-weight: 900; text-align: center; }
+  .spark { color: #ffe08a; font-weight: 800; }
+  .help { font-size: 15px; line-height: 1.5; } .help li { margin-bottom: 4px; }
+  kbd { background: rgba(255,255,255,0.15); border-radius: 5px; padding: 1px 6px; font: 700 13px system-ui; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 28px; letter-spacing: 0.1em; z-index: 9; background: #0b0d1e; color: #ffe08a; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<canvas id="hud"></canvas>
+<div id="ui"></div>
+<div id="loading">SHELFBREAK</div>
+<script src="app.js"></script>
+</body>
+</html>
