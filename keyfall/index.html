@@ -129,7 +129,7 @@ pre.fmt{background:var(--bg2);border-radius:12px;padding:12px 14px;overflow-x:au
 .hand{margin-top:16px}
 .hand h3{font-size:18px;display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .tip{border-left:4px solid var(--acc);padding:6px 0 6px 14px;color:var(--ink);margin:14px 0;max-width:80ch}
-.chordgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.chordgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
 .chordgrid .card{padding:14px}
 .chordgrid h4{margin:0 0 2px;font-size:22px}
 .prog-cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr))}
@@ -1389,7 +1389,7 @@ function kbSVG(lo, hi, marks, o){
   for (const m of whites){
     const mk = marks[m];
     s += `<rect class="w" x="${X[m]}" y="0" width="${WW}" height="${WH}" rx="4" ${mk ? `style="fill:${soft[mk.c]}"` : ''}/>`;
-    if (m === 60 && o.middleC !== false) s += `<text x="${X[m] + WW/2}" y="${WH - 6}" font-size="11" fill="#9b3d2a">mid C</text>`;
+    if (m === 60 && o.middleC !== false && !mk) s += `<text x="${X[m] + WW/2}" y="${WH - 6}" font-size="11" fill="#9b3d2a">mid C</text>`;
   }
   for (let m = lo; m <= hi; m++) if (isBlack(m) && X[m-1] != null) {
     const mk = marks[m];
@@ -1604,7 +1604,7 @@ function renderChords(){
   const nameOfM = m => { const pc = mod(m, 12); const i = t.ints.findIndex(iv => mod(CH.root + iv, 12) === pc); return i >= 0 ? pretty(names[i]) : pretty(pcName(pc)); };
   const rhCards = inv.map((v, k) => {
     const f = rhFingers(v); const mk = {}; v.forEach((m, i) => mk[m] = {c:'rh', f: f[i], n: nameOfM(m)});
-    const lo = 60 + Math.min(0, Math.floor((v[0] - 60) / 12) * 12), hi = Math.max(83, v[v.length-1] + 1);
+    const lo = v[0] - 2, hi = Math.max(lo + 16, v[v.length-1] + 2);
     return `<div class="card"><h4>${invNames[k]}</h4><div class="muted small">${v.map(nameOfM).join(' ')} · fingers ${f.join('-')}</div>${kbSVG(lo, hi, mk, {h:120, label: invNames[k]})}<button class="btn sm" data-hear="${v.join(',')}" style="margin-top:8px">Hear</button></div>`;
   }).join('');
   // left-hand patterns
@@ -1618,10 +1618,10 @@ function renderChords(){
     {n: 'Full chord', d: 'All the notes together.', ns: tri.map((m, i) => [m, lhFingers(tri)[i]]), seq: tri},
     {n: 'Broken chord', d: 'Bottom, top, middle, top, one note per beat.', ns: [[r,5],[r+fifth,1]].concat(third != null ? [[r+third,3]] : []), seq: third != null ? [r, r+fifth, r+third, r+fifth] : [r, r+fifth, r, r+fifth], arp: 1},
   ];
+  const lhAll = lhPats.flatMap(p => p.ns.map(x => x[0])), lhLo = Math.min(...lhAll) - 2, lhHi = Math.max(...lhAll) + 2;
   const lhCards = lhPats.map(p => {
     const mk = {}; p.ns.forEach(([m, f]) => mk[m] = {c:'lh', f, n: nameOfM(m)});
-    const ms = p.ns.map(x => x[0]);
-    return `<div class="card"><h4>${p.n}</h4><div class="muted small">${esc(p.d)}${p.arp ? ' Play: ' + p.seq.map(nameOfM).join(' ') : ''}</div>${kbSVG(Math.min(...ms) - 4, Math.max(...ms) + 4, mk, {h:110, label: p.n, middleC: false})}<button class="btn sm" data-hear="${p.seq.join(',')}" data-arp="${p.arp ? 1 : ''}" style="margin-top:8px">Hear</button></div>`;
+    return `<div class="card"><h4>${p.n}</h4><div class="muted small">${esc(p.d)}${p.arp ? ' Play: ' + p.seq.map(nameOfM).join(' ') : ''}</div>${kbSVG(lhLo, lhHi, mk, {h:110, label: p.n, middleC: false})}<button class="btn sm" data-hear="${p.seq.join(',')}" data-arp="${p.arp ? 1 : ''}" style="margin-top:8px">Hear</button></div>`;
   }).join('');
   // diatonic chords in the major key of this root
   const keyName = ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'][CH.root];
@@ -1671,7 +1671,7 @@ function progData(){
   const keyName = minor ? MINOR_KEYS[PR.mkey] : MAJOR_KEYS[PR.key];
   const chords = p.rn.map(r => romanChord(r, keyName, minor ? 'minor' : 'major'));
   let prev = null;
-  const rh = chords.map(c => { const pcs = c.ints.map(i => mod(c.root + i, 12)); const v = nearestVoicing(pcs, prev, 67, 60, 76); prev = v; return v; });
+  const rh = chords.map(c => { const pcs = c.ints.map(i => mod(c.root + i, 12)); const v = nearestVoicing(pcs, prev, 65, 60, 76); prev = v; return v; });
   const segs = chords.map((c, i) => ({b: i * PR.bpc, len: PR.bpc, chord: c}));
   const lh = genLH(segs, PR.lh, 4, 4);
   return {p, minor, keyName, chords, rh, segs, lh};
