@@ -55,7 +55,12 @@
   .loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; background: rgba(255,255,255,0.88); text-align: center; font-weight: 800; }
   .loading .spin { font-size: 54px; animation: hop 0.6s infinite alternate ease-in-out; } .loading .fact { max-width: 360px; font-weight: 600; }
   @keyframes hop { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-16px) rotate(6deg); } }
+  button.walkies { background: linear-gradient(#e8ffe0, #a8e48a); }
+  .streak { display: flex; align-items: center; gap: 12px; background: #fff0e0; border-radius: 14px; padding: 10px 12px; margin: 10px 0; text-align: left; font-size: 14px; } .streak > b { font-size: 30px; white-space: nowrap; } .streak small { color: #6a7388; }
+  .today { display: flex; gap: 8px; } .today span { flex: 1; background: #eef6ff; border-radius: 12px; padding: 8px 10px; font-weight: 800; text-align: center; }
+  .hoodcard { background: #f6f8fb; border-radius: 16px; padding: 4px 12px 8px; margin: 12px 0; } .hoodcard h3 { margin-top: 10px; } .mis.done { background: #e4f4e0; color: #4a6a44; }
+  .finds { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; } .find { background: #f2f4f8; border-radius: 12px; padding: 8px 6px; text-align: center; font-size: 13px; } .find i { display: block; font-style: normal; font-size: 30px; } .find small { display: block; color: #6a7388; font-size: 11.5px; margin-top: 3px; } .find.got { background: #fff4d0; } .find.egg.got { background: #ffe0f4; }
   .flash { position: fixed; left: 50%; bottom: 14%; transform: translateX(-50%); background: rgba(20,24,40,0.85); color: #fff; padding: 10px 16px; border-radius: 14px; font-weight: 800; z-index: 9; }
 </style></head>
 <body><canvas id="scene"></canvas><canvas id="hud"></canvas><div id="ui"></div>
-<script src="app.js?v=1797433639"></script><script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function(){});</script></body></html>
+<script src="app.js?v=1797449908"></script><script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function(){});</script></body></html>
