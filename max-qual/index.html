@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1826">
+<meta name="format-detection" content="telephone=no">
+<title>Max Qual</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>:root{
+  --bg:#0c1826; --card:#132336; --card2:#1a2d43; --line:#263d56; --text:#eaf1f7; --muted:#8fa3b8;
+  --accent:#2fb99a; --accentT:#062a22; --gold:#f0bf55; --good:#5ccf8a; --warn:#f0bf55; --bad:#f07070;
+  --bar1:#2fb99a; --bar2:#5b8def; --bar3:#9a7cf0; --bar4:#f0bf55; --bar5:#e8794f; --bar6:#c95fa8; --bar7:#62c3e0;
+  --r:14px;
+}
+:root.light{
+  --bg:#eef3f7; --card:#ffffff; --card2:#f3f7fa; --line:#d6e0e8; --text:#132231; --muted:#5a6d80;
+  --accent:#178a72; --accentT:#ffffff; --gold:#a8730f; --good:#1d9a53; --warn:#a8730f; --bad:#cf3f3f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:6;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 14px 8px;
+  display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:19px;letter-spacing:.2px;display:flex;align-items:center;gap:9px}
+.logo{width:24px;height:24px;border-radius:7px;background:var(--accent);position:relative}
+.logo::after{content:"";position:absolute;left:5px;top:6px;border:7px solid transparent;border-bottom:7px solid var(--bg);border-top:0;width:0}
+.logo::before{content:"";position:absolute;left:7px;top:12px;width:10px;height:7px;background:var(--bg);border-radius:1px}
+.topbtns{margin-left:auto;display:flex;gap:6px}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
+.iconbtn svg{width:20px;height:20px;fill:var(--muted)}
+main{max-width:600px;margin:0 auto;padding:12px 14px 0}
+
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;padding:10px 2px;border-radius:9px;font-weight:650;color:var(--muted);font-size:15px}
+.modeSeg button.on{background:var(--accent);color:var(--accentT)}
+.typeSeg{margin-top:10px}
+.typeSeg button.on{background:var(--card2);color:var(--text);box-shadow:0 0 0 1px var(--line) inset}
+.modehint{font-size:13px;color:var(--muted);margin:7px 3px 0}
+.seg.mini{flex:0 0 auto;padding:2px;border-radius:10px;margin-left:8px}
+.seg.mini button{padding:8px 11px;font-size:13px;flex:0 0 auto}
+.seg.mini button.on{background:var(--card2);color:var(--text);box-shadow:0 0 0 1px var(--line) inset}
+.seg.mini.wide{margin:6px 0 8px;display:flex}
+.seg.mini.wide button{flex:1}
+.inner .seg.mini button.on,.sheet .seg.mini button.on{background:var(--accent);color:var(--accentT);box-shadow:none}
+
+.grp{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin:18px 2px 8px;font-weight:700}
+.lbl{font-size:13px;color:var(--muted);font-weight:650;margin:10px 2px 2px}
+.lbl small{font-weight:500}
+.field{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:9px 13px 10px;margin-bottom:10px}
+.field label{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--muted);font-weight:650;margin-bottom:3px}
+.field label small{font-weight:500}
+.inwrap{display:flex;align-items:center}
+.pre,.post{font-size:21px;color:var(--muted);font-weight:500}
+.pre{margin-right:3px}.post{margin-left:3px;font-size:17px}
+.field input{flex:1;min-width:0;width:100%;border:0;outline:0;background:none;color:var(--text);
+  font-size:25px;font-weight:650;font-variant-numeric:tabular-nums;padding:1px 0;font-family:inherit}
+.field input.txt{font-size:18px;font-weight:550}
+.field input::placeholder{color:var(--line)}
+.field:focus-within{border-color:var(--accent)}
+.field .sub{font-size:13px;color:var(--muted);margin-top:2px}
+.field .sub:empty{display:none}
+.field .sub.tight{margin-top:6px;font-size:14px;line-height:1.3}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px}
+.row2 .field input{font-size:22px}
+.row3 .field{padding:8px 10px}
+.row3 .field input{font-size:19px}
+.row3 .pre{font-size:17px}
+.row3 label{font-size:12px}
+.chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.chips button{flex:1;min-width:44px;border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:9px 0;font-size:14px;font-weight:650}
+.chips button.on{border-color:var(--accent);color:var(--accent)}
+.chips.small button{padding:6px 0;font-size:13px}
+.dtival{margin-left:auto;font-size:22px;color:var(--text);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:14px 0 4px;accent-color:var(--accent);height:28px}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 2px 6px}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+
+details.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:0 0 12px}
+details.card>summary{padding:13px 14px;font-weight:650;list-style:none;display:flex;align-items:center;gap:8px}
+details.card>summary b{margin-left:auto;color:var(--gold);font-variant-numeric:tabular-nums}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"▾";color:var(--muted);transition:transform .15s}
+details.card[open]>summary::after{transform:rotate(180deg)}
+.inner{padding:0 12px 12px}
+.inner .field{background:var(--card2)}
+.note{font-size:13px;color:var(--muted);margin:6px 2px;line-height:1.4}
+.note:empty{display:none}
+#assume{margin-top:4px}
+
+.result{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:14px 15px 10px;margin:16px 0 10px;scroll-margin-top:70px}
+.rhead{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.badge{margin-left:auto;font-size:11.5px;padding:3px 8px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:var(--text);letter-spacing:.3px}
+.badge:empty{display:none}
+.big{font-size:44px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:-.5px;line-height:1.1;margin:4px 0 2px}
+.rsub{font-size:15px;color:var(--text)}
+.rsub em{font-style:normal;color:var(--muted)}
+.flags{margin:8px 0 0}
+.flag{font-size:13.5px;padding:7px 10px;border-radius:10px;margin:6px 0;background:rgba(240,191,85,.12);color:var(--warn);border:1px solid rgba(240,191,85,.3)}
+.flag.bad{background:rgba(240,112,112,.12);color:var(--bad);border-color:rgba(240,112,112,.3)}
+.flag.info{background:rgba(47,185,154,.1);color:var(--accent);border-color:rgba(47,185,154,.28)}
+.kv4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 10px}
+.kv4 div{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:7px 10px}
+.kv4 span{display:block;font-size:12px;color:var(--muted);font-weight:650}
+.kv4 b{font-size:17px;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:12px;border-radius:7px;overflow:hidden;margin:4px 0 8px;background:var(--line)}
+.bar i{display:block;height:100%}
+.lines .l{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-top:1px solid var(--line);font-size:15px}
+.lines .l:first-child{border-top:0}
+.lines .l span{color:var(--muted);display:flex;align-items:center;gap:7px}
+.lines .l span i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.lines .l b{font-variant-numeric:tabular-nums;text-align:right}
+.lines .l b em{display:block;font-style:normal;font-size:12px;font-weight:500;color:var(--muted)}
+.lines .l.tot{border-top:2px solid var(--line)}
+.lines .l.tot span,.lines .l.tot b{color:var(--text);font-weight:800}
+.ratios{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0 4px}
+.ratios:empty{display:none}
+.ratio{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px;text-align:center}
+.ratio span{display:block;font-size:11.5px;color:var(--muted);font-weight:650}
+.ratio b{display:block;font-size:20px;font-variant-numeric:tabular-nums;margin-top:1px}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 8px;font-weight:650;font-size:15px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accentT)}
+.btn.danger{width:100%;margin:16px 0 4px;color:var(--bad)}
+.btn:active{transform:scale(.98)}
+.link{border:0;background:none;padding:6px 2px;font-size:15px;font-weight:700;color:var(--accent)}
+
+table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums;margin-bottom:6px}
+th{font-size:12px;color:var(--muted);text-align:right;padding:6px 5px;font-weight:650}
+td{text-align:right;padding:8px 5px;border-top:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tr.cur td{color:var(--gold);font-weight:700}
+td .up{color:var(--good)} td .dn{color:var(--bad)}
+.cmp th{text-align:right;cursor:pointer}
+.cmp th.on{color:var(--accent)}
+.cmp td.on{color:var(--gold);font-weight:700}
+.disclaimer{font-size:12px;color:var(--muted);text-align:center;margin:18px 10px 8px;line-height:1.4}
+
+.pin{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;align-items:center;gap:12px;
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card2);border-top:1px solid var(--line);
+  box-shadow:0 -6px 20px rgba(0,0,0,.25);transition:transform .2s}
+.pin.hide{transform:translateY(110%)}
+.pin span{display:block;font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.pin b{font-size:25px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.pin .pr{margin-left:auto;text-align:right}
+.pin .pr b{font-size:20px;color:var(--text)}
+
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:88vh;overflow-y:auto;background:var(--bg);
+  border-radius:18px 18px 0 0;padding:6px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s;max-width:640px;margin:0 auto}
+.sheet.on{transform:none}
+.shead{display:flex;align-items:center;justify-content:space-between;padding:10px 0 4px;position:sticky;top:0;background:var(--bg)}
+.shead b{font-size:18px}
+.saved{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.saved div{flex:1;min-width:0}
+.saved b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved small{color:var(--muted);font-size:12.5px}
+.saved button{border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:8px 11px;font-size:13px;font-weight:650}
+.saved button.del{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;
+  background:var(--text);color:var(--bg);padding:10px 16px;border-radius:20px;font-weight:650;font-size:14px;z-index:30;transition:all .2s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (min-width:900px){ body{padding-bottom:30px} .pin{display:none} }
+@media (min-width:1040px){ .top{padding-left:max(14px,calc(50vw - 576px));padding-right:max(14px,calc(50vw - 576px))} main{max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start} .colOut{position:sticky;top:64px;max-height:calc(100vh - 76px);overflow:auto;padding-bottom:16px} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo"></span>Max Qual</div>
+  <div class="topbtns">
+    <button class="iconbtn" id="openSaved" aria-label="Saved buyers"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>
+    <button class="iconbtn" id="openSettings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.6 4.9-1.9-.3a6.9 6.9 0 0 1-.6 1.5l1.1 1.6-1.6 1.6-1.6-1.1c-.5.3-1 .5-1.5.6l-.3 1.9h-2.4l-.3-1.9a6.9 6.9 0 0 1-1.5-.6l-1.6 1.1-1.6-1.6 1.1-1.6c-.3-.5-.5-1-.6-1.5l-1.9-.3v-2.4l1.9-.3c.1-.5.3-1 .6-1.5L4.9 7.4l1.6-1.6 1.6 1.1c.5-.3 1-.5 1.5-.6l.3-1.9h2.4l.3 1.9c.5.1 1 .3 1.5.6l1.6-1.1 1.6 1.6-1.1 1.6c.3.5.5 1 .6 1.5l1.9.3v2.4z"/></svg></button>
+  </div>
+</header>
+
+<main>
+<div class="colIn">
+  <div class="seg modeSeg" id="modeSeg">
+    <button data-mode="max">Max price</button>
+    <button data-mode="pay">Payment</button>
+    <button data-mode="fromPay">From payment</button>
+  </div>
+  <p class="modehint" id="modeHint"></p>
+
+  <div class="seg typeSeg" id="typeSeg">
+    <button data-type="conv">Conventional</button>
+    <button data-type="fha">FHA</button>
+    <button data-type="va">VA</button>
+  </div>
+
+  <!-- Buyer -->
+  <div class="grp">Buyer</div>
+  <div class="field">
+    <label for="buyer">Buyer name <small>(optional, for the snapshot)</small></label>
+    <input id="buyer" class="txt" data-bind="buyer" data-kind="text" autocomplete="off" placeholder="e.g. Jane and Sam">
+  </div>
+  <div class="field" data-modes="pay">
+    <label for="price">Purchase price</label>
+    <div class="inwrap"><span class="pre">$</span><input id="price" data-bind="price" data-kind="money" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+  </div>
+  <div class="field" data-modes="fromPay">
+    <label for="target">Target housing payment <small>(PITI + HOA, MI, Mello-Roos)</small></label>
+    <div class="inwrap"><span class="pre">$</span><input id="target" data-bind="target" data-kind="money" inputmode="decimal" autocomplete="off" placeholder="0"><span class="post">/mo</span></div>
+  </div>
+  <div class="field">
+    <label for="income">Gross income <small id="incomeOpt">(optional here, for ratios)</small></label>
+    <div class="inwrap"><span class="pre">$</span><input id="income" data-bind="income" data-kind="money" inputmode="decimal" autocomplete="off" placeholder="0">
+      <div class="seg mini" id="incSeg"><button data-u="yr">Year</button><button data-u="mo">Month</button></div>
+    </div>
+    <div class="sub" id="incomeSub"></div>
+  </div>
+  <div class="row2">
+    <div class="field">
+      <label for="debts">Other monthly debts</label>
+      <div class="inwrap"><span class="pre">$</span><input id="debts" data-bind="debts" data-kind="money" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+    </div>
+    <div class="field" data-types="conv">
+      <label for="fico">Credit score <small>(PMI)</small></label>
+      <div class="inwrap"><input id="fico" data-bind="s.fico" data-kind="int" inputmode="numeric" autocomplete="off" placeholder="740"></div>
+    </div>
+    <div class="field" data-types="fha va">
+      <label>Credit score</label>
+      <div class="sub tight" id="scoreNote"></div>
+    </div>
+  </div>
+
+  <!-- Loan -->
+  <div class="grp">Loan</div>
+  <div class="row2">
+    <div class="field">
+      <label for="rate">Rate</label>
+      <div class="inwrap"><input id="rate" data-bind="s.rate" data-kind="dec" inputmode="decimal" autocomplete="off" placeholder="0.000"><span class="post">%</span></div>
+    </div>
+    <div class="field">
+      <label for="term">Term</label>
+      <div class="inwrap"><input id="term" data-bind="s.term" data-kind="int" inputmode="numeric" autocomplete="off" placeholder="30"><span class="post">yr</span></div>
+      <div class="chips small" id="termChips"><button data-v="30">30</button><button data-v="20">20</button><button data-v="15">15</button></div>
+    </div>
+  </div>
+  <div class="field">
+    <label for="down">Down payment <small id="downSub"></small></label>
+    <div class="inwrap"><span class="pre" id="downPre">$</span><input id="down" data-kind="dec" inputmode="decimal" autocomplete="off" placeholder="0"><span class="post" id="downPost">%</span>
+      <div class="seg mini" id="downSeg"><button data-u="pct">%</button><button data-u="amt">$</button></div>
+    </div>
+    <div class="chips" id="downChips"></div>
+  </div>
+  <div class="field">
+    <label>Debt-to-income ratio <small>(back-end)</small><b class="dtival" id="dtiVal">50%</b></label>
+    <div class="chips" id="dtiChips"><button data-v="43">43%</button><button data-v="45">45%</button><button data-v="50">50%</button></div>
+    <input type="range" id="dtiRange" min="35" max="57" step="0.5">
+    <div class="sub" id="dtiNote"></div>
+  </div>
+
+  <!-- Assumptions -->
+  <details class="card" id="assume">
+    <summary>Riverside taxes, insurance and mortgage insurance</summary>
+    <div class="inner">
+      <div class="row2">
+        <div class="field">
+          <label for="taxPct">Property tax <small>(of price, yearly)</small></label>
+          <div class="inwrap"><input id="taxPct" data-bind="s.taxPct" data-kind="dec" inputmode="decimal" autocomplete="off"><span class="post">%</span></div>
+        </div>
+        <div class="field">
+          <label for="hoi">Insurance <small id="hoiLbl"></small></label>
+          <div class="inwrap"><span class="pre" id="hoiPre">$</span><input id="hoi" data-kind="dec" inputmode="decimal" autocomplete="off"><span class="post" id="hoiPost">%</span></div>
+          <div class="seg mini wide" id="hoiSeg"><button data-u="pct">% of price</button><button data-u="flat">$ / month</button></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="hoa">HOA <small>/mo</small></label><div class="inwrap"><span class="pre">$</span><input id="hoa" data-bind="s.hoa" data-kind="money" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>
+        <div class="field"><label for="mello">Mello-Roos <small>/mo</small></label><div class="inwrap"><span class="pre">$</span><input id="mello" data-bind="s.mello" data-kind="money" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>
+        <div class="field"><label for="flood">Flood <small>/mo</small></label><div class="inwrap"><span class="pre">$</span><input id="flood" data-bind="s.flood" data-kind="money" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>
+      </div>
+      <div data-types="conv">
+        <div class="lbl">Private mortgage insurance</div>
+        <div class="seg mini wide" id="pmiSeg"><button data-u="auto">Auto (LTV + score)</button><button data-u="off">Off</button><button data-u="custom">Custom</button></div>
+        <div class="field" id="pmiCustomWrap">
+          <label for="pmiCustom">PMI rate <small>(yearly, of loan)</small></label>
+          <div class="inwrap"><input id="pmiCustom" data-bind="s.pmiCustom" data-kind="dec" inputmode="decimal" autocomplete="off"><span class="post">%</span></div>
+        </div>
+        <p class="note" id="pmiNote"></p>
+      </div>
+      <div data-types="fha">
+        <p class="note">FHA: 1.75% upfront MIP is added to the loan. Annual MIP is 0.55% (0.50% at 5% or more down) on 30-year loans up to $726,200, and 0.75% / 0.70% above that; 15-year terms are lower. The max price stops at the county FHA limit, set in Settings.</p>
+      </div>
+      <div data-types="va">
+        <div class="lbl">VA funding fee</div>
+        <div class="seg mini wide" id="vaUseSeg"><button data-u="first">First use</button><button data-u="later">Subsequent use</button></div>
+        <label class="check"><input type="checkbox" id="vaExempt"> Exempt (service-connected disability)</label>
+        <p class="note">Fee is added to the loan: 2.15% first use (3.3% after) with under 5% down, 1.5% with 5% down, 1.25% with 10% down. No monthly mortgage insurance. VA's 41% DTI is a guide; residual income isn't figured here.</p>
+      </div>
+      <p class="note">Riverside County's base rate is 1% plus voter bonds, so most areas land near 1.1% to 1.25%. Check the parcel's tax rate area, and enter Mello-Roos or other special taxes above.</p>
+    </div>
+  </details>
+
+</div>
+<div class="colOut">
+  <!-- Result -->
+  <section class="result" id="result">
+    <div class="rhead">
+      <span id="rLabel">Max purchase price</span>
+      <span class="badge" id="rBadge"></span>
+    </div>
+    <div class="big" id="rBig">–</div>
+    <div class="rsub" id="rSub"></div>
+    <div class="flags" id="rFlags"></div>
+    <div class="kv4" id="rKv"></div>
+    <div class="bar" id="rBar"></div>
+    <div class="lines" id="rLines"></div>
+    <div class="ratios" id="rRatios"></div>
+  </section>
+
+  <div class="actions">
+    <button class="btn primary" id="shareImg">Share as image</button>
+    <button class="btn" id="shareTxt">Share text</button>
+    <button class="btn" id="copyTxt">Copy</button>
+    <button class="btn" id="saveBuyer">Save buyer</button>
+  </div>
+
+  <!-- What-ifs -->
+  <details class="card" id="whatif" open>
+    <summary>What ifs: rate and down payment</summary>
+    <div class="inner"><table id="rateTbl"></table><table id="downTbl"></table></div>
+  </details>
+
+  <details class="card" id="compare">
+    <summary>Conventional vs FHA vs VA</summary>
+    <div class="inner"><table id="cmpTbl" class="cmp"></table><p class="note" id="cmpNote"></p></div>
+  </details>
+
+  <details class="card" id="cash">
+    <summary>Cash to close <b id="cashSum"></b></summary>
+    <div class="inner">
+      <div class="row3">
+        <div class="field"><label for="ccPct">Closing costs <small>% of price</small></label><div class="inwrap"><input id="ccPct" data-bind="cc.ccPct" data-kind="dec" inputmode="decimal" autocomplete="off"><span class="post">%</span></div></div>
+        <div class="field"><label for="credit">Seller credits</label><div class="inwrap"><span class="pre">$</span><input id="credit" data-bind="cc.sellerCredit" data-kind="money" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>
+        <div class="field"><label for="emd">Deposit paid</label><div class="inwrap"><span class="pre">$</span><input id="emd" data-bind="cc.emd" data-kind="money" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="insM">Insurance <small>months</small></label><div class="inwrap"><input id="insM" data-bind="cc.insMonths" data-kind="int" inputmode="numeric" autocomplete="off"></div></div>
+        <div class="field"><label for="taxM">Tax reserve <small>months</small></label><div class="inwrap"><input id="taxM" data-bind="cc.taxMonths" data-kind="int" inputmode="numeric" autocomplete="off"></div></div>
+        <div class="field"><label for="intD">Interest <small>days</small></label><div class="inwrap"><input id="intD" data-bind="cc.interestDays" data-kind="int" inputmode="numeric" autocomplete="off"></div></div>
+      </div>
+      <div class="lines" id="cashLines"></div>
+    </div>
+  </details>
+
+  <details class="card" id="buyd">
+    <summary>Rate buydown</summary>
+    <div class="inner">
+      <div class="row2">
+        <div class="field"><label for="pts">Points paid</label><div class="inwrap"><input id="pts" data-bind="bd.points" data-kind="dec" inputmode="decimal" autocomplete="off"></div></div>
+        <div class="field"><label for="drop">Rate drop per point</label><div class="inwrap"><input id="drop" data-bind="bd.drop" data-kind="dec" inputmode="decimal" autocomplete="off"><span class="post">%</span></div></div>
+      </div>
+      <div class="lines" id="bdLines"></div>
+      <div class="lbl">Temporary 2-1 buydown <small>(buyer still qualifies at the note rate)</small></div>
+      <div class="lines" id="tbLines"></div>
+    </div>
+  </details>
+
+  <p class="disclaimer">Estimates only, not a commitment to lend. Taxes, insurance, mortgage insurance and closing costs are approximations; final figures depend on the property, credit and underwriting.</p>
+</div>
+</main>
+
+<!-- Pinned answer -->
+<div class="pin" id="pin">
+  <div><span id="pLabel">Max price</span><b id="pBig">–</b></div>
+  <div class="pr"><span id="pSubL">DTI</span><b id="pSub">–</b></div>
+</div>
+
+<!-- Sheets -->
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="savedSheet">
+  <div class="shead"><b>Saved buyers</b><button class="link" data-close>Done</button></div>
+  <p class="note">Saved on this phone only. Nothing leaves the device unless you share it.</p>
+  <div id="savedList"></div>
+</div>
+<div class="sheet" id="settingsSheet">
+  <div class="shead"><b>Settings</b><button class="link" data-close>Done</button></div>
+  <div class="lbl">On the snapshot</div>
+  <div class="field"><label for="loName">Your name</label><input id="loName" class="txt" data-bind="lo.name" data-kind="text" autocomplete="off"></div>
+  <div class="row2">
+    <div class="field"><label for="loNmls">NMLS #</label><input id="loNmls" class="txt" data-bind="lo.nmls" data-kind="text" autocomplete="off"></div>
+    <div class="field"><label for="loCo">Company</label><input id="loCo" class="txt" data-bind="lo.company" data-kind="text" autocomplete="off"></div>
+  </div>
+  <div class="row2">
+    <div class="field"><label for="loPhone">Phone</label><input id="loPhone" class="txt" data-bind="lo.phone" data-kind="text" inputmode="tel" autocomplete="off"></div>
+    <div class="field"><label for="loEmail">Email</label><input id="loEmail" class="txt" data-bind="lo.email" data-kind="text" inputmode="email" autocomplete="off"></div>
+  </div>
+  <div class="lbl">Loan limits (one unit, Riverside County)</div>
+  <div class="seg mini wide" id="limitSeg"><button data-u="2026">2026</button><button data-u="2027">2027</button></div>
+  <div class="row2">
+    <div class="field"><label for="confLimit">Conforming</label><div class="inwrap"><span class="pre">$</span><input id="confLimit" data-bind="s.confLimit" data-kind="money" inputmode="decimal" autocomplete="off"></div></div>
+    <div class="field"><label for="fhaLimit">FHA</label><div class="inwrap"><span class="pre">$</span><input id="fhaLimit" data-bind="s.fhaLimit" data-kind="money" inputmode="decimal" autocomplete="off"></div></div>
+  </div>
+  <p class="note">FHFA: $832,750 for 2026 and $855,400 for 2027 (Riverside County is at the baseline). FHA for Riverside County is $690,000 for 2026; HUD's 2027 county figure starts January 1, so check it and type it in.</p>
+  <div class="lbl">Look</div>
+  <div class="seg mini wide" id="themeSeg"><button data-u="auto">Match device</button><button data-u="dark">Dark</button><button data-u="light">Light</button></div>
+  <button class="btn danger" id="resetAll">Reset assumptions to defaults</button>
+  <p class="note">Max Qual 1.0. Works offline; the app has no internet access.</p>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="snapCanvas" width="1080" height="1350" hidden></canvas>
+<script>/* Max Qual math. Pure functions, no DOM. Works in the browser (window.MQ) and in Node (module.exports). */
+var MQ = (function () {
+  'use strict';
+
+  // Monthly principal and interest for a fully amortizing loan.
+  function pmt(ratePct, months, loan) {
+    if (!(loan > 0) || !(months > 0)) return 0;
+    var i = ratePct / 1200;
+    if (Math.abs(i) < 1e-12) return loan / months;
+    return loan * i / (1 - Math.pow(1 + i, -months));
+  }
+  // Loan amount that a given P&I payment supports.
+  function pv(ratePct, months, pay) {
+    if (!(pay > 0) || !(months > 0)) return 0;
+    var i = ratePct / 1200;
+    if (Math.abs(i) < 1e-12) return pay * months;
+    return pay * (1 - Math.pow(1 + i, -months)) / i;
+  }
+
+  // Borrower-paid monthly PMI, annual % of the loan. Rough market grid by LTV band and credit score.
+  // These are estimates only; the user can switch PMI off or type a quoted rate.
+  var PMI = {
+    bands: [85, 90, 95, 97],                       // LTV upper bound of each band
+    ficos: [760, 740, 720, 700, 680, 660, 640, 620],
+    rates: [
+      [0.17, 0.20, 0.24, 0.27, 0.33, 0.42, 0.47, 0.52],  // 80.01-85
+      [0.28, 0.37, 0.45, 0.53, 0.66, 0.84, 0.95, 1.06],  // 85.01-90
+      [0.38, 0.49, 0.60, 0.73, 0.89, 1.13, 1.27, 1.42],  // 90.01-95
+      [0.58, 0.70, 0.87, 1.04, 1.25, 1.50, 1.70, 1.86]   // 95.01-97
+    ]
+  };
+  function pmiRate(ltv, fico) {
+    if (!(ltv > 80.0000001)) return 0;
+    var b = 3, f = 7, k;
+    for (k = 0; k < PMI.bands.length; k++) if (ltv <= PMI.bands[k] + 1e-7) { b = k; break; }
+    for (k = 0; k < PMI.ficos.length; k++) if (fico >= PMI.ficos[k]) { f = k; break; }
+    return PMI.rates[b][f];
+  }
+
+  // FHA annual MIP (% per year), case numbers on or after March 20, 2023.
+  var FHA_BIG = 726200;
+  function fhaMip(base, ltv, termYears) {
+    var big = base > FHA_BIG;
+    if (termYears > 15) return big ? (ltv > 95 ? 0.75 : 0.70) : (ltv > 95 ? 0.55 : 0.50);
+    if (big) return ltv <= 78 ? 0.15 : (ltv <= 90 ? 0.40 : 0.65);
+    return ltv <= 90 ? 0.15 : 0.40;
+  }
+  var FHA_UFMIP = 1.75;
+
+  // VA funding fee (% of base loan), purchase.
+  function vaFee(downPct, firstUse, exempt) {
+    if (exempt) return 0;
+    if (downPct >= 10 - 1e-9) return 1.25;
+    if (downPct >= 5 - 1e-9) return 1.5;
+    return firstUse ? 2.15 : 3.3;
+  }
+
+  var MIN_DOWN = { conv: 3, fha: 3.5, va: 0 };
+
+  function defaults() {
+    return {
+      type: 'conv', rate: 6.65, term: 30,
+      downMode: 'pct', downPct: 5, downAmt: 30000,
+      taxPct: 1.15, hoiMode: 'pct', hoiPct: 0.35, hoiFlat: 150,
+      hoa: 0, mello: 0, flood: 0,
+      pmiMode: 'auto', pmiCustom: 0.5, fico: 740,
+      vaFirstUse: true, vaExempt: false,
+      confLimit: 855400, fhaLimit: 690000
+    };
+  }
+
+  function downFor(s, price) {
+    if (s.downMode === 'amt') return Math.max(0, Math.min(s.downAmt || 0, price));
+    return price * Math.max(0, Math.min(100, s.downPct || 0)) / 100;
+  }
+
+  // Everything about one price: loan, monthly housing parts, flags.
+  function breakdown(s, price) {
+    price = Math.max(0, price || 0);
+    var r = { price: price, type: s.type };
+    var down = downFor(s, price);
+    var base = Math.max(0, price - down);
+    var ltv = price > 0 ? base / price * 100 : 0;
+    var downPct = price > 0 ? down / price * 100 : 0;
+    var loan = base, miRate = 0, financed = 0, financedPct = 0, miMo = 0;
+    if (s.type === 'fha') {
+      financedPct = FHA_UFMIP;
+      financed = base * FHA_UFMIP / 100;
+      loan = base + financed;
+      miRate = base > 0 ? fhaMip(base, ltv, s.term) : 0;
+      miMo = loan * miRate / 100 / 12;
+    } else if (s.type === 'va') {
+      financedPct = vaFee(downPct, s.vaFirstUse, s.vaExempt);
+      financed = base * financedPct / 100;
+      loan = base + financed;
+    } else {
+      if (ltv > 80.0000001) {
+        if (s.pmiMode === 'auto') miRate = pmiRate(ltv, s.fico);
+        else if (s.pmiMode === 'custom') miRate = Math.max(0, s.pmiCustom || 0);
+      }
+      miMo = loan * miRate / 100 / 12;
+    }
+    var pi = pmt(s.rate, s.term * 12, loan);
+    var tax = price * (s.taxPct || 0) / 100 / 12;
+    var hoi = s.hoiMode === 'flat' ? (s.hoiFlat || 0) : price * (s.hoiPct || 0) / 100 / 12;
+    var hoa = s.hoa || 0, mello = s.mello || 0, flood = s.flood || 0;
+    r.down = down; r.downPct = downPct; r.base = base; r.loan = loan; r.ltv = ltv;
+    r.financed = financed; r.financedPct = financedPct; r.miRate = miRate;
+    r.pi = pi; r.tax = tax; r.hoi = hoi; r.mi = miMo; r.hoa = hoa; r.mello = mello; r.flood = flood;
+    r.housing = pi + tax + hoi + miMo + hoa + mello + flood;
+    r.flags = flagsFor(s, r);
+    return r;
+  }
+
+  function flagsFor(s, r) {
+    var f = [];
+    if (r.price <= 0) return f;
+    var minDown = MIN_DOWN[s.type];
+    if (r.downPct < minDown - 1e-7) f.push({ k: 'down', bad: true, t: (s.type === 'fha' ? 'FHA' : 'Conventional') + ' needs at least ' + minDown + '% down.' });
+    if (s.type === 'conv' && r.base > s.confLimit) f.push({ k: 'jumbo', bad: true, t: 'Jumbo: loan is over the ' + fmt0(s.confLimit) + ' conforming limit. Jumbo rates, DTI and down payment rules differ.' });
+    if (s.type === 'fha' && r.base > s.fhaLimit) f.push({ k: 'fhalimit', bad: true, t: 'Over the ' + fmt0(s.fhaLimit) + ' FHA limit for the county (base loan).' });
+    if (s.type === 'conv' && r.ltv > 80.0000001 && s.pmiMode === 'off') f.push({ k: 'pmioff', t: 'PMI is switched off, but LTV is over 80%.' });
+    if (s.type === 'conv' && r.ltv > 95.0000001 && r.ltv <= 97.0000001) f.push({ k: 'ltv97', t: 'Over 95% LTV: conventional allows this mainly for first-time buyers or HomeReady/Home Possible.' });
+    return f;
+  }
+  function fmt0(x) { return '$' + Math.round(x).toLocaleString('en-US'); }
+
+  // Largest price whose total housing payment is <= target (bisection; housing rises with price).
+  function priceForHousing(s, target) {
+    if (!(target > 0)) return 0;
+    if (breakdown(s, 0).housing > target) return 0;
+    var lo = 0, hi = 100000, guard = 0;
+    while (breakdown(s, hi).housing <= target && guard++ < 60) { lo = hi; hi *= 2; }
+    for (var k = 0; k < 80; k++) {
+      var mid = (lo + hi) / 2;
+      if (breakdown(s, mid).housing <= target) lo = mid; else hi = mid;
+    }
+    return Math.floor(lo + 1e-6);
+  }
+
+  // Highest price whose base loan stays within a loan limit.
+  function priceAtLimit(s, limit) {
+    if (s.downMode === 'amt') return limit + (s.downAmt || 0);
+    var d = Math.max(0, Math.min(99.99, s.downPct || 0)) / 100;
+    return Math.floor(limit / (1 - d));
+  }
+
+  // Mode 1: income (monthly), other debts, DTI % -> max price.
+  function maxPrice(s, incomeMo, debts, dti) {
+    var target = incomeMo * dti / 100 - (debts || 0);
+    var price = priceForHousing(s, target);
+    var capped = false;
+    if (s.type === 'fha' && s.capFha !== false) {
+      var lim = priceAtLimit(s, s.fhaLimit);
+      if (price > lim) { price = lim; capped = true; }
+    }
+    var r = breakdown(s, price);
+    r.target = target; r.capped = capped;
+    r.income = incomeMo; r.debts = debts || 0; r.dtiTarget = dti;
+    ratios(r, incomeMo, debts);
+    r.incomeNeeded = (r.housing + r.debts) / (dti / 100);
+    if (s.type === 'conv') r.confPrice = priceAtLimit(s, s.confLimit);
+    return r;
+  }
+
+  // Mode 2: price -> payment, plus income needed at the DTI.
+  function atPrice(s, price, incomeMo, debts, dti) {
+    var r = breakdown(s, price);
+    r.income = incomeMo || 0; r.debts = debts || 0; r.dtiTarget = dti;
+    ratios(r, incomeMo, debts);
+    r.incomeNeeded = (r.housing + r.debts) / (dti / 100);
+    if (s.type === 'conv') r.confPrice = priceAtLimit(s, s.confLimit);
+    return r;
+  }
+
+  // Mode 3: target housing payment -> price, and income needed at the DTI.
+  function fromPayment(s, payment, incomeMo, debts, dti) {
+    var price = priceForHousing(s, payment);
+    var capped = false;
+    if (s.type === 'fha' && s.capFha !== false) {
+      var lim = priceAtLimit(s, s.fhaLimit);
+      if (price > lim) { price = lim; capped = true; }
+    }
+    var r = breakdown(s, price);
+    r.capped = capped; r.target = payment;
+    r.income = incomeMo || 0; r.debts = debts || 0; r.dtiTarget = dti;
+    ratios(r, incomeMo, debts);
+    r.incomeNeeded = (payment + r.debts) / (dti / 100);
+    if (s.type === 'conv') r.confPrice = priceAtLimit(s, s.confLimit);
+    return r;
+  }
+
+  function ratios(r, incomeMo, debts) {
+    if (incomeMo > 0) {
+      r.front = r.housing / incomeMo * 100;
+      r.back = (r.housing + (debts || 0)) / incomeMo * 100;
+    } else { r.front = NaN; r.back = NaN; }
+  }
+
+  // Cash to close estimate.
+  // c: { ccPct, ccFlat, insMonths, taxMonths, interestDays, sellerCredit, emd }
+  function cashToClose(s, r, c) {
+    var closing = (c.ccPct || 0) / 100 * r.price + (c.ccFlat || 0);
+    var hoiYear = s.hoiMode === 'flat' ? (s.hoiFlat || 0) * 12 : r.price * (s.hoiPct || 0) / 100;
+    var insPrepaid = hoiYear / 12 * (c.insMonths || 0);
+    var taxReserve = r.tax * (c.taxMonths || 0);
+    var interest = r.loan * s.rate / 100 / 365 * (c.interestDays || 0);
+    var prepaids = insPrepaid + taxReserve + interest;
+    var credit = c.sellerCredit || 0;
+    var total = r.down + closing + prepaids - credit;
+    return {
+      down: r.down, closing: closing, insPrepaid: insPrepaid, taxReserve: taxReserve, interest: interest,
+      prepaids: prepaids, credit: credit, total: Math.max(0, total),
+      emd: c.emd || 0, afterEmd: Math.max(0, total - (c.emd || 0))
+    };
+  }
+
+  // Permanent buydown: points paid for a lower rate.
+  function buydown(s, r, points, dropPerPoint) {
+    var newRate = Math.max(0, s.rate - points * dropPerPoint);
+    var cost = r.loan * points / 100;
+    var newPi = pmt(newRate, s.term * 12, r.loan);
+    var save = r.pi - newPi;
+    return { newRate: newRate, cost: cost, newPi: newPi, save: save, breakeven: save > 0 ? cost / save : Infinity };
+  }
+
+  // Temporary 2-1 buydown (or 1-0): payment gap funded up front, usually by the seller.
+  function tempBuydown(s, r, steps) {
+    var total = 0, rows = [];
+    for (var y = 0; y < steps; y++) {
+      var rate = Math.max(0, s.rate - (steps - y));
+      var p = pmt(rate, s.term * 12, r.loan);
+      rows.push({ year: y + 1, rate: rate, pi: p, save: r.pi - p });
+      total += (r.pi - p) * 12;
+    }
+    return { rows: rows, cost: total };
+  }
+
+  return {
+    pmt: pmt, pv: pv, pmiRate: pmiRate, fhaMip: fhaMip, vaFee: vaFee, MIN_DOWN: MIN_DOWN, PMI: PMI,
+    defaults: defaults, breakdown: breakdown, priceForHousing: priceForHousing, priceAtLimit: priceAtLimit,
+    maxPrice: maxPrice, atPrice: atPrice, fromPayment: fromPayment,
+    cashToClose: cashToClose, buydown: buydown, tempBuydown: tempBuydown
+  };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = MQ;
+</script>
+<script>/* Max Qual app: three solve modes, Conventional/FHA/VA, what-ifs, cash to close, buydowns, snapshots, saved buyers. */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var qa = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var KEY = 'maxqual.v1', SAVED = 'maxqual.saved.v1';
+  var LIMITS = { '2026': { conf: 832750, fha: 690000 }, '2027': { conf: 855400, fha: null } };
+  var bridge = window.MaxQualAndroid || null;
+
+  function fresh() {
+    var s = MQ.defaults();
+    return {
+      mode: 'max', buyer: '', incUnit: 'yr', income: 120000, debts: 650, price: 650000, target: 4000, dti: 50,
+      s: s,
+      cc: { ccPct: 2, insMonths: 12, taxMonths: 3, interestDays: 15, sellerCredit: 0, emd: 0 },
+      bd: { points: 1, drop: 0.25 },
+      lo: { name: '', nmls: '', company: '', phone: '', email: '' },
+      limitYear: '2027', theme: 'auto', downBy: { conv: 5, fha: 3.5, va: 0 }
+    };
+  }
+  var st = fresh();
+  function merge(dst, src) {
+    for (var k in src) {
+      if (src[k] && typeof src[k] === 'object' && !Array.isArray(src[k]) && dst[k] && typeof dst[k] === 'object') merge(dst[k], src[k]);
+      else if (src[k] !== undefined) dst[k] = src[k];
+    }
+    return dst;
+  }
+  try { var saved0 = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved0) merge(st, saved0); } catch (e) {}
+  var saveT = null;
+  function save() { clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }, 250); }
+
+  // ---------- formatting ----------
+  function num(v) {
+    if (v == null) return NaN;
+    v = String(v).replace(/[^0-9.\-]/g, '');
+    if (v === '' || v === '-' || v === '.') return NaN;
+    return parseFloat(v);
+  }
+  function money(x, dec) {
+    if (!isFinite(x)) return '–';
+    dec = dec || 0;
+    var r = Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    return (x < 0 ? '-$' : '$') + r;
+  }
+  function m0(x) { return money(Math.round(x)); }
+  function pct(x, d) { return isFinite(x) ? x.toFixed(d == null ? 1 : d) + '%' : '–'; }
+  function grp(x) { return Math.round(x).toLocaleString('en-US'); }
+  function trimN(x, d) { return String(parseFloat(Number(x).toFixed(d))); }
+  function get(path) { var p = path.split('.'), o = st; for (var i = 0; i < p.length; i++) o = o == null ? undefined : o[p[i]]; return o; }
+  function set(path, v) { var p = path.split('.'), o = st; for (var i = 0; i < p.length - 1; i++) o = o[p[i]]; o[p[p.length - 1]] = v; }
+  function show(v, kind) {
+    if (v === '' || v == null || (typeof v === 'number' && !isFinite(v))) return '';
+    if (kind === 'text') return v;
+    if (kind === 'money') return grp(v) === '0' && v === 0 ? '0' : (Math.round(v * 100) % 100 ? Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : grp(v));
+    if (kind === 'int') return String(Math.round(v));
+    return trimN(v, 4);
+  }
+
+  // ---------- inputs ----------
+  function incomeMo() { var v = st.income || 0; return st.incUnit === 'yr' ? v / 12 : v; }
+  qa('[data-bind]').forEach(function (el) {
+    var path = el.getAttribute('data-bind'), kind = el.getAttribute('data-kind');
+    el.setAttribute('enterkeyhint', 'done');
+    el.addEventListener('input', function () {
+      if (kind === 'text') set(path, el.value);
+      else {
+        var n = num(el.value);
+        if (path === 's.term' || path === 's.fico') { if (!(n > 0)) return; if (path === 's.term') n = Math.min(40, n); }
+        set(path, isFinite(n) ? n : 0);
+      }
+      if (path === 's.confLimit' || path === 's.fhaLimit') st.limitYear = 'custom';
+      update();
+    });
+    el.addEventListener('blur', function () { if (kind !== 'text') el.value = show(get(path), kind); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter') el.blur(); });
+  });
+  function fillInputs() {
+    qa('[data-bind]').forEach(function (el) {
+      if (document.activeElement === el) return;
+      el.value = show(get(el.getAttribute('data-bind')), el.getAttribute('data-kind'));
+    });
+    var d = $('down'); if (document.activeElement !== d) d.value = st.s.downMode === 'amt' ? show(st.s.downAmt, 'money') : trimN(st.s.downPct, 3);
+    var h = $('hoi'); if (document.activeElement !== h) h.value = st.s.hoiMode === 'flat' ? show(st.s.hoiFlat, 'money') : trimN(st.s.hoiPct, 4);
+    $('vaExempt').checked = !!st.s.vaExempt;
+  }
+  $('down').addEventListener('input', function () {
+    var n = num($('down').value); n = isFinite(n) ? n : 0;
+    if (st.s.downMode === 'amt') st.s.downAmt = n; else { st.s.downPct = n; st.downBy[st.s.type] = n; }
+    update();
+  });
+  $('down').addEventListener('blur', function () { fillInputs(); });
+  $('hoi').addEventListener('input', function () {
+    var n = num($('hoi').value); n = isFinite(n) ? n : 0;
+    if (st.s.hoiMode === 'flat') st.s.hoiFlat = n; else st.s.hoiPct = n;
+    update();
+  });
+  $('hoi').addEventListener('blur', function () { fillInputs(); });
+  $('vaExempt').addEventListener('change', function () { st.s.vaExempt = $('vaExempt').checked; update(); });
+
+  function segBind(id, attr, getter, setter) {
+    qa('#' + id + ' button').forEach(function (b) {
+      b.addEventListener('click', function () { setter(b.getAttribute(attr)); fillInputs(); update(); });
+    });
+    segSync[id] = function () { var v = String(getter()); qa('#' + id + ' button').forEach(function (b) { b.classList.toggle('on', b.getAttribute(attr) === v); }); };
+  }
+  var segSync = {};
+  segBind('modeSeg', 'data-mode', function () { return st.mode; }, function (v) { st.mode = v; });
+  segBind('typeSeg', 'data-type', function () { return st.s.type; }, function (v) {
+    st.s.type = v;
+    if (st.s.downMode === 'pct') st.s.downPct = st.downBy[v] != null ? st.downBy[v] : MQ.MIN_DOWN[v];
+  });
+  segBind('incSeg', 'data-u', function () { return st.incUnit; }, function (u) {
+    if (u === st.incUnit) return;
+    st.income = u === 'mo' ? Math.round(st.income / 12 * 100) / 100 : Math.round(st.income * 12);
+    st.incUnit = u;
+  });
+  segBind('downSeg', 'data-u', function () { return st.s.downMode; }, function (u) {
+    if (u === st.s.downMode) return;
+    var r = currentResult();
+    if (u === 'amt') st.s.downAmt = Math.round(r && r.price ? r.down : st.s.downAmt);
+    else if (r && r.price) st.s.downPct = Math.round(r.downPct * 100) / 100;
+    st.s.downMode = u;
+  });
+  segBind('hoiSeg', 'data-u', function () { return st.s.hoiMode; }, function (u) { st.s.hoiMode = u; });
+  segBind('pmiSeg', 'data-u', function () { return st.s.pmiMode; }, function (u) { st.s.pmiMode = u; });
+  segBind('vaUseSeg', 'data-u', function () { return st.s.vaFirstUse ? 'first' : 'later'; }, function (u) { st.s.vaFirstUse = u === 'first'; });
+  segBind('limitSeg', 'data-u', function () { return st.limitYear; }, function (u) {
+    st.limitYear = u; st.s.confLimit = LIMITS[u].conf; if (LIMITS[u].fha) st.s.fhaLimit = LIMITS[u].fha;
+  });
+  segBind('themeSeg', 'data-u', function () { return st.theme; }, function (u) { st.theme = u; theme(); });
+
+  qa('#termChips button').forEach(function (b) { b.addEventListener('click', function () { st.s.term = +b.getAttribute('data-v'); fillInputs(); update(); }); });
+  qa('#dtiChips button').forEach(function (b) { b.addEventListener('click', function () { st.dti = +b.getAttribute('data-v'); update(); }); });
+  $('dtiRange').addEventListener('input', function () { st.dti = +$('dtiRange').value; update(); });
+
+  function downChips() {
+    var opts = st.s.type === 'va' ? [0, 5, 10, 20] : st.s.type === 'fha' ? [3.5, 5, 10, 20] : [3, 5, 10, 20];
+    var html = '';
+    if (st.s.downMode === 'pct') opts.forEach(function (o) { html += '<button data-v="' + o + '"' + (Math.abs(st.s.downPct - o) < 1e-9 ? ' class="on"' : '') + '>' + o + '%</button>'; });
+    $('downChips').innerHTML = html;
+    qa('#downChips button').forEach(function (b) { b.addEventListener('click', function () { st.s.downPct = +b.getAttribute('data-v'); st.downBy[st.s.type] = st.s.downPct; fillInputs(); update(); }); });
+  }
+
+  // ---------- compute ----------
+  function scen(type, over) {
+    var s = JSON.parse(JSON.stringify(st.s));
+    if (type) {
+      if (type !== s.type && s.downMode === 'pct' && st.downBy[type] != null) s.downPct = st.downBy[type];
+      s.type = type;
+      if (s.downMode === 'pct' && s.downPct < MQ.MIN_DOWN[type]) s.downPct = MQ.MIN_DOWN[type];
+    }
+    if (over) for (var k in over) s[k] = over[k];
+    return s;
+  }
+  function solve(s, mode) {
+    mode = mode || st.mode;
+    var inc = incomeMo(), debts = st.debts || 0, dti = st.dti;
+    if (mode === 'max') return MQ.maxPrice(s, inc, debts, dti);
+    if (mode === 'pay') return MQ.atPrice(s, st.price || 0, inc, debts, dti);
+    return MQ.fromPayment(s, st.target || 0, inc, debts, dti);
+  }
+  var last = null;
+  function currentResult() { return last; }
+
+  // ---------- render ----------
+  var COLORS = ['--bar1', '--bar2', '--bar3', '--bar4', '--bar5', '--bar6', '--bar7'];
+  function cssv(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function line(label, value, sub, color, cls) {
+    return '<div class="l' + (cls ? ' ' + cls : '') + '"><span>' + (color ? '<i style="background:var(' + color + ')"></i>' : '') + label + '</span><b>' + value + (sub ? '<em>' + sub + '</em>' : '') + '</b></div>';
+  }
+  function miLabel(r) {
+    return r.type === 'fha' ? 'FHA MIP' : r.type === 'va' ? 'Mortgage insurance' : 'PMI';
+  }
+  function parts(r) {
+    var p = [
+      ['Principal & interest', r.pi, pct(st.s.rate, 3) + ', ' + st.s.term + ' yr'],
+      ['Property tax', r.tax, pct(st.s.taxPct, 2) + ' yearly'],
+      ['Homeowners insurance', r.hoi, st.s.hoiMode === 'flat' ? 'flat' : pct(st.s.hoiPct, 2) + ' yearly'],
+      [miLabel(r), r.mi, r.mi > 0 ? pct(r.miRate, 2) + ' yearly' : (r.type === 'va' ? 'none on VA' : r.ltv <= 80 ? '80% LTV or less' : st.s.pmiMode === 'off' ? 'switched off' : '')]
+    ];
+    if (r.hoa) p.push(['HOA', r.hoa, '']);
+    if (r.mello) p.push(['Mello-Roos / CFD', r.mello, '']);
+    if (r.flood) p.push(['Flood insurance', r.flood, '']);
+    return p;
+  }
+  var TYPE_NAME = { conv: 'Conventional', fha: 'FHA', va: 'VA' };
+  var MODE_HINT = {
+    max: 'Income, debts and DTI give the highest price the buyer qualifies for.',
+    pay: 'Enter a list price to see the full monthly payment and the income it takes.',
+    fromPay: 'Pick a monthly housing payment to see the price it buys and the income needed.'
+  };
+
+  function update() {
+    save();
+    document.body.setAttribute('data-mode', st.mode);
+    qa('[data-modes]').forEach(function (el) { el.style.display = el.getAttribute('data-modes').split(' ').indexOf(st.mode) >= 0 ? '' : 'none'; });
+    qa('[data-types]').forEach(function (el) { el.style.display = el.getAttribute('data-types').split(' ').indexOf(st.s.type) >= 0 ? '' : 'none'; });
+    for (var k in segSync) segSync[k]();
+    $('modeHint').textContent = MODE_HINT[st.mode];
+    $('incomeOpt').textContent = st.mode === 'max' ? '' : '(optional, for ratios)';
+    var inc = incomeMo();
+    $('incomeSub').textContent = inc > 0 ? (st.incUnit === 'yr' ? m0(inc) + ' a month' : m0(inc * 12) + ' a year') : '';
+    $('scoreNote').textContent = st.s.type === 'fha' ? 'No score-based MI on FHA' : 'No monthly MI on VA';
+    $('downPre').style.display = st.s.downMode === 'amt' ? '' : 'none';
+    $('downPost').style.display = st.s.downMode === 'pct' ? '' : 'none';
+    $('hoiPre').style.display = st.s.hoiMode === 'flat' ? '' : 'none';
+    $('hoiPost').textContent = st.s.hoiMode === 'flat' ? '/mo' : '%';
+    $('hoiLbl').textContent = st.s.hoiMode === 'flat' ? '(monthly)' : '(of price, yearly)';
+    $('pmiCustomWrap').style.display = st.s.pmiMode === 'custom' ? '' : 'none';
+    downChips();
+    qa('#termChips button').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-v') === st.s.term); });
+    qa('#dtiChips button').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-v') === st.dti); });
+    $('dtiRange').value = st.dti;
+    $('dtiVal').textContent = trimN(st.dti, 1) + '%';
+    $('dtiNote').textContent = st.s.type === 'conv' && st.dti > 50 ? 'Conventional tops out at 50% DTI through DU/LP.'
+      : st.s.type === 'va' && st.dti > 41 ? 'Over VA\'s 41% guide: residual income has to carry it.'
+      : st.s.type === 'fha' && st.dti > 50 ? 'FHA can go to about 57% with an AUS approval and strong factors.' : '';
+
+    var s = scen();
+    var r = solve(s);
+    last = r;
+    renderResult(r);
+    renderWhatIfs(r);
+    renderCompare();
+    renderCash(r);
+    renderBuydown(r);
+  }
+
+  function renderResult(r) {
+    var inc = incomeMo();
+    var label, big, sub = '';
+    if (st.mode === 'max') {
+      label = 'Max purchase price'; big = r.price > 0 ? m0(r.price) : '$0';
+      sub = r.price > 0 ? m0(r.housing) + '/mo housing <em>at ' + trimN(st.dti, 1) + '% DTI</em>' : (inc > 0 ? 'Debts already use up the DTI. Lower debts or raise the DTI.' : 'Enter the buyer\'s gross income.');
+    } else if (st.mode === 'pay') {
+      label = 'Monthly housing payment'; big = r.price > 0 ? money(r.housing, 0) : '$0';
+      sub = r.price > 0 ? 'Income needed at ' + trimN(st.dti, 1) + '%: <b>' + m0(r.incomeNeeded) + '/mo</b> <em>(' + m0(r.incomeNeeded * 12) + '/yr)</em>' : 'Enter a purchase price.';
+    } else {
+      label = 'Purchase price'; big = r.price > 0 ? m0(r.price) : '$0';
+      sub = st.target > 0 ? 'Income needed at ' + trimN(st.dti, 1) + '%: <b>' + m0(r.incomeNeeded) + '/mo</b> <em>(' + m0(r.incomeNeeded * 12) + '/yr)</em>' : 'Enter a target monthly payment.';
+    }
+    $('rLabel').textContent = label; $('rBig').textContent = big; $('rSub').innerHTML = sub;
+    $('rBadge').textContent = TYPE_NAME[r.type] + ' · ' + st.s.term + ' yr';
+
+    var flags = r.flags.slice();
+    if (r.capped) flags.unshift({ bad: true, t: 'Capped at the ' + m0(st.s.fhaLimit) + ' FHA loan limit. Income alone would support ' + m0(MQ.priceForHousing(scen(), st.mode === 'max' ? r.target : st.target)) + '.' });
+    if (r.type === 'conv' && r.confPrice && r.price > 0 && r.base <= st.s.confLimit && r.confPrice - r.price < 60000) flags.push({ info: true, t: 'Stays conforming up to a ' + m0(r.confPrice) + ' price at this down payment.' });
+    if (st.mode === 'fromPay' && r.price > 0 && st.target - r.housing > 5) flags.push({ info: true, t: 'Payment comes to ' + money(r.housing, 0) + '; mortgage insurance steps up at the next LTV band.' });
+    if (st.mode !== 'max' && inc > 0 && r.back > st.dti + 1e-9) flags.push({ bad: true, t: 'Back-end DTI is ' + pct(r.back) + ', over the ' + trimN(st.dti, 1) + '% target. Income short by ' + m0(r.incomeNeeded - inc) + '/mo.' });
+    $('rFlags').innerHTML = r.price > 0 ? flags.map(function (f) { return '<div class="flag' + (f.bad ? ' bad' : f.info ? ' info' : '') + '">' + f.t + '</div>'; }).join('') : '';
+
+    if (!(r.price > 0)) { $('rKv').innerHTML = ''; $('rBar').innerHTML = ''; $('rLines').innerHTML = ''; $('rRatios').innerHTML = ''; pin(r, label, big); return; }
+    var kv = [['Price', m0(r.price)], ['Loan amount', m0(r.loan) + (r.financed > 0 ? '' : '')],
+      ['Down payment', m0(r.down) + ' (' + trimN(r.downPct, 2) + '%)'], ['LTV', pct(r.ltv, 2)]];
+    $('rKv').innerHTML = kv.map(function (x) { return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('');
+    var p = parts(r), tot = r.housing, bar = '', lines = '';
+    p.forEach(function (x, i) {
+      if (x[1] > 0) bar += '<i style="width:' + (x[1] / tot * 100) + '%;background:var(' + COLORS[i] + ')"></i>';
+      lines += line(x[0], money(x[1], 0), x[2], COLORS[i]);
+    });
+    if (r.financed > 0) lines += line(r.type === 'fha' ? 'Upfront MIP (in loan)' : 'VA funding fee (in loan)', m0(r.financed), pct(r.financedPct, 2) + ' of ' + m0(r.base));
+    lines += line('Total housing', money(r.housing, 0), '', null, 'tot');
+    $('rBar').innerHTML = bar; $('rLines').innerHTML = lines;
+    if (inc > 0) {
+      var cls = function (v, lim) { return v <= lim + 1e-9 ? 'good' : v <= lim + 5 ? 'warn' : 'bad'; };
+      $('rRatios').innerHTML = '<div class="ratio"><span>Front-end</span><b>' + pct(r.front) + '</b></div>' +
+        '<div class="ratio"><span>Back-end</span><b class="' + cls(r.back, st.dti) + '">' + pct(r.back) + '</b></div>' +
+        '<div class="ratio"><span>Income</span><b>' + m0(inc) + '</b></div>';
+    } else $('rRatios').innerHTML = '';
+    pin(r, label, big);
+  }
+  function pin(r, label, big) {
+    $('pLabel').textContent = st.mode === 'max' ? 'Max price' : st.mode === 'pay' ? 'Housing payment' : 'Price';
+    $('pBig').textContent = big;
+    var inc = incomeMo();
+    if (st.mode === 'max') { $('pSubL').textContent = 'Payment'; $('pSub').textContent = r.price > 0 ? money(r.housing, 0) : '–'; }
+    else if (inc > 0) { $('pSubL').textContent = 'Back-end DTI'; $('pSub').textContent = pct(r.back); $('pSub').className = r.back <= st.dti + 1e-9 ? 'good' : 'bad'; return; }
+    else { $('pSubL').textContent = 'Income needed'; $('pSub').textContent = r.price > 0 ? m0(r.incomeNeeded * 12) + '/yr' : '–'; }
+    $('pSub').className = '';
+  }
+
+  function renderWhatIfs(r) {
+    var base = st.s.rate, key = st.mode === 'pay' ? 'housing' : 'price';
+    var head = '<tr><th>Rate</th><th>' + (key === 'price' ? 'Price' : 'Payment') + '</th><th>Change</th></tr>';
+    var rows = '';
+    [-1, -0.5, -0.25, 0, 0.25, 0.5, 1].forEach(function (d) {
+      var rate = base + d; if (rate <= 0) return;
+      var x = solve(scen(null, { rate: rate }));
+      var v = x[key], diff = v - r[key];
+      var good = key === 'price' ? diff > 0 : diff < 0;
+      rows += '<tr' + (d === 0 ? ' class="cur"' : '') + '><td>' + trimN(rate, 3) + '%</td><td>' + m0(v) + (key === 'housing' ? '/mo' : '') + '</td><td>' +
+        (d === 0 ? 'current' : '<span class="' + (good ? 'up' : 'dn') + '">' + (diff >= 0 ? '+' : '') + m0(diff) + '</span>') + '</td></tr>';
+    });
+    $('rateTbl').innerHTML = head + rows;
+    var downs = st.s.type === 'va' ? [0, 5, 10, 20] : st.s.type === 'fha' ? [3.5, 5, 10, 20] : [3, 5, 10, 20];
+    var cur = r.downPct, h2 = '<tr><th>Down</th><th>' + (key === 'price' ? 'Price' : 'Payment') + '</th><th>Cash down</th></tr>', rows2 = '';
+    var seen = false;
+    downs.forEach(function (dp) {
+      var x = solve(scen(null, { downMode: 'pct', downPct: dp }));
+      var isCur = st.s.downMode === 'pct' && Math.abs(st.s.downPct - dp) < 1e-9; if (isCur) seen = true;
+      rows2 += '<tr' + (isCur ? ' class="cur"' : '') + '><td>' + dp + '%' + (dp === 20 && st.s.type === 'conv' ? ' <small>no PMI</small>' : '') + '</td><td>' + m0(x[key]) + (key === 'housing' ? '/mo' : '') + '</td><td>' + m0(x.down) + '</td></tr>';
+    });
+    if (!seen && r.price > 0) rows2 = '<tr class="cur"><td>' + trimN(cur, 2) + '% (now)</td><td>' + m0(r[key]) + (key === 'housing' ? '/mo' : '') + '</td><td>' + m0(r.down) + '</td></tr>' + rows2;
+    $('downTbl').innerHTML = h2 + rows2;
+  }
+
+  function renderCompare() {
+    var key = st.mode === 'pay' ? 'housing' : 'price';
+    var res = {}, types = ['conv', 'fha', 'va'];
+    types.forEach(function (t) { var s = scen(t); var x = solve(s); x.cash = MQ.cashToClose(s, x, st.cc); res[t] = x; });
+    var th = '<tr><th></th>' + types.map(function (t) { return '<th data-t="' + t + '"' + (t === st.s.type ? ' class="on"' : '') + '>' + TYPE_NAME[t] + '</th>'; }).join('') + '</tr>';
+    function row(label, f) { return '<tr><td>' + label + '</td>' + types.map(function (t) { return '<td' + (t === st.s.type ? ' class="on"' : '') + '>' + f(res[t]) + '</td>'; }).join('') + '</tr>'; }
+    var html = th +
+      row(key === 'price' ? 'Price' : 'Payment', function (x) { return m0(x[key]) + (x.capped ? '*' : ''); }) +
+      row('Down', function (x) { return trimN(x.downPct, 2) + '%'; }) +
+      row('Loan', function (x) { return m0(x.loan); }) +
+      row('MI / mo', function (x) { return money(x.mi, 0); }) +
+      row('Housing', function (x) { return money(x.housing, 0); }) +
+      row('Cash to close', function (x) { return m0(x.cash.total); });
+    $('cmpTbl').innerHTML = html;
+    qa('#cmpTbl th[data-t]').forEach(function (h) { h.addEventListener('click', function () { st.s.type = h.getAttribute('data-t'); if (st.s.downMode === 'pct') st.s.downPct = st.downBy[st.s.type]; fillInputs(); update(); }); });
+    var notes = [];
+    if (res.fha.capped) notes.push('* FHA is held to the ' + m0(st.s.fhaLimit) + ' county limit.');
+    notes.push('Each loan type keeps its own down payment (never below its minimum). Tap a column to switch.');
+    $('cmpNote').textContent = notes.join(' ');
+  }
+
+  function renderCash(r) {
+    if (!(r.price > 0)) { $('cashLines').innerHTML = ''; $('cashSum').textContent = ''; return; }
+    var c = MQ.cashToClose(scen(), r, st.cc);
+    var h = line('Down payment', m0(c.down)) +
+      line('Closing costs', m0(c.closing), pct(st.cc.ccPct, 2) + ' of price') +
+      line('Insurance, first year', m0(c.insPrepaid), st.cc.insMonths + ' months') +
+      line('Property tax reserve', m0(c.taxReserve), st.cc.taxMonths + ' months') +
+      line('Prepaid interest', m0(c.interest), st.cc.interestDays + ' days');
+    if (c.credit) h += line('Seller credits', '-' + m0(c.credit));
+    h += line('Estimated cash to close', m0(c.total), '', null, 'tot');
+    if (c.emd) h += line('Still due after deposit', m0(c.afterEmd), m0(c.emd) + ' already paid');
+    $('cashLines').innerHTML = h;
+    $('cashSum').textContent = m0(c.total);
+  }
+
+  function renderBuydown(r) {
+    if (!(r.price > 0)) { $('bdLines').innerHTML = ''; $('tbLines').innerHTML = ''; return; }
+    var s = scen(), b = MQ.buydown(s, r, st.bd.points || 0, st.bd.drop || 0);
+    var h = line('New rate', pct(b.newRate, 3), 'from ' + pct(s.rate, 3)) +
+      line('Cost of points', m0(b.cost), trimN(st.bd.points || 0, 3) + '% of the loan') +
+      line('P&I savings', money(b.save, 0) + '/mo', money(b.newPi, 0) + ' new P&I') +
+      line('Break-even', isFinite(b.breakeven) ? Math.ceil(b.breakeven) + ' months' : '–', isFinite(b.breakeven) ? 'about ' + trimN(b.breakeven / 12, 1) + ' years' : '');
+    if (st.mode === 'max' && b.save > 0) {
+      var x = solve(scen(null, { rate: b.newRate }));
+      h += line('Max price at the new rate', m0(x.price), '+' + m0(x.price - r.price));
+    }
+    $('bdLines').innerHTML = h;
+    var t = MQ.tempBuydown(s, r, 2), h2 = '';
+    t.rows.forEach(function (y) { h2 += line('Year ' + y.year + ' at ' + pct(y.rate, 3), money(y.pi, 0) + '/mo', 'saves ' + money(y.save, 0) + '/mo'); });
+    h2 += line('Year 3 on at ' + pct(s.rate, 3), money(r.pi, 0) + '/mo');
+    h2 += line('Buydown cost (often seller paid)', m0(t.cost), '', null, 'tot');
+    $('tbLines').innerHTML = h2;
+  }
+
+  // ---------- snapshot ----------
+  function today() { var d = new Date(); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+  function snapData() {
+    var r = last, s = st.s, inc = incomeMo();
+    var c = MQ.cashToClose(scen(), r, st.cc);
+    var head = st.mode === 'max' ? ['Max purchase price', m0(r.price)] : st.mode === 'pay' ? ['Monthly housing payment', money(r.housing, 0)] : ['Purchase price', m0(r.price)];
+    var scenario = TYPE_NAME[s.type] + ', ' + s.term + '-year fixed at ' + trimN(s.rate, 3) + '%, ' + trimN(r.downPct, 2) + '% down';
+    var rows = [['Price', m0(r.price)], ['Loan amount', m0(r.loan) + ' (' + trimN(r.ltv, 2) + '% LTV)'], ['Down payment', m0(r.down)]];
+    var pay = parts(r).filter(function (x) { return x[1] > 0; }).map(function (x) { return [x[0], money(x[1], 0)]; });
+    var qual = [];
+    if (inc > 0) qual.push(['Gross income', m0(inc) + '/mo'], ['Other debts', m0(st.debts || 0) + '/mo'], ['DTI', pct(r.back) + ' back-end, ' + pct(r.front) + ' front-end']);
+    if (st.mode !== 'max') qual.push(['Income needed at ' + trimN(st.dti, 1) + '%', m0(r.incomeNeeded) + '/mo']);
+    else if (!(inc > 0)) qual.push(['DTI used', trimN(st.dti, 1) + '%']);
+    return { head: head, scenario: scenario, rows: rows, pay: pay, total: money(r.housing, 0), qual: qual, cash: m0(c.total), r: r };
+  }
+  function loLines() {
+    var lo = st.lo, a = [];
+    var l1 = [lo.name, lo.nmls ? 'NMLS# ' + lo.nmls : ''].filter(Boolean).join(' | ');
+    var l2 = [lo.company, lo.phone, lo.email].filter(Boolean).join(' | ');
+    if (l1) a.push(l1); if (l2) a.push(l2);
+    return a;
+  }
+  var DISC = 'Estimate only, not a commitment to lend. Taxes, insurance, mortgage insurance and costs are approximate; final terms depend on the property, credit and underwriting.';
+  function snapText() {
+    var d = snapData();
+    var t = [];
+    t.push((st.buyer ? 'Home buying estimate for ' + st.buyer : 'Home buying estimate') + ' (' + today() + ')');
+    t.push(d.scenario, '');
+    t.push(d.head[0] + ': ' + d.head[1]);
+    d.rows.forEach(function (x) { t.push(x[0] + ': ' + x[1]); });
+    t.push('', 'Monthly housing payment: ' + d.total);
+    d.pay.forEach(function (x) { t.push('  ' + x[0] + ': ' + x[1]); });
+    t.push('');
+    d.qual.forEach(function (x) { t.push(x[0] + ': ' + x[1]); });
+    t.push('Estimated cash to close: ' + d.cash, '');
+    loLines().forEach(function (x) { t.push(x); });
+    t.push(DISC);
+    return t.join('\n');
+  }
+  function drawSnap() {
+    var d = snapData(), cv = $('snapCanvas'), W = 1080;
+    var payN = d.pay.length, H = 760 + payN * 52 + d.qual.length * 52 + d.rows.length * 52;
+    var loN = loLines(); H -= (loN[0] ? 0 : 42) + (loN[1] ? 0 : 44);
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    var C = { bg: '#0c1826', card: '#132336', line: '#263d56', text: '#eaf1f7', muted: '#8fa3b8', gold: '#f0bf55', accent: '#2fb99a' };
+    g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = C.accent; g.fillRect(0, 0, W, 14);
+    var y = 92, X = 70;
+    function txt(s, x, yy, size, color, weight, align) { g.font = (weight || 500) + ' ' + size + 'px Roboto, "Segoe UI", Arial, sans-serif'; g.fillStyle = color; g.textAlign = align || 'left'; g.fillText(s, x, yy); }
+    txt(st.buyer ? 'Estimate for ' + st.buyer : 'Home buying estimate', X, y, 44, C.text, 800);
+    txt(today(), W - X, y, 30, C.muted, 500, 'right');
+    y += 52; txt(d.scenario, X, y, 30, C.muted, 500);
+    y += 40;
+    g.fillStyle = C.card; roundRect(g, X - 20, y, W - 2 * X + 40, 170, 26); g.fill();
+    txt(d.head[0].toUpperCase(), X + 10, y + 52, 26, C.muted, 700);
+    txt(d.head[1], X + 10, y + 140, 84, C.gold, 800);
+    y += 220;
+    function rowsOut(list, bold) {
+      list.forEach(function (x) {
+        txt(x[0], X, y, 32, C.muted, 500); txt(x[1], W - X, y, 32, C.text, bold ? 800 : 650, 'right');
+        y += 52;
+      });
+    }
+    rowsOut(d.rows);
+    y += 8; g.fillStyle = C.line; g.fillRect(X, y - 30, W - 2 * X, 2);
+    txt('Monthly housing payment', X, y + 12, 34, C.text, 800); txt(d.total, W - X, y + 12, 34, C.gold, 800, 'right');
+    y += 64;
+    d.pay.forEach(function (x) { txt(x[0], X + 24, y, 30, C.muted, 500); txt(x[1], W - X, y, 30, C.text, 600, 'right'); y += 52; });
+    y += 8; g.fillStyle = C.line; g.fillRect(X, y - 30, W - 2 * X, 2); y += 16;
+    rowsOut(d.qual.concat([['Estimated cash to close', d.cash]]));
+    y += 18;
+    var lo = loLines();
+    if (lo[0]) { txt(lo[0], X, y, 32, C.text, 750); y += 42; }
+    if (lo[1]) { txt(lo[1], X, y, 26, C.muted, 500); y += 44; }
+    g.font = '500 22px Roboto, Arial, sans-serif'; g.fillStyle = C.muted; g.textAlign = 'left';
+    wrap(g, DISC, X, y, W - 2 * X, 30);
+    return cv.toDataURL('image/png');
+  }
+  function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function wrap(g, text, x, y, maxW, lh) {
+    var words = text.split(' '), lineS = '';
+    for (var i = 0; i < words.length; i++) {
+      var test = lineS ? lineS + ' ' + words[i] : words[i];
+      if (g.measureText(test).width > maxW && lineS) { g.fillText(lineS, x, y); lineS = words[i]; y += lh; } else lineS = test;
+    }
+    if (lineS) g.fillText(lineS, x, y);
+  }
+  function needResult() { if (!last || !(last.price > 0)) { toast('Fill in the numbers first'); return false; } return true; }
+  $('copyTxt').addEventListener('click', function () {
+    if (!needResult()) return;
+    var t = snapText();
+    if (bridge && bridge.copy) { bridge.copy(t); toast('Copied'); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast('Copied'); }, function () { toast('Couldn\'t copy'); });
+  });
+  $('shareTxt').addEventListener('click', function () {
+    if (!needResult()) return;
+    var t = snapText();
+    if (bridge && bridge.shareText) { bridge.shareText(t); return; }
+    if (navigator.share) navigator.share({ text: t }).catch(function () {}); else $('copyTxt').click();
+  });
+  if (!bridge && !(navigator.canShare)) $('shareImg').textContent = 'Save as image';
+  $('shareImg').addEventListener('click', function () {
+    if (!needResult()) return;
+    var url = drawSnap();
+    var name = 'Max Qual ' + (st.buyer || 'estimate');
+    if (bridge && bridge.shareImage) { bridge.shareImage(url.split(',')[1], name); return; }
+    var a = document.createElement('a'); a.href = url; a.download = name.replace(/[^a-z0-9 ]/gi, '') + '.png'; document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  // ---------- saved buyers ----------
+  function loadSaved() { try { return JSON.parse(localStorage.getItem(SAVED) || '[]'); } catch (e) { return []; } }
+  function storeSaved(list) { try { localStorage.setItem(SAVED, JSON.stringify(list)); } catch (e) {} }
+  function snapState() { var c = JSON.parse(JSON.stringify(st)); delete c.lo; delete c.theme; delete c.limitYear; return c; }
+  $('saveBuyer').addEventListener('click', function () {
+    var name = (st.buyer || '').trim();
+    if (!name) { name = (prompt('Name this buyer') || '').trim(); if (!name) return; st.buyer = name; fillInputs(); }
+    var list = loadSaved(), i;
+    var item = { id: Date.now(), name: name, when: Date.now(), state: snapState(), head: $('rBig').textContent, label: $('rLabel').textContent, type: TYPE_NAME[st.s.type] };
+    for (i = 0; i < list.length; i++) if (list[i].name.toLowerCase() === name.toLowerCase()) { item.id = list[i].id; list.splice(i, 1); break; }
+    list.unshift(item); storeSaved(list); toast('Saved ' + name); update();
+  });
+  function renderSaved() {
+    var list = loadSaved();
+    if (!list.length) { $('savedList').innerHTML = '<p class="note">No saved buyers yet. Tap Save buyer under a result.</p>'; return; }
+    $('savedList').innerHTML = list.map(function (x) {
+      var d = new Date(x.when).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      return '<div class="saved"><div><b></b><small>' + x.type + ' · ' + x.label + ' ' + x.head + ' · ' + d + '</small></div>' +
+        '<button data-load="' + x.id + '">Open</button><button class="del" data-del="' + x.id + '">Delete</button></div>';
+    }).join('');
+    qa('#savedList .saved b').forEach(function (b, i) { b.textContent = list[i].name; });
+    qa('#savedList [data-load]').forEach(function (b) { b.addEventListener('click', function () {
+      var it = loadSaved().filter(function (x) { return String(x.id) === b.getAttribute('data-load'); })[0];
+      if (!it) return;
+      var keep = { lo: st.lo, theme: st.theme, limitYear: st.limitYear, conf: st.s.confLimit, fha: st.s.fhaLimit };
+      st = merge(fresh(), it.state); st.lo = keep.lo; st.theme = keep.theme; st.limitYear = keep.limitYear; st.s.confLimit = keep.conf; st.s.fhaLimit = keep.fha;
+      fillInputs(); update(); closeSheets(); toast('Opened ' + it.name);
+    }); });
+    qa('#savedList [data-del]').forEach(function (b) { b.addEventListener('click', function () {
+      var id = b.getAttribute('data-del'), list2 = loadSaved();
+      var it = list2.filter(function (x) { return String(x.id) === id; })[0];
+      if (it && !confirm('Delete ' + it.name + '?')) return;
+      storeSaved(list2.filter(function (x) { return String(x.id) !== id; })); renderSaved();
+    }); });
+  }
+
+  // ---------- sheets, theme, toast ----------
+  function openSheet(id) { $('scrim').classList.add('on'); $(id).classList.add('on'); }
+  function closeSheets() { var any = false; qa('.sheet.on').forEach(function (s) { s.classList.remove('on'); any = true; }); $('scrim').classList.remove('on'); qa('.sheet input').forEach(function (i) { i.blur(); }); return any; }
+  $('openSaved').addEventListener('click', function () { renderSaved(); openSheet('savedSheet'); });
+  $('openSettings').addEventListener('click', function () { openSheet('settingsSheet'); });
+  $('scrim').addEventListener('click', closeSheets);
+  qa('[data-close]').forEach(function (b) { b.addEventListener('click', closeSheets); });
+  window.__mqBack = function () { return closeSheets(); };
+  $('resetAll').addEventListener('click', function () {
+    if (!confirm('Reset rate, taxes, insurance, PMI, closing cost and limit settings to the defaults? Buyer numbers and your profile stay.')) return;
+    var f = fresh();
+    var keep = { income: st.income, incUnit: st.incUnit, debts: st.debts, price: st.price, target: st.target, buyer: st.buyer, lo: st.lo, mode: st.mode, type: st.s.type };
+    st = f; st.income = keep.income; st.incUnit = keep.incUnit; st.debts = keep.debts; st.price = keep.price; st.target = keep.target; st.buyer = keep.buyer; st.lo = keep.lo; st.mode = keep.mode;
+    st.s.type = keep.type; st.s.downPct = st.downBy[keep.type];
+    fillInputs(); update(); toast('Defaults restored');
+  });
+  function theme() {
+    var light = st.theme === 'light' || (st.theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+    document.documentElement.classList.toggle('light', !!light);
+    if (bridge && bridge.setBars) try { bridge.setBars(!!light); } catch (e) {}
+  }
+  if (window.matchMedia) { var mq = matchMedia('(prefers-color-scheme: light)'); if (mq.addEventListener) mq.addEventListener('change', theme); }
+  var toastT;
+  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 1800); }
+  window.__mqToast = toast;
+
+  // Hide the pinned bar while the full result card is on screen.
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { es.forEach(function (e) { $('pin').classList.toggle('hide', e.isIntersecting); }); }, { threshold: 0.25 }).observe($('result'));
+  }
+  $('pin').addEventListener('click', function () { $('result').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
+  if (st.limitYear !== 'custom' && LIMITS[st.limitYear]) st.s.confLimit = LIMITS[st.limitYear].conf;
+  theme(); fillInputs(); update();
+})();
+</script>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+</body>
+</html>
