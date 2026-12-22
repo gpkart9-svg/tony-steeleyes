@@ -102,11 +102,12 @@
   .fadeov { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 4; } .fadeov.on { opacity: 1; }
 
   /* the activities: big text, the box-in meter, battery, captions and the camera's viewfinder */
-  .big { left: 50%; top: 34%; transform: translate(-50%, -50%) scale(0.7); opacity: 0; font-size: clamp(44px, 9vw, 92px); font-weight: 900; color: #fff; text-shadow: 0 3px 0 rgba(6,14,20,0.55), 0 0 26px rgba(6,14,20,0.5); white-space: nowrap; pointer-events: none; transition: opacity 0.18s, transform 0.18s; }
-  .big.show { opacity: 1; transform: translate(-50%, -50%) scale(1); } .big.good { color: #7ef0c0; } .big.bad { color: #ffb3a8; }
+  .hud .bigword { left: 50%; top: 34%; transform: translate(-50%, -50%) scale(0.7); opacity: 0; font-size: clamp(44px, 9vw, 92px); font-weight: 900; color: #fff; text-shadow: 0 3px 0 rgba(6,14,20,0.55), 0 0 26px rgba(6,14,20,0.5); white-space: nowrap; pointer-events: none; transition: opacity 0.18s, transform 0.18s; }
+  .hud .bigword.show { opacity: 1; transform: translate(-50%, -50%) scale(1); } .hud .bigword.good { color: #7ef0c0; } .hud .bigword.bad { color: #ffb3a8; }
   .meter { left: 50%; top: calc(var(--st) + 86px); transform: translateX(-50%); width: min(300px, 34vw); text-align: center; pointer-events: none; }
   .meter b { display: block; font-size: 12px; font-weight: 900; letter-spacing: 0.1em; text-shadow: 0 1px 3px #000; margin-bottom: 3px; }
   .meter i { display: block; height: 14px; border-radius: 8px; background: var(--glass); border: 2px solid rgba(255,255,255,0.35); overflow: hidden; } .meter s { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--mag), var(--amber)); }
+  .bigword.show ~ .meter { opacity: 0; }
   .meter.bad s { background: var(--red); } .meter.bad b { color: #ffc2c2; }
   .batt { position: absolute; left: 50%; bottom: calc(100% + 7px); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; background: var(--glass); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 6px 9px; font-weight: 800; font-size: 12px; white-space: nowrap; }
   .batt i { display: block; width: 26px; height: 12px; border: 2px solid #cfe9e6; border-radius: 4px; padding: 1px; box-sizing: border-box; } .batt s { display: block; height: 100%; background: #58d68d; border-radius: 1px; }
@@ -145,9 +146,13 @@
   .tag { opacity: 0.85; letter-spacing: 0.16em; text-transform: uppercase; font-size: 12px; margin: 8px 0 18px; }
   .col { display: flex; flex-direction: column; gap: 9px; } .row { display: flex; gap: 9px; margin-top: 12px; } .col .row { margin-top: 0; } .row > * { flex: 1; }
   .btn { border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); border-radius: 13px; padding: 12px 14px; font-weight: 800; font-size: 15px; cursor: pointer; }
-  .btn.primary { background: var(--teal); color: #052a27; border-color: transparent; } .btn.big { font-size: 17px; padding: 15px; }
+  .btn.primary { background: var(--teal); color: #052a27; border-color: transparent; } .btn.big { font-size: 17px; padding: 15px; } .btn.big small { display: block; font-size: 12.5px; font-weight: 700; opacity: 0.8; margin-top: 2px; }
   .btn.hot { border-color: var(--amber); background: rgba(255,209,102,0.16); } .btn.danger { background: rgba(255,93,93,0.18); border-color: rgba(255,93,93,0.6); } .btn.dis { opacity: 0.4; }
   .stats { opacity: 0.8; font-size: 13px; margin-top: 14px; }
+  @media (max-height: 450px) { /* phones held sideways: the whole title screen fits without scrolling */
+    .menu.title .panel { padding-top: 6px; padding-bottom: 6px; } .menu.title .logo .nine { width: 56px; height: 56px; font-size: 42px; border-radius: 15px; } .menu.title .logo b { font-size: 32px; } .menu.title .logo i { font-size: 22px; }
+    .menu.title .tag { margin: 5px 0 10px; } .menu.title .col, .menu.title .row { gap: 8px; } .menu.title .btn { padding-top: 10px; padding-bottom: 10px; } .menu.title .btn.big { padding-top: 11px; padding-bottom: 11px; } .menu.title .stats { margin: 9px 0 0; }
+  }
   h1 { margin: 4px 0 8px; font-size: 30px; } h2 { margin: 0 0 12px; font-size: 22px; }
   .mid { opacity: 0.9; font-size: 14px; line-height: 1.45; }
   .daycard { text-align: center; } .daycard small { opacity: 0.8; letter-spacing: 0.12em; text-transform: uppercase; } .daycard p { line-height: 1.45; opacity: 0.92; } .dicon { font-size: 48px; }
