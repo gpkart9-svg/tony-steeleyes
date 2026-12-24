@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Edgewise</title>
+<meta name="description" content="A dungeon platformer where you fold the world between 3D and flat.">
+<meta name="theme-color" content="#131a2b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Edgewise">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="c" aria-label="Game view"></canvas><div id="ui"></div>
+<div id="boot"><b>Edgewise</b><i><u id="bar"></u></i><p id="berr"></p></div>
+<script src="vendor.js"></script><script src="levels.js"></script><script src="sim.js"></script><script src="audio.js"></script><script src="render.js"></script><script src="world.js"></script><script src="game.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body></html>

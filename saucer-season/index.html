@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saucer Season</title>
+<meta name="description" content="A top-down saucer shooter on the real street map of Riverside, California.">
+<meta name="theme-color" content="#1a0e14">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Saucer Season">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+@font-face{font-family:"Bowlby One";src:url(fonts/bowlby.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Barlow Condensed";font-weight:500;src:url(fonts/bc500.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(fonts/bc600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(fonts/bc700.woff2) format("woff2")}
+:root{color-scheme:dark;--cream:#fff1d0;--or:#f58a22;--red:#d63a22;--ink:#241208;--mint:#7af5c4;--dk:rgba(26,14,20,.74);--l:max(12px,env(safe-area-inset-left));--r:max(12px,env(safe-area-inset-right));--t:max(12px,env(safe-area-inset-top));--b:max(14px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;overflow:hidden;background:#1a0e14;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{font:600 17px/1.3 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:var(--cream)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+h1,h2,.disp{font-family:"Bowlby One",Impact,sans-serif;font-weight:400}
+/* hud */
+#hud{position:fixed;inset:0;pointer-events:none;display:none;text-shadow:0 1px 3px rgba(0,0,0,.8)}#hud.on{display:block}#hud>*{position:absolute}
+#vit{left:var(--l);top:var(--t);width:min(210px,46vw)}
+#hp{position:relative;height:30px;background:var(--dk);border-radius:6px;overflow:hidden}#hp i{position:absolute;inset:0 auto 0 0;background:var(--red);transition:width .15s}#hp b{position:absolute;left:10px;top:0;font:400 19px/30px "Bowlby One",Impact,sans-serif}#hp.low{animation:pul .7s infinite}@keyframes pul{50%{box-shadow:0 0 0 4px rgba(255,90,50,.7)}}
+#slp{height:12px;margin-top:4px;background:var(--dk);border-radius:4px;overflow:hidden;opacity:0;transition:opacity .2s}#slp.on{opacity:1}#slp i{display:block;height:100%;background:#c08cff}
+#obj{margin-top:3px;font-size:18px;font-weight:700;line-height:1.15}#clock{font-size:15px;opacity:.9}
+#mini{right:var(--r);top:var(--t);width:92px;height:92px;border-radius:50%;overflow:hidden;border:3px solid var(--cream);pointer-events:auto;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.5)}#mini canvas{width:100%;height:100%;display:block}
+.rb{width:58px;height:58px;border-radius:50%;background:var(--dk);border:2px solid rgba(255,241,208,.55);display:grid;place-items:center;pointer-events:auto;padding:0}.rb svg,#bdrive svg{width:30px;height:30px;fill:none;stroke:var(--cream);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.rb.off{opacity:.45}
+#bpause{right:calc(var(--r) + 100px);top:var(--t);width:44px;height:44px}#bpause svg{width:22px;height:22px}
+#broll{right:var(--r);bottom:calc(var(--b) + 210px)}#bemp{right:calc(var(--r) + 70px);bottom:calc(var(--b) + 210px)}#bemp em{position:absolute;right:-3px;top:-4px;background:#3a7bd5;border-radius:10px;min-width:21px;font:700 15px/21px "Barlow Condensed",sans-serif;text-align:center;text-shadow:none}
+#ammo{right:var(--r);bottom:var(--b);text-align:right;pointer-events:auto;padding:4px 0 0 12px}#ammo b{font:400 38px/1 "Bowlby One",Impact,sans-serif}#ammo span{font-size:21px;font-weight:700;margin-left:6px;opacity:.9}#ammo.rl b{font-size:20px}#ammo.low b{color:#ff9a6a}
+#bdrive{left:50%;bottom:calc(var(--b) + 6px);transform:translateX(-50%);display:none;align-items:center;gap:8px;background:var(--or);color:var(--ink);border-radius:8px;padding:0 18px 0 12px;height:52px;font-size:21px;font-weight:700;pointer-events:auto;text-shadow:none;white-space:nowrap}#bdrive.on{display:flex}#bdrive svg{stroke:var(--ink)}
+#radio{left:var(--l);top:calc(var(--t) + 104px);width:min(440px,calc(100vw - var(--l) - var(--r)));display:flex;gap:10px;align-items:flex-start;background:var(--dk);border-radius:10px;padding:8px 12px 8px 8px;opacity:0;transform:translateY(-8px);transition:.25s}#radio.on{opacity:1;transform:none}#radio .face{width:58px;height:58px;border-radius:8px;overflow:hidden;flex:none;background:#345}#radio .face>*{width:100%;height:100%;display:block;object-fit:cover}#radio b{font-size:15px;color:var(--mint);font-weight:700}#radio.yuki b{color:#ffc2d8}#radio.ani b{color:#a9caff}#radio.rob b{color:#ffb871}#radio.under b,#radio.bail b,#radio.voss b{color:#ff8f7a}#radio p{font-size:18px;font-weight:500;line-height:1.2}
+#banner{left:0;right:0;top:23%;text-align:center;opacity:0}#banner b{display:block;font:400 clamp(30px,8vw,58px)/1 "Bowlby One",Impact,sans-serif;text-shadow:3px 3px 0 var(--red),0 0 18px rgba(0,0,0,.6)}#banner span{font-size:22px}#banner.on{animation:ban 3.4s}@keyframes ban{0%{opacity:0;transform:scale(1.2)}8%,80%{opacity:1;transform:none}100%{opacity:0}}
+#wave{left:0;right:0;top:33%;text-align:center;font:400 28px/1 "Bowlby One",Impact,sans-serif;opacity:0}#wave.on{animation:ban 2.2s}
+#boss{left:50%;bottom:calc(var(--b) + 290px);transform:translateX(-50%);width:min(420px,80vw);display:none;text-align:center}#boss.on{display:block}#boss div{height:14px;background:var(--dk);border-radius:4px;overflow:hidden;margin-top:3px}#boss i{display:block;height:100%;background:var(--red)}#boss b{font-size:19px}
+#combo{left:var(--l);bottom:var(--b);font:400 20px/1 "Bowlby One",Impact,sans-serif;color:#ffd27a;opacity:0;transition:opacity .3s}#combo.on{opacity:1}
+#floats{left:50%;top:44%;transform:translateX(-50%);display:grid;justify-items:center}.fl{font:400 21px/1.2 "Bowlby One",Impact,sans-serif;animation:flo 1.3s forwards;white-space:nowrap}@keyframes flo{0%{opacity:0;transform:translateY(14px)}15%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-36px)}}
+#hitd{left:50%;top:50%;width:0;height:0;opacity:0}#hitd::before{content:"";position:absolute;left:-70px;top:-150px;width:140px;height:36px;border-top:8px solid #ff4a2a;border-radius:50%}#hitd.on{animation:hd .6s}@keyframes hd{0%{opacity:.9}100%{opacity:0}}
+.stk{left:0;top:0;width:116px;height:116px;border-radius:50%;background:rgba(255,241,208,.1);border:2px solid rgba(255,241,208,.4);opacity:0}.stk.on{opacity:1}.stk i{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:rgba(255,241,208,.6)}#sr i{background:rgba(245,138,34,.8)}
+.mk{position:absolute;left:0;top:0;width:0;height:0;display:none}.mk.on{display:block}.mk i{position:absolute;left:-13px;top:-15px;width:26px;height:30px;background:var(--c,#fff);clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}.mk.in i{top:-46px}.mk span{position:absolute;top:16px;left:-40px;width:80px;text-align:center;font-size:15px}.mk.in span{top:-68px}.goal{--c:#f58a22}.truck{--c:#ff5a3c}.bot{--c:#ff2f1a}.hp{--c:#4fe07c}.am{--c:#6aa2ff}
+body:not(.touch) #broll,body:not(.touch) .stk{display:none}body:not(.touch) #bemp{bottom:calc(var(--b) + 58px);right:var(--r)}.intruck #broll,.intruck #bemp,.intruck #ammo{display:none}.intruck #c{cursor:default}
+@media(orientation:landscape){#radio{left:50%;top:var(--t);transform:translate(-50%,-8px);width:min(420px,40vw)}#radio.on{transform:translate(-50%,0)}#broll{bottom:calc(var(--b) + 128px)}.touch #bemp{bottom:calc(var(--b) + 128px)}#ammo{right:calc(var(--r) + 0px)}#boss{bottom:calc(var(--b) + 62px)}}
+/* screens */
+.scr{position:fixed;inset:0;display:none;padding:var(--t) var(--r) var(--b) var(--l);overflow:auto;touch-action:pan-y}.scr.on{display:grid}
+#load{background:var(--red);place-content:center;justify-items:center;gap:18px;text-align:center}#load h1{font-size:clamp(40px,12vw,84px);line-height:.95;color:var(--cream)}#bar{width:min(300px,70vw);height:12px;background:#7c1c0e;border-radius:6px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--cream);transition:width .3s}
+#title{align-content:space-between;background:linear-gradient(rgba(26,10,16,.62),rgba(26,10,16,0) 34%,rgba(26,10,16,0) 46%,rgba(26,10,16,.86) 74%)}
+#title h1{padding-top:.1em;font-size:clamp(50px,16.5vw,128px);line-height:.86;color:var(--cream);text-shadow:.045em .045em 0 var(--red),.09em .09em 0 rgba(60,10,10,.85)}#title header p{font-size:clamp(18px,4.6vw,24px);margin-top:16px;max-width:19em;line-height:1.2}
+.menu{display:grid;gap:12px;width:min(480px,100%)}.go2{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.big{background:var(--or);color:var(--ink);border-radius:8px;padding:10px 16px;font-size:24px;font-weight:700;text-align:left;line-height:1.1;min-height:60px;width:100%}.big small{display:block;font-size:15px;font-weight:600}.big.alt{background:var(--cream)}
+.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:7px}.row>span{width:100%;font-size:15px;opacity:.9}.chip{min-height:44px;padding:0 13px;border-radius:7px;background:rgba(26,14,20,.72);border:2px solid rgba(255,241,208,.35)}.chip[aria-pressed=true]{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.fine{font-size:14px;font-weight:500;opacity:.85}.foot{display:flex;gap:16px;align-items:center}.foot .link{flex:none}.link{text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px 0 0;font-size:17px}
+.dim{background:rgba(26,10,16,.8)}.box{margin:auto;width:min(520px,100%);display:grid;gap:14px}.box h2{font-size:clamp(28px,8vw,42px);line-height:1}
+#cards{background:#1a0a10;place-content:center;cursor:pointer}#cards p{max-width:24em;font-size:clamp(23px,6vw,32px);line-height:1.25;font-weight:500;animation:in .6s;text-wrap:pretty}@keyframes in{from{opacity:0;transform:translateY(10px)}}#cards div{display:grid;gap:26px;max-width:640px;padding:10px}#cards .go{color:var(--or);font-size:21px;font-weight:700}
+.sheet{background:#fff6dc;color:#2a1c12;padding:22px 22px 20px;transform:rotate(-1.1deg);box-shadow:0 14px 40px rgba(0,0,0,.55)}.sheet small{font-size:15px;color:#7a5a3c}.sheet h2{font-size:clamp(25px,7vw,36px);margin:4px 0 12px}.sheet p{font-size:19px;font-weight:500;padding:7px 0;border-top:1px solid #d9c79c}.sheet #pnote{border:0;margin-top:8px;font-size:21px;font-weight:700;color:#c2410c}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stats strong{grid-column:1/-1;font:400 22px/1.1 "Bowlby One",Impact,sans-serif;color:#ffd27a}.stats b{display:block;font-size:25px;font-weight:700;line-height:1.1}.stats span{font-size:15px;opacity:.85}
+.pk,.site{display:block;width:100%;text-align:left;background:#3a1a24;border:2px solid rgba(255,241,208,.35);border-radius:9px;padding:13px 16px}.pk b,.site b{display:block;font-size:24px;line-height:1.1;font-weight:700}.pk span,.site span{font-weight:500;font-size:18px}.pk small{display:block;color:#ffd27a;font-size:15px}.pk:hover,.pk:active{background:var(--or);color:var(--ink)}#plist,#mlist{display:grid;gap:10px}.site[aria-pressed=true]{background:var(--or);color:var(--ink);border-color:var(--or)}
+#mcv{width:100%;display:block;border:4px solid var(--cream);border-radius:6px}#mapscr .box{width:min(860px,100%)}@media(min-width:760px){#mlist{grid-template-columns:repeat(3,1fr)}}
+#hbody{display:grid;gap:11px}#hbody b{display:block;color:#ffb871;font-size:19px;line-height:1.1}#hbody span{font-weight:500;font-size:18px}
+@media(orientation:landscape) and (min-width:700px){#title .menu{width:min(560px,60vw)}#title h1{padding-top:.1em;font-size:clamp(46px,17vh,120px)}#hbody{grid-template-columns:1fr 1fr}#howto .box{width:min(760px,100%)}}
+@media(orientation:landscape) and (max-height:480px){#title header p{display:none}.menu{gap:6px}.big{min-height:48px;font-size:20px}.row{margin-top:2px;flex-wrap:nowrap}.row>span{width:76px;flex:none}}
+@media(orientation:landscape) and (max-height:480px){#paper .box,#mapscr .box,#perk .box{width:100%;grid-template-columns:1.4fr 1fr;align-items:center;column-gap:20px}#paper .sheet{grid-row:1/3;padding:14px 18px}.sheet p{font-size:17px;padding:5px 0}#paper .stats{grid-template-columns:1fr 1fr}#mapscr h2{display:none}#mapscr #mcv{grid-row:1/3}#mapscr .go2{grid-auto-flow:row}#mlist{grid-template-columns:1fr;max-height:55vh;overflow:auto;touch-action:pan-y;gap:6px}.site{padding:7px 12px}.site b{font-size:20px}#perk .box>*{grid-column:1/-1}#plist{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}#banner.on,#wave.on{animation:ban 3s!important}.fl{animation:flo 1.3s forwards!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Game view"></canvas>
+<div id="hud">
+  <div id="marks"></div>
+  <div id="vit"><div id="hp"><i></i><b></b></div><div id="slp"><i></i></div><div id="obj"></div><div id="clock"></div></div>
+  <button id="mini" aria-label="Open the map"><canvas></canvas></button>
+  <button id="bpause" class="rb" aria-label="Pause"></button>
+  <div id="radio" aria-live="polite"><div class="face"></div><div><b></b><p></p></div></div>
+  <div id="banner"></div><div id="wave"></div><div id="hitd"></div><div id="floats"></div>
+  <div id="boss"><b></b><div><i></i></div></div><div id="combo"></div>
+  <div id="sl" class="stk"><i></i></div><div id="sr" class="stk"><i></i></div>
+  <button id="bemp" class="rb" aria-label="Throw EMP"></button><button id="broll" class="rb" aria-label="Roll"></button>
+  <button id="ammo" aria-label="Reload"><b></b><span></span></button><button id="bdrive"></button>
+</div>
+<div id="load" class="scr on"><h1>Saucer<br>Season</h1><div id="bar"><i></i></div><p id="ltx">Loading</p></div>
+<div id="title" class="scr"><header><h1>Saucer<br>Season</h1><p>Eight saucers landed in Riverside. Everyone went inside except you.</p></header>
+  <div class="menu"><div class="go2"><button id="cont" class="big">Continue<small></small></button><button id="new" class="big alt">New game</button></div><div id="topts"></div><div class="foot"><button id="how" class="link">How to play</button><p class="fine">Street map © OpenStreetMap contributors, by way of ProxyDriver 9000.</p></div></div></div>
+<div id="cards" class="scr"><div><p></p><span class="go">Next</span></div></div>
+<div id="howto" class="scr dim"><div class="box"><h2>How to play</h2><div id="hbody"></div><button id="hback" class="big">Back</button></div></div>
+<div id="pause" class="scr dim"><div class="box"><h2>Paused</h2><button id="pgo" class="big">Keep going</button><div id="popts"></div><div class="row"><button id="ptruck" class="chip">Bring me my truck</button><button id="phow" class="chip">How to play</button><button id="pquit" class="chip">Save and quit</button></div><p class="fine">The game saves each time a saucer leaves.</p></div></div>
+<div id="downs" class="scr dim"><div class="box"><h2>You took a nap</h2><p id="dtext" style="font-size:21px;font-weight:500"></p><button id="dgo" class="big">Get back up<small>Same wave, full health</small></button></div></div>
+<div id="paper" class="scr dim"><div class="box"><div class="sheet"><small>Reticulan Home Savings</small><h2 id="ptitle"></h2><div id="pbody"></div><p id="pnote"></p></div><div id="pstat" class="stats"></div><button id="pgo2" class="big">Keep it</button></div></div>
+<div id="perk" class="scr dim"><div class="box"><h2>Pick one</h2><p style="font-weight:500;font-size:19px">Something useful from the wreckage. You keep it for good.</p><div id="plist"></div></div></div>
+<div id="mapscr" class="scr dim"><div class="box"><h2>Where to?</h2><canvas id="mcv"></canvas><div id="mlist"></div><div class="go2"><button id="mback" class="big">Drive there</button><button id="mskip" class="big alt">Skip the drive</button></div></div></div>
+<div id="done" class="scr dim"><div class="box"><h2>Riverside is free and clear</h2><div id="dstats" class="stats"></div><button id="dover" class="big">Overtime<small>Endless waves at any location</small></button><button id="dhome" class="big alt">Title screen</button></div></div>
+<script src="js/three.js"></script><script src="js/map.js"></script><script src="js/textures.js"></script><script src="js/base.js"></script><script src="js/city.js"></script><script src="js/sites.js"></script><script src="js/models.js"></script><script src="js/fx.js"></script><script src="js/story.js"></script><script src="js/audio.js"></script><script src="js/bots.js"></script><script src="js/game.js"></script><script src="js/ui.js"></script>
+<script>boot();</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body>
+</html>

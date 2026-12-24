@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>A Murder in Riverside</title>
+<meta name="description" content="A crow's life over the real streets of Riverside, California.">
+<meta name="theme-color" content="#f1a63a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="A Murder">
+<link rel="stylesheet" href="css/ui.css"></head>
+<body><canvas id="c"></canvas>
+<div id="hud" hidden>
+  <div id="vit"><div class="b hp"><i></i><b></b></div><div class="b fo"><i></i><b></b></div><div class="b wa"><i></i><b></b></div><div class="b st"><i></i><b></b></div></div>
+  <div id="heat"></div>
+  <div id="obj"><p id="otx"></p><p id="odi"></p></div><div id="meter" hidden><span></span><div><i></i></div></div>
+  <div id="race" hidden></div>
+  <canvas id="mini" width="220" height="220"></canvas><div id="where"></div><div id="spd"></div>
+  <button id="bmenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div id="arrow"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z"/></svg></div><div id="warn"></div>
+  <div id="stick"><i></i></div>
+  <div id="btns"><button id="bflap" class="big">Flap</button><button id="bdive">Dive</button><button id="bflare">Land</button><button id="bcaw">Caw</button><button id="bgrab" class="act">Grab</button></div>
+</div>
+<div id="pops"></div><div id="toasts"></div><div id="big"></div><div id="ttl"><p></p><h2></h2></div>
+<div id="say" hidden><div class="in"><h3></h3><p></p><div class="opts"></div><span class="nx">Tap to continue</span></div></div>
+<div id="simon" hidden><p></p><div><button data-k="0">Low</button><button data-k="1">Mid</button><button data-k="2">High</button></div></div>
+<div id="nestui" hidden><div class="tp"><h2>Your nest</h2><p id="nshine"></p></div><div class="sd"><button id="nbuild">Build</button><button id="nrot">Turn</button><button id="nrem">Pick up</button><button id="nrest">Rest</button><button id="nout" class="go">Done</button></div><div id="ntray"></div></div>
+<div id="panel" hidden><div class="sheet"><header><h2></h2><nav></nav><button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body"></div></div></div>
+<div id="title"><div class="lb"><svg class="sun" viewBox="0 0 400 400" aria-hidden="true"></svg><p class="t0">Riverside, California</p><h1><span>A Murder</span><span>in Riverside</span></h1><p class="t1">A crow's life, over the real streets</p><div class="mn"><button id="tcont" class="go" hidden>Continue</button><button id="tnew">New game</button><button id="tset">Settings</button></div><p class="t2">Story ideas by Yuki. Produced by Robert.<br>Map data © OpenStreetMap contributors. Props by Kay Lousberg.</p></div><div id="load"><p>Hatching</p><div><i></i></div></div></div>
+<div id="fade"></div><div id="hurt"></div>
+<script src="js/three.js"></script><script src="js/map.js"></script><script src="js/models.js"></script><script src="js/textures.js"></script><script src="js/base.js"></script><script src="js/world.js"></script><script src="js/birds.js"></script><script src="js/audio.js"></script><script src="js/folk.js"></script><script src="js/game.js"></script><script src="js/places.js"></script><script src="js/quests.js"></script><script src="js/minis.js"></script><script src="js/ui.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body></html>

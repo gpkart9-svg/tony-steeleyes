@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Moon Thief 3D</title>
+<meta name="description" content="A reaction game: get Sir Osric Plum through nine chapters to the dragon who stole the moon.">
+<meta name="theme-color" content="#142a4a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="The Moon Thief 3D">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--night:#0a1a26;--deep:#061018;--teal:#1f5661;--moon:#fdf0c8;--coral:#f0603f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--moon);font:500 17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none;padding:0}
+button:focus-visible{outline:3px solid var(--moon);outline-offset:3px}
+</style></head><body>
+<style>
+#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#stage{position:relative;flex:none;overflow:hidden;background:#050a10}
+#stage canvas{display:block;width:100%;height:100%}
+#hud{z-index:3;position:absolute;inset:0 0 auto 0;display:flex;align-items:center;gap:12px;padding:10px 14px;pointer-events:none;font-weight:700;text-shadow:0 2px 4px #000}
+#hud #lives{display:flex;gap:4px}#hud svg{width:20px;height:20px;display:block}
+#score{margin-left:auto;font-size:20px;font-variant-numeric:tabular-nums}
+#snd{pointer-events:auto;width:44px;height:44px;margin:-8px -8px -8px 0;display:grid;place-items:center}#snd svg{width:24px;height:24px}
+.veil{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:14px 16px 18px;text-align:center;background:linear-gradient(#06101800 35%,#061018d9 82%)}
+.veil[hidden]{display:none!important}
+body.pad .veil{inset:auto 0 0 0;height:var(--ph);justify-content:center;background:none}body.pad.menu #pad>*{visibility:hidden}
+@media(max-height:480px){.veil{padding-bottom:10px;gap:4px}.veil p{font-size:15px;line-height:1.25;max-width:none}}
+@media(max-width:430px){#pad #bS{width:106px;height:106px}}
+.veil h1{font:800 clamp(40px,11vmin,84px)/.95 "Grenze Gotisch",Georgia,serif;margin:0;text-shadow:0 4px 0 #06101899,0 0 34px #06101899}
+.veil p{margin:0;max-width:34em;text-shadow:0 1px 3px #000}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.go{min-height:48px;padding:6px 20px;border-radius:26px 22px 28px 20px;font-weight:700;font-size:18px;background:var(--coral);color:#1d0a08;box-shadow:0 4px 0 #8c2c1b}
+.go.alt{background:var(--moon);color:#1b2530;box-shadow:0 4px 0 #a08d5c}
+.go:active{transform:translateY(3px);box-shadow:none}
+</style>
+<div id="app">
+<div id="stage"><canvas id="c" aria-label="Game picture"></canvas><svg id="crack" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice"><path fill="none" stroke="#e8ffff" stroke-width="1" d="M12 4 40 20 58 18 98 42M-10 8-34 30-40 52-74 88M4-14 18-44 10-62 34-100M-14-6-44-14-62-36-100-40M4 16 12 48 4 66 16 100M18-8 50-24 98-30M34 18 26 40-6 46-32 28M18-42-20-38-44-14"/></svg><div id="vig"></div><div id="fl"></div><div id="cue"></div><div id="iris"></div><div id="card" hidden><div id="phase"></div><p id="quip"></p><p id="left"></p></div><style>
+#stage canvas{position:absolute;inset:0}
+#vig{position:absolute;inset:0;background:radial-gradient(75% 75% at 50% 48%,#0000 55%,#050a10b0);pointer-events:none}
+#fl{position:absolute;inset:0;background:radial-gradient(#fff6d8,#fdf0c800 75%);opacity:0;pointer-events:none}
+#cue{position:absolute;width:clamp(84px,20vmin,124px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;display:none;place-items:center;pointer-events:none;color:#fdf0c8;background:radial-gradient(closest-side,#10222e 78%,#0000 79%),conic-gradient(#f3c04f calc(var(--q)*360deg),#10222e 0);box-shadow:0 0 0 4px #140d18,0 0 44px 10px #fdf0c888}
+#cue.on{display:grid;animation:pop .22s}#cue svg{width:56%}@keyframes pop{0%{scale:1.7;opacity:0}}
+#cue.hard svg{position:absolute;width:130%;filter:drop-shadow(0 0 10px #fff)}#cue.hard.sword{color:#fffdf2;background:radial-gradient(#fff6d877,#fdf0c800 60%)}#streak{font-size:16px;color:#ffd98a}
+#cue.hard{background:radial-gradient(#fff,#fff6d8aa 25%,#fdf0c800 68%);box-shadow:none;animation:fl .5s forwards}@keyframes fl{0%{scale:.3}30%{scale:2.2;opacity:1}100%{scale:1;opacity:0}}
+#iris{position:absolute;left:50%;top:50%;width:0;height:0;display:none;pointer-events:none}#iris:before{content:"";position:absolute;left:0;top:0;translate:-50% -50%;width:calc(var(--r)*2);height:calc(var(--r)*2);border-radius:50%;box-shadow:0 0 0 5px #c8a15a,0 0 0 200vmax #050a10}
+#card{position:absolute;inset:0;z-index:2;background:#050a10;display:grid;align-content:center;justify-items:center;gap:14px;text-align:center;padding:20px}#card[hidden]{display:none}#quip{font:800 clamp(32px,8vmin,60px)/1.05 "Grenze Gotisch",Georgia,serif;margin:0;max-width:16em}#left{color:#f0906f;font-weight:700;font-size:20px;margin:0}
+#left.soft{color:#8fc4c4}#phase{width:clamp(84px,18vmin,120px);aspect-ratio:1;border-radius:50%;overflow:hidden;position:relative;background:radial-gradient(circle at 35% 35%,#fffbe6,#fbe9b2 55%,#d9b976);box-shadow:0 0 50px #fdf0c855}#phase:after{content:"";position:absolute;inset:-4%;border-radius:50%;background:#0a1a26;transform:translateX(calc(var(--m)*-104% - 6%))}
+.veil .note{flex-basis:100%;max-width:none;font-size:15px}.chs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.chs button{min-height:44px;padding:4px 13px;border-radius:14px;background:#12333fdd;box-shadow:inset 0 0 0 2px #c8a15a;font-weight:700;font-size:16px}
+@media(max-height:480px){.veil .note+.note{display:none}.veil .note{order:5}.chs button{min-height:38px;padding:2px 11px;font-size:15px}}
+#crack{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+#wait{position:absolute;left:0;right:0;top:40%;text-align:center;font-weight:700}
+</style><div id="wait">Raising the castle</div>
+<div id="hud"><div id="lives"></div><div id="streak"></div><div id="score"></div><button id="snd" aria-label="Sound on or off"></button></div>
+</div>
+<style>
+#pad{flex:1;width:100%;display:none;align-items:center;justify-content:space-around;padding:8px 16px 16px;background:radial-gradient(120% 90% at 50% 0,#1b4a55,#0c222e 70%,#081720);border-top:5px solid #c8a15a;box-shadow:inset 0 5px 0 #6d4f25}
+#cross{position:relative;width:204px;height:204px;border-radius:50%;background:#081720;box-shadow:inset 0 6px 14px #000,0 0 0 5px #c8a15a,0 0 0 8px #6d4f25}
+#cross button{position:absolute;width:74px;height:74px;border-radius:22px;background:#2a6b78;box-shadow:0 5px 0 #103642,inset 0 2px 0 #6fb4bb;display:grid;place-items:center}
+#cross svg{width:36px;height:36px}
+#bU{left:65px;top:-3px}#bD{left:65px;bottom:2px}#bL{left:-3px;top:63px}#bR{right:-3px;top:63px}
+#bS{width:122px;height:122px;border-radius:50%;background:var(--coral);box-shadow:0 7px 0 #8c2c1b,inset 0 3px 0 #ffb08f,0 0 0 9px #081720,0 0 0 13px #c8a15a;display:grid;place-items:center;color:#fff4dc}
+#bS svg{width:74px;height:74px}
+#pad button.on{transform:translateY(4px);filter:brightness(1.35)}
+#pad button.lit{background:var(--moon);color:#1b2530}
+body.pad #pad{display:flex}
+body.over #pad{display:flex;position:fixed;inset:auto 0 0 0;background:none;border:0;box-shadow:none;justify-content:space-between;padding:0 max(18px,env(safe-area-inset-left)) 16px;pointer-events:none;opacity:.8}
+body.over #pad *{pointer-events:auto}body.over #cross{transform:scale(.82);transform-origin:0 100%}body.over #bS{transform:scale(.82);transform-origin:100% 100%;align-self:flex-end}
+body.over.menu #pad{display:none}
+</style>
+<div id="pad"><div id="cross"></div><button id="bS" data-d="S" aria-label="Sword"><svg viewBox="0 0 48 48"><path fill="currentColor" d="M42 4 40 15 21 34l-7-7L33 8zM10 25l13 13-3 3-5-4-6 6a3 3 0 0 1-4-4l6-6-4-5z"/></svg></button></div>
+<div class="veil" id="veil"><h1 id="vt">The Moon Thief</h1><p id="vp">A dragon has made off with the moon. Sir Osric Plum, regrettably, was the only knight awake.</p><div class="row" id="vb"></div></div>
+</div>
+<script src="three.min.js"></script>
+<script src="core.js"></script>
+<script src="mine.js"></script>
+<script src="castle.js"></script>
+<script src="heights.js"></script>
+<script src="main.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body></html>

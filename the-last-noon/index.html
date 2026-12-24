@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Last Noon</title>
+<meta name="description" content="An island adventure where you move the sun.">
+<meta name="theme-color" content="#2378a8">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="The Last Noon">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css"></head><body>
+<canvas id="c" aria-label="Game view"></canvas><div id="ui"></div>
+<div id="boot"><b>The Last Noon</b><i><u id="bar"></u></i><p id="berr"></p></div>
+<script src="vendor.js"></script><script src="land.js"></script><script src="isle2.js"></script><script src="rules.js"></script><script src="audio.js"></script><script src="render.js"></script><script src="outdoors.js"></script><script src="noon.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body></html>
