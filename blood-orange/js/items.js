@@ -1,19 +1,10 @@
-// Items, weapons, loot tables, and the instanced human rig used for the infected and raiders.
+// Items, weapons and loot tables.
 'use strict';
+// weapon models live in hands.js
 const steel = hex(0x3a3d40), dark = hex(0x17181a), woodC = hex(0x7d5330), poly = hex(0x24262a), can = (g, c, r = .04, h = .11) => { g.lathe(0, 0, [[0, 0], [r, 0], [r, .008], [r, h - .008], [r, h], [0, h]], 12, hex(0xb9b9b4), L.metal); g.lathe(0, 0, [[r + .001, .014], [r + .001, h - .014]], 12, c, L.cloth); };
 const bottle = (g, c, cap) => g.lathe(0, 0, [[0, 0], [.036, 0], [.04, .02], [.04, .15], [.03, .19], [.013, .215], [.013, .225]], 10, c, L.plain).lathe(0, 0, [[.017, .22], [.017, .245], [0, .245]], 8, cap, L.plain);
 const carton = (g, w, h, d, c, c2) => { g.box(-w, w, 0, h, -d, d, c, L.plain); g.box(-w - .001, w + .001, h * .35, h * .62, -d - .001, d + .001, c2, L.plain); };
 const roll = (g, c) => g.lathe(0, 0, [[0, 0], [.045, 0], [.05, .01], [.05, .07], [.045, .08], [0, .08]], 12, c, L.cloth);
-// weapons are modelled muzzle toward -z with the grip at the origin
-const GUN = {
-  pistol: g => { g.box(-.016, .016, .02, .055, -.17, .035, steel, L.metal); g.box(-.014, .014, 0, .022, -.15, .03, poly, L.plain); g.box(-.015, .015, -.11, .01, -.012, .036, poly, L.plain); g.box(-.004, .004, .055, .064, -.165, -.155, dark, L.plain); g.box(-.01, .01, .055, .064, .02, .03, dark, L.plain); g.box(-.006, .006, -.035, -.03, -.055, -.01, poly, L.plain); g.rod([0, .038, -.175], [0, .038, -.165], .009, 8, dark, L.plain); },
-  shotgun: g => { g.rod([0, .04, -.72], [0, .04, -.02], .013, 10, steel, L.metal); g.rod([0, .012, -.62], [0, .012, -.02], .012, 10, steel, L.metal); g.rod([0, .012, -.48], [0, .012, -.26], .024, 10, woodC, L.wood); g.box(-.02, .02, -.012, .056, -.06, .14, steel, L.metal); g.box(-.017, .017, -.045, .03, .13, .22, woodC, L.wood); g.quad([.018, -.05, .22], [.018, -.11, .47], [.018, .015, .47], [.018, .03, .22], woodC, L.wood); g.quad([-.018, -.11, .47], [-.018, -.05, .22], [-.018, .03, .22], [-.018, .015, .47], woodC, L.wood); g.quad([-.018, .03, .22], [.018, .03, .22], [.018, .015, .47], [-.018, .015, .47], woodC, L.wood); g.box(-.019, .019, -.112, .016, .465, .49, dark, L.plain); g.box(-.003, .003, .053, .062, -.71, -.7, hex(0xc8a24a), L.plain); },
-  rifle: g => { g.rod([0, .035, -.86], [0, .035, -.05], .011, 10, steel, L.metal, .015); g.box(-.021, .021, -.012, .034, -.52, .12, woodC, L.wood); g.box(-.017, .017, .02, .052, -.1, .12, steel, L.metal); g.rod([.015, .045, .08], [.06, .02, .1], .006, 6, steel, L.metal); g.rod([0, .098, -.12], [0, .098, .13], .016, 12, dark, L.plain); g.rod([0, .098, -.19], [0, .098, -.12], .026, 12, dark, L.plain, .018); g.rod([0, .098, .13], [0, .098, .18], .018, 12, dark, L.plain, .022); for (const z of [-.06, .08]) g.box(-.008, .008, .05, .09, z, z + .02, dark, L.plain); g.box(-.017, .017, -.06, .03, .12, .2, woodC, L.wood); g.box(-.018, .018, -.1, .022, .2, .46, woodC, L.wood); g.box(-.019, .019, -.102, .024, .46, .48, dark, L.plain); },
-  carbine: g => { g.rod([0, .045, -.62], [0, .045, -.3], .009, 8, steel, L.metal); g.rod([0, .045, -.66], [0, .045, -.61], .013, 8, dark, L.metal); g.rod([0, .042, -.42], [0, .042, -.14], .028, 8, poly, L.plain); g.box(-.019, .019, .005, .07, -.14, .1, poly, L.metal); g.box(-.013, .013, -.17, .01, -.1, -.035, steel, L.metal); g.box(-.014, .014, -.11, .01, .035, .075, poly, L.plain); g.rod([0, .045, .1], [0, .045, .24], .014, 8, dark, L.metal); g.box(-.017, .017, -.06, .062, .22, .36, poly, L.plain); g.box(-.013, .013, .07, .078, -.13, .09, dark, L.metal); g.box(-.018, .018, .078, .088, -.02, .04, dark, L.plain); g.box(-.022, -.016, .088, .13, -.02, .04, dark, L.plain); g.box(.016, .022, .088, .13, -.02, .04, dark, L.plain); g.box(-.022, .022, .125, .131, -.02, .04, dark, L.plain); g.box(-.003, .003, .07, .11, -.4, -.39, dark, L.plain); },
-  bat: g => g.rod([0, 0, .06], [0, 0, -.3], .014, 10, woodC, L.wood, .018).rod([0, 0, -.3], [0, 0, -.72], .018, 10, woodC, L.wood, .034).rod([0, 0, .06], [0, 0, .075], .022, 10, woodC, L.wood),
-  axe: g => { g.rod([0, 0, .1], [0, 0, -.62], .015, 8, hex(0xb98d50), L.wood); g.box(-.014, .014, -.03, .05, -.63, -.55, hex(0xa32a1b), L.rust); g.quad([.014, .05, -.56], [.014, .05, -.63], [.002, .16, -.66], [.002, .16, -.53], hex(0xa9acad), L.metal); g.quad([-.014, .05, -.63], [-.014, .05, -.56], [-.002, .16, -.53], [-.002, .16, -.66], hex(0xa9acad), L.metal); g.box(-.008, .008, -.1, -.03, -.61, -.57, hex(0x9a9c9d), L.metal); },
-  machete: g => { g.box(-.012, .012, -.018, .018, -.02, .1, dark, L.wood); g.quad([.002, -.018, -.02], [.002, -.022, -.46], [.002, .035, -.5], [.002, .02, -.02], hex(0xb6b9ba), L.metal); g.quad([-.002, -.022, -.46], [-.002, -.018, -.02], [-.002, .02, -.02], [-.002, .035, -.5], hex(0xb6b9ba), L.metal); },
-};
 const orangeGeo = g => { g.lathe(0, 0, [[0, 0], [.022, .003], [.036, .018], [.041, .04], [.036, .062], [.02, .076], [0, .079]], 14, hex(0xf07a12), L.concrete); g.box(-.014, .016, .079, .082, -.004, .01, hex(0x3f6a26), L.plain); };
 // k: kind · st: stack size · f/w: food & water restored
 const ITEMS = {
@@ -43,34 +34,3 @@ const LOOT = {
 const rollLoot = (tab, R) => { const T = LOOT[tab] || LOOT.house, v = R() * T.sum; const id = T.find(q => q[1] >= v)[0], I = ITEMS[id]; const n = I.box ? I.box[0] + (R() * (I.box[1] - I.box[0]) | 0) : 1, s = { id, n }; if (I.mag) s.m = R() * I.mag * .7 | 0; return s; };
 const itemGeo = {}, getGeo = (id) => itemGeo[id] ||= (() => { const g = new Geo(); ITEMS[id].g(g); return g.build(); })();
 
-// ---------- instanced people ----------
-const People = {
-  cap: 64, parts: {},
-  init(scene) {
-    const W3 = [1, 1, 1], mk = (f) => { const g = new Geo(); f(g); return g.build(); }, bl = [.2, .018, .014];
-    const G = {
-      torso: mk(g => { g.lathe(0, 0, [[.155, -.06], [.17, .02], [.165, .14], [.185, .3], [.2, .42], [.165, .51], [.075, .555], [.06, .6]], 12, W3, L.cloth, .68); for (const [cx, cy, r, q] of [[-.03, .24, .085, 1], [.05, .47, .06, 4], [-.09, .4, .035, 7], [.06, .12, .04, 9]]) { const P = []; for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283, k = r * (.6 + hash2(i, q) * .75), x = cx + Math.cos(a) * k, y = cy + Math.sin(a) * k * 1.25; P.push([x, y, -Math.sqrt(Math.max(.002, .2 * .2 - x * x)) * .68 - .012]); } const c = [cx, cy, -Math.sqrt(.2 * .2 - cx * cx) * .68 - .014]; for (let i = 0; i < 11; i++) g.tri(c, P[(i + 1) % 11], P[i], bl, L.cloth); } }),
-      hips: mk(g => g.lathe(0, 0, [[.1, -.13], [.16, -.08], [.172, .02], [.165, .08]], 12, W3, L.cloth, .75)),
-      head: mk(g => { g.lathe(0, 0, [[.05, -.06], [.058, .0], [.082, .03], [.1, .09], [.105, .15], [.095, .21], [.06, .25], [0, .262]], 14, W3, L.rock, 1.13); g.box(-.016, .016, .085, .13, -.135, -.1, [.85, .8, .8], L.plain); for (const s of [-1, 1]) { g.box(s * .04 - .019, s * .04 + .019, .127, .148, -.115, -.095, [.05, .03, .03], L.plain); g.box(s * .04 - .007, s * .04 + .007, .132, .144, -.118, -.11, [2.2, 2.1, 1.7], L.plain); g.box(s * .108 - .012, s * .108 + .012, .1, .15, -.02, .02, [.8, .72, .7], L.plain); } g.box(-.036, .036, .032, .058, -.114, -.09, [.12, .02, .02], L.plain); g.box(-.03, .03, .05, .056, -.117, -.1, [1.2, 1.1, .85], L.plain); }),
-      hair: mk(g => g.lathe(0, .012, [[.107, .13], [.114, .18], [.1, .235], [.06, .268], [0, .275]], 12, W3, L.bark, 1.12)),
-      armU: mk(g => g.lathe(0, 0, [[0, .07], [.055, .05], [.062, 0], [.052, -.14], [.046, -.29]], 9, W3, L.cloth)),
-      armL: mk(g => { g.lathe(0, 0, [[.044, .03], [.043, -.06], [.03, -.23], [.026, -.26]], 9, W3, L.rock); g.box(-.022, .022, -.36, -.24, -.04, .035, W3, L.rock); g.box(-.02, .02, -.42, -.35, -.05, .02, [.8, .75, .75], L.rock); g.box(-.035, -.015, -.33, -.27, -.065, -.03, W3, L.rock); }),
-      legU: mk(g => g.lathe(0, 0, [[.05, .06], [.088, .02], [.086, -.12], [.066, -.4], [.058, -.45]], 10, W3, L.cloth)),
-      legL: mk(g => { g.lathe(0, 0, [[.057, .03], [.062, -.08], [.05, -.3], [.052, -.4]], 9, W3, L.cloth); g.box(-.048, .048, -.485, -.39, -.17, .075, [.12, .1, .09], L.plain); }),
-      gun: mk(g => GUN.carbine(g)),
-    }, two = { armU: 1, armL: 1, legU: 1, legL: 1 };
-    for (const k in G) { const n = this.cap * (two[k] ? 2 : 1), m = new THREE.InstancedMesh(G[k], Mats.world, n); m.frustumCulled = false; m.castShadow = k !== 'hair' && k !== 'gun'; m.receiveShadow = true; m.count = 0; m.setColorAt(0, new THREE.Color(1, 1, 1)); this.parts[k] = m; scene.add(m); }
-    this.M = Array.from({ length: 6 }, () => new THREE.Matrix4()); this.e = new THREE.Euler(); this.t = new THREE.Matrix4();
-  },
-  begin() { for (const k in this.parts) this.parts[k].count = 0; },
-  add(z) { // z: {x,y,z,yaw,s, pose...}
-    const [R, T, A] = this.M, t = this.t, e = this.e, put = (k, m, c) => { const p = this.parts[k]; if (p.count >= p.instanceMatrix.count) return; p.setMatrixAt(p.count, m); p.setColorAt(p.count, c); p.count++; };
-    const joint = (out, par, x, y, zz, rx, ry, rz) => { t.makeRotationFromEuler(e.set(rx, ry, rz, 'YXZ')); t.setPosition(x, y, zz); return out.multiplyMatrices(par, t); }, p = z.p;
-    this.v ||= new THREE.Vector3(); R.makeRotationFromEuler(e.set(p.fall, z.yaw, p.roll || 0, 'YXZ')); R.scale(this.v.set(z.s, z.s, z.s)); R.setPosition(z.x, z.y + (p.down || 0), z.z);
-    const hy = .93 - p.crouch * .32; joint(T, R, 0, hy, 0, p.lean, p.twist, p.sway); put('torso', T, z.cS); joint(A, R, 0, hy, 0, p.lean * .4, p.twist * .5, 0); put('hips', A, z.cP);
-    joint(A, T, 0, .58, -.02, p.headX - p.lean * .7, p.headY, p.headZ); put('head', A, z.cK); if (z.cH) put('hair', A, z.cH);
-    for (const s of [0, 1]) { const q = s ? 1 : -1; joint(A, T, q * .2, .45, 0, p.arm[s], 0, q * p.armZ[s]); put('armU', A, z.cS); joint(A, A, 0, -.285, 0, p.fore[s], 0, 0); put('armL', A, z.cK); if (z.gun && s) { joint(A, A, -.02, -.34, -.03, -Math.PI / 2 + .1, .1, 0); put('gun', A, z.cW); } }
-    for (const s of [0, 1]) { const q = s ? 1 : -1; joint(A, R, q * .092, hy - .05, 0, p.leg[s] + p.crouch * .9, 0, q * .03); put('legU', A, z.cP); joint(A, A, 0, -.43, 0, p.shin[s] - p.crouch * 1.5, 0, 0); put('legL', A, z.cP); }
-  },
-  end() { for (const k in this.parts) { const p = this.parts[k]; p.instanceMatrix.needsUpdate = true; p.instanceColor.needsUpdate = true; } },
-};

@@ -4,9 +4,9 @@
 const TEX = { N: 512, L: {
   plain: 0, stucco: 1, brick: 2, siding: 3, shingle: 4, clay: 5, asphalt: 6, concrete: 7, grass: 8, dirt: 9,
   wood: 10, tile: 11, planks: 12, metal: 13, window: 14, boarded: 15, wall: 16, cloth: 17, rock: 18, bark: 19,
-  sign0: 20, sign1: 21, sign2: 22, sign3: 23, shopglass: 24, rust: 25 } };
+  sign0: 20, sign1: 21, sign2: 22, sign3: 23, shopglass: 24, rust: 25, grunge: 26 } };
 // metres covered by one repeat of each layer
-TEX.size = []; Object.assign(TEX.size, { 0: 1, 1: 3, 2: 2, 3: 2, 4: 3, 5: 2.6, 6: 6, 7: 4, 8: 5, 9: 6, 10: 2.4, 11: 2, 12: 1.6, 13: 2, 16: 3, 17: .5, 18: 7, 19: 1.4, 25: 2 });
+TEX.size = []; Object.assign(TEX.size, { 0: 1, 1: 3, 2: 2, 3: 2, 4: 3, 5: 2.6, 6: 6, 7: 4, 8: 5, 9: 6, 10: 2.4, 11: 2, 12: 1.6, 13: 2, 16: 3, 17: .5, 18: 7, 19: 1.4, 25: 2, 26: 1 });
 TEX.signs = ['Taqueria Las Palmas', 'Mission Noodle House', 'Citrus Grove Diner', 'Orange Street Pizza', 'Raincross Coffee', 'Big Nine Burgers',
   'Navel Orange Cafe', 'Magnolia Thai', 'Arlington BBQ Pit', 'Flight Line Grill', 'Victoria Bakery', 'Wood Streets Deli', 'Rubidoux Hardware', 'Inland Pawn', 'Arroyo Market', 'Sunrise Liquor'];
 
@@ -15,7 +15,7 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b
 const smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 
 TEX.build = function () {
-  const N = TEX.N, M = N - 1, count = 26, data = new Uint8Array(N * N * 4 * count);
+  const N = TEX.N, M = N - 1, count = 27, data = new Uint8Array(N * N * 4 * count);
   // tileable value noise tables at several scales
   const R = rng(9);
   const table = (cells) => {
@@ -58,6 +58,9 @@ TEX.build = function () {
   layer(L.rock, (x, y, i) => { const r = Math.abs(fb[i] - .5) * 3, f = fine[i] * .3; return [.55 + r * .4 + f, .52 + r * .38 + f, .48 + r * .36 + f, r + f]; });
   layer(L.bark, (x, y, i) => { const r = at(n64, x, y >> 3) * .5 + at(n128, x, y >> 2) * .3; return g(.35 + r * .75, r * 1.4); });
 
+  // four plain noises in one layer: big blotches, spots, grain, weave (rips, blood, puddles, skin)
+  layer(L.grunge, (x, y, i) => [(fb[i] - .5) * 2.5 + .5, (n16[i] * .3 + n32[i] * .4 + n64[i] * .3 - .5) * 1.7 + .5, fine[i], (Math.sin(x * Math.PI / 4) * Math.sin(y * Math.PI / 4) * .5 + .5) * .6 + n256[i] * .4]);
+
   // shop signs: four per layer
   const cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d', { willReadFrequently: true });
   const pal = [['#8f2a1c', '#f6e3bd'], ['#1d4b46', '#f2d58a'], ['#e9dcc0', '#7c2415'], ['#28324f', '#efe6cf']];
@@ -66,6 +69,7 @@ TEX.build = function () {
       const t = TEX.signs[k * 4 + j]; let s = 60; do { c.font = `800 ${s}px "Barlow Condensed", "Arial Narrow", Arial, sans-serif`; s -= 2; } while (c.measureText(t).width > N - 60); c.fillText(t, N / 2, y + 67); }
     const px = c.getImageData(0, 0, N, N).data; layer(L.sign0 + k, (x, y, i) => { const o = ((N - 1 - y) * N + x) * 4, d = 1 - smooth(.5, .8, fb[i]) * .5 - fine[i] * .12; return [px[o] / 255 * d, px[o + 1] / 255 * d, px[o + 2] / 255 * d, .5]; });
   }
+  { const e = [], o0 = L.grunge * N * N * 4; for (let i = 0; i < 256; i++) { const v = i / 255; e.push(Math.round((v <= .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055) * 255)); } for (let i = o0; i < data.length; i += 4) { data[i] = e[data[i]]; data[i + 1] = e[data[i + 1]]; data[i + 2] = e[data[i + 2]]; } } // read back as plain numbers
   const t = new THREE.DataArrayTexture(data, N, N, count); t.format = THREE.RGBAFormat; t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
   return t;
