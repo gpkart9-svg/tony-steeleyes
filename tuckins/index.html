@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tuckins</title>
+<meta name="description" content="A cozy sliding puzzle about plush animals who nap inside each other.">
+<meta name="theme-color" content="#ff7d5c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Tuckins">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light;--ink:#2b1630;--sky:#ff7d5c;--pipe:#e5452e;--t:max(12px,env(safe-area-inset-top,0px));--b:max(14px,env(safe-area-inset-bottom,0px))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--sky);color:var(--ink);font:600 17px/1.35 "Baloo 2",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;transition:background-color .9s;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+h1,h2,p{margin:0}button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:var(--t) max(16px,env(safe-area-inset-right,0px)) var(--b) max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+.scr button,.scr claude-share{pointer-events:auto}
+.top{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}
+.ico{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 5px 0 rgba(43,22,48,.20);flex:none}
+.ico:active,.big:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(43,22,48,.2)}
+.ico svg{width:27px;height:27px;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.big{min-height:62px;padding:8px 26px 6px;border-radius:31px;background:#fff;font-weight:800;font-size:22px;line-height:1.1;box-shadow:0 6px 0 rgba(43,22,48,.20)}
+.main{background:var(--ink);color:#fff}
+.purse{display:flex;align-items:center;gap:7px;font-weight:800;font-size:21px;background:#fff;border-radius:26px;height:52px;padding:0 16px 0 10px;box-shadow:0 5px 0 rgba(43,22,48,.2)}
+.sew{width:30px;height:30px;display:block}
+body.night .lite{color:#fff}
+.lite{transition:color .8s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="The quilt. Swipe a Tuckin to slide it. Keyboard: Tab picks a Tuckin, arrow keys slide it, Z undoes."></canvas>
+
+<style>
+#home h1{font:400 clamp(72px,23vw,132px)/.86 Modak,"Baloo 2",sans-serif;color:#fff;margin-top:2px;letter-spacing:.01em;text-shadow:0 .035em 0 var(--pipe),0 .07em 0 var(--pipe),0 .105em 0 var(--pipe),0 .15em .02em rgba(43,22,48,.25)}
+#home .say{font-size:19px;font-weight:700;margin-top:16px;text-align:center;text-wrap:balance}
+#home .go{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:420px}
+#home .go>:first-child{grid-column:1/-1;min-height:72px;font-size:27px;border-radius:36px}
+#home .go .big:not(.main){font-size:18px;padding-inline:10px}
+@media(max-height:640px){#home h1{font-size:min(23vw,84px)}#home .say{margin-top:8px;font-size:16px}}
+</style>
+<section class="scr" id="home">
+  <div class="top"><button class="ico" id="snd" aria-label="Sound"></button><div class="purse" aria-label="Buttons"><svg class="sew"><use href="#sew"/></svg><span data-purse>0</span></div></div>
+  <h1>Tuckins</h1>
+  <p class="say" id="say">Everybody fits inside somebody.</p>
+  <div class="go"><button class="big main" id="go">Play</button><button class="big" id="tonight">Tonight’s puzzle</button><button class="big" id="toShelf">Toy shelf</button><button class="big" id="toLevels">All levels</button><button class="big" id="toKnit">Bonus game</button></div>
+</section>
+
+<style>
+#play .name{text-align:center;line-height:1.1}
+#play .name b{display:block;font-size:21px;font-weight:800}
+#play .name span{font-size:17px;font-weight:700}
+#coach{margin-top:10px;max-width:400px;text-align:center;font-size:19px;font-weight:700;line-height:1.25;text-wrap:balance;min-height:48px}
+#tools{margin-top:auto;display:flex;gap:26px}
+#tools button{display:grid;justify-items:center;gap:7px;font-weight:700;font-size:16px;line-height:1;min-width:72px}
+#tools .ico{width:62px;height:62px}#tools .ico svg{width:32px;height:32px}
+#tools button:active .ico{transform:translateY(4px);box-shadow:none}
+#tools .call .ico{animation:call .7s infinite alternate ease-in-out;background:#ffe14d}
+@keyframes call{to{transform:scale(1.14)}}
+#hand{position:fixed;left:0;top:0;width:64px;height:64px;pointer-events:none;opacity:0;filter:drop-shadow(0 4px 0 rgba(43,22,48,.25))}
+#win,#kend{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.985);color:var(--ink);border-radius:34px 34px 0 0;padding:20px 20px calc(var(--b) + 6px);display:grid;justify-items:center;gap:12px;transform:translateY(105%);transition:transform .5s cubic-bezier(.2,1.2,.4,1);pointer-events:auto}
+#win.on,#kend.on{transform:none}
+#win h2,#kend h2{font:400 42px/1 Modak,"Baloo 2",sans-serif;color:var(--pipe)}
+#win .row,#kend .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+#win .sews{display:flex;gap:12px}
+#win .sews svg{width:58px;height:58px;opacity:.16;filter:grayscale(1)}
+#win .sews svg.on{opacity:1;filter:none;animation:pop .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{from{transform:scale(0) rotate(-120deg)}}
+#win .big,#kend .big{box-shadow:0 5px 0 rgba(43,22,48,.18);background:#ffe9e0}#win .main,#kend .main{background:var(--ink)}
+#win p,#kend p{font-size:18px;text-align:center;text-wrap:balance;max-width:420px}
+</style>
+<section class="scr" id="play" hidden>
+  <div class="top"><button class="ico" id="back" aria-label="Back"><svg viewBox="0 0 32 32"><path d="M20 6 10 16l10 10"/></svg></button><div class="name lite"><b id="lvName"></b><span id="lvMoves"></span></div><button class="ico" id="snd2" aria-label="Sound"></button></div>
+  <p id="coach" class="lite" aria-live="polite"></p>
+  <div id="tools"><button id="undo"><span class="ico"><svg viewBox="0 0 32 32"><path d="M12 7 5 14l7 7M6 14h13a7 7 0 0 1 0 14h-4"/></svg></span><span class="lite">Undo</span></button><button id="hint"><span class="ico"><svg viewBox="0 0 32 32"><path d="M12 24h8M13 28.500h6M16 4a8.500 8.500 0 0 0-5 15.500V21h10v-1.500A8.500 8.500 0 0 0 16 4Z"/></svg></span><span class="lite">Hint</span></button><button id="again"><span class="ico"><svg viewBox="0 0 32 32"><path d="M26 16a10 10 0 1 1-3-7.200M25 4v6h-6"/></svg></span><span class="lite">Restart</span></button></div>
+  <div id="win"><h2 id="winT">All tucked in</h2><div class="sews" id="sews"></div><p id="winP"></p><div class="row" id="winB"></div></div>
+</section>
+<svg id="hand" viewBox="0 0 64 64"><path d="M25 33V12a6 6 0 0 1 12 0v16l12 3c4 1 6 4 5 8l-3 13c-1 5-4 8-9 8H32c-4 0-6-1-8-4L13 42c-3-5 3-10 7-7Z" fill="#fff" stroke="#2b1630" stroke-width="3.500" stroke-linejoin="round"/></svg>
+
+<style>
+#levels{padding:0;pointer-events:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#ff7d5c;display:block;user-select:none}
+#levels .bar{position:sticky;top:0;z-index:2;padding:var(--t) max(16px,calc(50vw - 270px)) 12px;background:#fff;display:flex;align-items:center;gap:14px;font-weight:800;font-size:22px}
+#levels .bar .ico{background:#ffe9e0;box-shadow:none}#levels .bar .purse{margin-left:auto;background:#ffe9e0;box-shadow:none}
+#levels .band{padding:26px max(16px,calc(50vw - 270px)) 34px;color:var(--ink)}
+#levels .band:last-of-type{padding-bottom:calc(var(--b) + 60px)}
+#levels h2{font:400 44px/1 Modak,"Baloo 2",sans-serif;color:#fff;text-shadow:0 3px 0 var(--p)}
+#levels .band p{font-weight:700;margin:4px 0 16px}
+#levels .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px}
+#levels .grid button{height:70px;border-radius:24px;background:#fff;font-weight:800;font-size:25px;line-height:1;display:grid;place-content:center;justify-items:center;gap:6px;box-shadow:0 5px 0 rgba(43,22,48,.18)}
+#levels .grid button[disabled]{background:rgba(255,255,255,.38);box-shadow:none;color:rgba(43,22,48,.55);cursor:default}
+#levels .dots{display:flex;gap:4px}#levels .dots i{width:10px;height:10px;border-radius:50%;background:rgba(43,22,48,.16)}#levels .dots i.on{background:var(--p)}
+@media(min-width:560px){#levels .grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
+<section class="scr" id="levels" hidden></section>
+
+<style>
+#shelf .who{margin-top:auto;text-align:center;width:100%;max-width:560px}
+#shelf h2{font:400 44px/1 Modak,"Baloo 2",sans-serif;color:#fff;text-shadow:0 3px 0 var(--pipe)}
+#shelf .who p{font-weight:700;font-size:17px;min-height:46px;display:grid;place-items:center;text-wrap:balance}
+#shelf .acts{display:flex;gap:10px;justify-content:center;margin:8px 0 16px}
+#shelf .acts .big{font-size:18px;min-height:52px;padding-inline:20px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+#shelf .acts .sew{width:26px;height:26px}
+#rack{pointer-events:auto;width:calc(100% + 32px);max-width:640px;background:rgba(255,255,255,.985);border-radius:30px 30px 0 0;margin-bottom:calc(var(--b) * -1);padding:14px 14px var(--b);height:36vh;overflow-y:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-content:start;grid-auto-rows:max-content;flex:none}
+#rack h3{grid-column:1/-1;margin:6px 4px 0;font-size:17px;font-weight:800;line-height:1.1}
+#rack button{border-radius:20px;background:#fff0ea;overflow:hidden;position:relative;display:block}
+#rack button.sel{background:#ffd23f}
+#rack canvas{width:100%;height:auto;aspect-ratio:1;display:block}
+#rack .use::after{content:"";position:absolute;right:7px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--pipe);border:2px solid #fff}
+#cap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 20px calc(var(--b) + 26px);pointer-events:auto;text-align:center;gap:12px}
+#cap p{font-weight:800;font-size:22px}
+</style>
+<section class="scr" id="shelf" hidden>
+  <div class="top"><button class="ico" id="shelfBack" aria-label="Back"><svg viewBox="0 0 32 32"><path d="M20 6 10 16l10 10"/></svg></button><b style="font-size:21px;font-weight:800" id="count"></b><div class="purse"><svg class="sew"><use href="#sew"/></svg><span data-purse>0</span></div></div>
+  <div class="who"><h2 id="toyN"></h2><p id="toyL"></p><div class="acts"><button class="big" id="equip"></button><button class="big main" id="buy"></button></div></div>
+  <div id="rack"></div>
+</section>
+
+<style>
+#ksay{margin-top:8px;font-size:18px;font-weight:700;text-align:center;min-height:46px;color:#fff;text-wrap:balance}
+#knit .name{text-align:center;line-height:1.1}#knit .name b{display:block;font-size:18px;font-weight:800;text-wrap:balance}#knit .name span{font-size:16px;font-weight:700}
+#kpad{margin-top:auto;width:100%;max-width:460px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#kq{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:9px;height:52px}
+#kq i{width:26px;height:26px;border-radius:50%;box-shadow:0 3px 0 rgba(43,22,48,.22)}#kq i:first-child{width:50px;height:50px;border:5px solid var(--ink);margin-right:5px}
+#kq .r,#kr{background:#f0343f}#kq .w,#kw{background:#fff6ea}
+.nerve{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:16px;line-height:1}#kmeter{flex:1;height:16px;border-radius:8px;background:rgba(43,22,48,.25);overflow:hidden}#kmeter i{display:block;height:100%;border-radius:8px;background:#ffe14d}#kmeter .low{background:#ff4f6d}
+#kw,#kr{height:104px;border-radius:32px;font-weight:800;font-size:22px;box-shadow:0 7px 0 rgba(43,22,48,.25);touch-action:none}#kr{color:#fff}
+#kw:active,#kr:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(43,22,48,.25)}
+</style>
+<section class="scr" id="knit" hidden>
+  <div class="top"><button class="ico" id="kback" aria-label="Back"><svg viewBox="0 0 32 32"><path d="M20 6 10 16l10 10"/></svg></button><div class="name"><b>Knitting with Sea Cucumbers</b><span id="kscore"></span></div><button class="ico" id="snd3" aria-label="Sound"></button></div>
+  <p id="ksay" aria-live="polite"></p>
+  <div id="kpad"><div id="kq" aria-hidden="true"></div><div class="nerve"><span>Purl’s nerves</span><div id="kmeter"><i></i></div></div><button id="kw">White</button><button id="kr">Red</button></div>
+  <div id="kend"><h2 id="kendT"></h2><p id="kendP"></p><div class="row"><button class="big" id="kshelf">Meet Purl</button><button class="big" id="khome">Home</button><button class="big main" id="kagain">Knit again</button></div></div>
+</section>
+<section class="scr" id="capsule" hidden><div id="cap" role="button" tabindex="0"><h2 id="capT" style="font:400 46px/1 Modak,'Baloo 2',sans-serif;color:#fff;text-shadow:0 3px 0 var(--pipe)"></h2><p id="capP"></p><button class="big main" id="capB" hidden>Put it on the shelf</button></div></section>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sew" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#ff4f6d"/><circle cx="20" cy="20" r="12.500" fill="none" stroke="#c92a4c" stroke-width="3"/><g fill="#7d1230"><circle cx="16" cy="16" r="2.600"/><circle cx="24" cy="16" r="2.600"/><circle cx="16" cy="24" r="2.600"/><circle cx="24" cy="24" r="2.600"/></g><path d="M9 14a13 13 0 0 1 7-6" stroke="#ffb3c0" stroke-width="2.500" fill="none" stroke-linecap="round"/></symbol></svg>
+
+<script src="three.min.js"></script>
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="toys.js"></script>
+<script src="board.js"></script>
+<script src="sound.js"></script>
+<script src="knit.js"></script>
+<script src="game.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Blue Cucumber</title>
+<meta name="description" content="A strategy puzzle game set in a cocktail lounge with a very strange fish tank.">
+<meta name="theme-color" content="#f7cfc6">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Blue Cucumber">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light;--ink:#37162d;--pink:#f7cfc6;--card:#fff5f1;--coral:#e6402f;--teal:#0c6f7a;--t:max(8px,env(safe-area-inset-top,0px));--b:max(10px,env(safe-area-inset-bottom,0px))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--pink);color:var(--ink);font:600 18px/1.35 Jost,Futura,"Century Gothic",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+h1,h2,h3,p{margin:0}button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}[hidden]{display:none!important}
+.btn{min-height:58px;padding:6px 24px;border-radius:29px;background:var(--card);font-weight:700;font-size:20px;line-height:1.15;box-shadow:0 5px 0 rgba(55,22,45,.22)}
+.btn:active,.ico:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(55,22,45,.22)}
+.main{background:var(--coral);color:#fff}
+.btn[disabled]{opacity:.5;box-shadow:none;cursor:default}
+.ico{width:50px;height:50px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 4px 0 rgba(55,22,45,.22);flex:none}
+.ico svg,.btn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.800;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="The bar. Drag through matching ingredients to pour."></canvas>
+
+<style>
+#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:var(--t) 20px calc(var(--b) + 8px);pointer-events:none}
+#title>*{pointer-events:auto}
+#title .top{width:100%;max-width:560px;display:flex;justify-content:space-between;gap:10px}
+#title h1{font:400 clamp(58px,19vw,104px)/.92 Yellowtail,"Brush Script MT",cursive;color:#fff6f3;text-align:center;margin-top:10px;text-shadow:0 0 7px #ff6a78,0 0 22px #ff3f5c,0 0 46px #ff3f5c;transform:rotate(-4deg)}
+#title .go{margin-top:auto;width:100%;max-width:440px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#title .go .btn:first-child{grid-column:1/-1;min-height:68px;font-size:24px;border-radius:34px}
+#title .go .btn:not(:first-child){padding-inline:8px;font-size:19px}
+</style>
+<section id="title">
+  <div class="top"><button class="ico" data-snd aria-label="Sound"></button></div>
+  <h1>The Blue<br>Cucumber</h1>
+  <div class="go"><button class="btn main" id="tGo">Open the bar</button><button class="btn" id="tNight">Tonight’s shift</button><button class="btn" id="tHow">How to pour</button><button class="btn" id="tOdd">Odd sea life</button><button class="btn" id="tNew">New week</button></div>
+</section>
+
+<style>
+#play{position:fixed;inset:0;pointer-events:none}#play button{pointer-events:auto}
+#head{position:absolute;left:0;right:0;top:0;padding:var(--t) 12px 0;display:flex;align-items:center;gap:10px;max-width:620px;margin:auto}
+#till{flex:1;background:var(--card);border-radius:25px;height:50px;padding:0 18px;display:grid;align-content:center;box-shadow:0 4px 0 rgba(55,22,45,.22);line-height:1.1}
+#till div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px;white-space:nowrap}
+#till b{font-size:23px;font-weight:700}#till span{font-size:16px}
+#bar{height:7px;border-radius:4px;background:#f0cfc6;overflow:hidden;margin-top:3px}#bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--teal);transition:width .4s}
+#left{min-width:66px;height:50px;border-radius:25px;background:var(--ink);color:#fff;display:grid;place-content:center;justify-items:center;line-height:1;box-shadow:0 4px 0 rgba(55,22,45,.3)}
+#left b{font-size:25px;font-weight:700}#left span{font-size:13px}#left.low{background:var(--coral)}
+#cards{position:absolute;left:0;right:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 8px;max-width:640px;margin:auto}
+.card{height:108px;border-radius:20px;background:var(--card);box-shadow:0 5px 0 rgba(55,22,45,.22);padding:5px 6px 6px;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;line-height:1;transition:transform .15s,background-color .15s;position:relative}
+.card.gone{visibility:hidden}.card .nm{font-size:16px;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.card .nd{display:flex;gap:2px;align-items:center;justify-content:center;width:100%}.card .nd div{display:grid;justify-items:center;flex:0 1 46px}.card .nd img{width:36px;height:36px;display:block}
+.card .nd b{font-size:25px;font-weight:700;line-height:.9}.card .nd .ok b{color:var(--teal)}.card .nd .hit b{color:var(--coral)}.card .nd .ok img{opacity:.35}
+.card .wt{font-size:15px;font-weight:600;white-space:nowrap}.card .wt.low{color:#fff;background:var(--coral);border-radius:10px;padding:2px 8px 3px}
+.card.first{outline:4px solid var(--teal)}.card.win{background:#fff;transform:translateY(-6px) scale(1.04)}.card .tip{position:absolute;top:-17px;right:-2px;background:var(--teal);color:#fff;font-size:21px;font-weight:700;border-radius:16px;padding:4px 10px}
+#foot{position:absolute;left:0;right:0;bottom:0;padding:0 12px var(--b);display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px;max-width:520px;margin:auto}
+#foot .btn{min-height:50px;padding:2px 8px;font-size:18px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+#say{position:absolute;left:10px;right:10px;bottom:calc(var(--b) - 2px);z-index:2;pointer-events:none;margin:auto;max-width:500px;min-height:58px;display:grid;place-content:center;background:var(--ink);color:#fff;border-radius:22px;padding:8px 16px 9px;text-align:center;font-size:18px;line-height:1.25;opacity:0;transform:translateY(12px);transition:.25s;text-wrap:balance}
+#say.on{opacity:1;transform:none}#say b{color:#ffc9bf}
+#bub{position:fixed;left:0;top:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:20px;padding:5px 15px 7px;text-align:center;line-height:1.05;white-space:nowrap;opacity:0}#bub b{font-size:30px;font-weight:700}#bub span{display:block;font-size:16px}
+.fl{position:fixed;left:0;top:0;pointer-events:none;font-weight:700;font-size:30px;color:#fff;text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink),0 4px 6px rgba(55,22,45,.5);white-space:nowrap;z-index:3}.fl.s{font-size:20px}.fl.b{font:400 54px/1 Yellowtail,cursive;color:#fff;text-shadow:0 0 6px #ff6a78,0 0 18px #ff3f5c,0 3px 0 #b81d38}
+</style>
+<section id="play" hidden>
+  <div id="head"><button class="ico" id="menu" aria-label="Menu"><svg viewBox="0 0 32 32"><path d="M7 10h18M7 16h18M7 22h18"/></svg></button><div id="till"><div><b id="cash">$0</b><span id="rent"></span></div><div id="bar"><i></i></div></div><div id="left"><b>14</b><span>pours</span></div></div>
+  <p id="say" aria-live="polite"></p>
+  <div id="cards"><button class="card gone" data-i="0"></button><button class="card gone" data-i="1"></button><button class="card gone" data-i="2"></button></div>
+  <div id="foot"><button class="btn" id="stir">Stir</button><button class="btn" id="spec">Specials</button><button class="btn" id="hint">Hint</button></div>
+  <div id="bub"></div>
+</section>
+
+<style>
+#shade{position:fixed;inset:0;background:rgba(55,22,45,.55);display:grid;place-items:end center;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
+#shade.on{opacity:1;pointer-events:auto}
+#sheet{width:100%;max-width:560px;max-height:92%;overflow-y:auto;background:var(--card);border-radius:32px 32px 0 0;padding:24px 20px calc(var(--b) + 12px);transform:translateY(40px);transition:transform .3s cubic-bezier(.2,1,.4,1);display:grid;gap:14px}
+#shade.on #sheet{transform:none}
+#sheet h2{font:400 46px/1 Yellowtail,"Brush Script MT",cursive;color:var(--coral);text-align:center}
+#sheet>p{text-align:center;text-wrap:balance;font-size:19px}
+#sheet h3{font-size:19px;font-weight:700}
+#sheet .row{display:grid;gap:10px;position:sticky;bottom:calc((var(--b) + 12px) * -1);background:var(--card);padding:10px 0 calc(var(--b) + 14px);margin-bottom:calc((var(--b) + 12px) * -1)}#sheet .row.two{grid-template-columns:1fr 1fr}#sheet .btn:not(.main){background:#fbdcd3}
+.sum{display:grid;gap:2px;font-size:20px}.sum div{display:flex;justify-content:space-between;padding:7px 4px;border-bottom:2px solid #f6dcd4}.sum div:last-child{border:0;font-weight:700;font-size:25px}
+.it{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;text-align:left;background:#fff;border-radius:20px;padding:11px 16px 13px;box-shadow:0 0 0 2px #f6dcd4}
+.it b{font-size:20px;font-weight:700;line-height:1.2}.it span{font-size:17px;font-weight:500;grid-column:1;line-height:1.3}.it em{font-style:normal;grid-column:2;grid-row:1/3;background:var(--teal);color:#fff;border-radius:18px;padding:6px 13px 8px;font-size:20px;font-weight:700;line-height:1.1}
+.it.no em{background:#d9bdb6}.it.held em{background:var(--ink)}.it.un{background:none;color:#8a6a78}
+.how{display:grid;gap:14px;font-size:18px;font-weight:500}.how div{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center}.how img{width:52px;height:52px}.how b{font-weight:700}
+</style>
+<div id="shade"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script src="three.min.js"></script>
+<script src="engine.js"></script>
+<script src="toys.js"></script>
+<script src="art.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body>
+</html>
