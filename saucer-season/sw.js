@@ -1,5 +1,5 @@
 // Keeps Saucer Season playable offline once it has been opened. Network first, so updates show up when online.
-const CACHE = 'saucer-season-1.0';
+const CACHE = 'saucer-season-1.1';
 const FILES = ["./", "fonts/bc500.woff2", "fonts/bc600.woff2", "fonts/bc700.woff2", "fonts/bowlby.woff2", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "index.html", "js/audio.js", "js/base.js", "js/bots.js", "js/city.js", "js/fx.js", "js/game.js", "js/map.js", "js/models.js", "js/sites.js", "js/story.js", "js/textures.js", "js/three.js", "js/ui.js", "manifest.webmanifest"];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 // All the games share one site, so clear only this game's old versions.
