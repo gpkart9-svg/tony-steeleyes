@@ -7,30 +7,41 @@ export function rng(seed) { let a = (seed * 2654435761) >>> 0; return () => { a 
 // stats 1 to 5: top speed, punch, grip, forgiveness
 export function spec(stats, opt = {}) {
   const [sp, pu, gr, fo] = stats, mg = opt.magnets ?? 1; // magnets: 0 none, 1 stock, 2 strong
-  return { Vm: 96 + 4.5 * sp, A: 128 + 13 * pu, B0: 34, B: 190 + 12 * gr, mu: .98 + .035 * gr, mag: [0, 62, 120][mg], damp: 3.6 + .75 * fo, len: 4.6, max: .92 + .04 * fo };
+  return { Vm: 96 + 4.5 * sp, A: 128 + 13 * pu, B0: 34, B: 190 + 12 * gr, mu: .98 + .035 * gr, mag: [0, 62, 120][mg], damp: 5.4 + .9 * fo, len: 4.6, max: 1.06 + .05 * fo };
 }
 export function newCar(T, side, sp, i) { return { i, side, side0: side, sp, s: T.L - 7, lap: -1, dist: -7, v: 0, th: 0, w: 0, trig: 0, trigM: 0, mode: 'run', t: 0, offs: 0, laps: [], lapT: 0, best: 0, vmax: 0, load: 0, wheel: 0, d: 0, psi: 0, phi: 0, steer: 0, ev: [], done: false, slip: 0 }; }
 
 const capAt = (sp, f, v, mag = 1) => { const N = G * f.uy + sp.mag * mag + v * v * f.kv; return { N, cap: sp.mu * Math.max(0, N) }; };
 export function motor(sp, v, tr) { const r = v / sp.Vm; if (tr >= r) return sp.A * (tr - r) * 1.55; const lift = r - tr; return -(sp.B * lift + sp.B0 * clamp(lift * 5, 0, 1)); }
 
+/* ---------- corner help ----------
+   0 off. 1 safety catch: does nothing until you are truly too fast, then brakes hard and costs you time. 2 full: eases every corner for you. */
+export const SAVE = { hold: .45, to: .42, at: 1.2, th: .58 };
+// too slow for the loop ahead, or already inside one: keep your foot in
+const loopRun = (T, c) => { const k = T.wide ? 1.5 : 1; return c.v < (T.wide ? 72 : 54) && T.loops.some(l => c.s > l[0] - 24 * k && c.s < l[1]); };
+export function assist(T, c, dt) {
+  const G = c.guard; if (!G || !c.aid || c.mode !== 'run') { c.save = false; return c.trig; } const V = G[c.side > 0 || T.free ? 0 : 1], i = wrap(c.s + c.v * .03, T.L) / T.ds | 0, vt = V[Math.min(i, T.n - 1)];
+  if (loopRun(T, c)) { c.save = false; return Math.max(c.trig, .7); } // never lift on the way into a loop
+  if (c.aid === 2) { c.save = c.v > vt * .80; return c.save ? 0 : Math.min(c.trig, c.v > vt * .76 ? c.v / c.sp.Vm : 1); }
+c.saveT = (c.saveT || 0) + dt; if (!c.save && (c.v > vt * SAVE.at || Math.abs(c.th) > SAVE.th)) { c.save = true; c.saveT = 0; c.saves = (c.saves || 0) + 1; } else if (c.save && c.saveT > SAVE.hold && c.v < vt * SAVE.to && Math.abs(c.th) < .3) c.save = false; return c.save ? 0 : c.trig;
+}
 /* ---------- slot mode ---------- */
 export function stepSlot(T, c, dt, grip = 1) {
   if (c.mode !== 'run') return stepOff(T, c, dt);
   const f = at(T, c.s, fr), sp = c.sp, o = laneOff(f, c.side), q = 1 - f.k * o, k = f.k / Math.max(.2, q);
   const tail = clamp(Math.abs(c.th) / .55, 0, 1), { N, cap: C0 } = capAt(sp, f, c.v, 1 - tail * tail * .8), cap = C0 * grip;
-  c.trigM += (c.trig - c.trigM) * Math.min(1, dt * 40);
+  c.trigM += (assist(T, c, dt) - c.trigM) * Math.min(1, dt * 40);
   let a = motor(sp, c.v, c.trigM); const tract = cap * .95; a = clamp(a, -tract, tract);
   const D = c.v * c.v * k - G * f.ly, aD = Math.abs(D), lat = Math.sqrt(Math.max(cap * cap * .12, cap * cap - (a * .45) ** 2));
   c.load = aD / Math.max(1, lat); c.D = D;
   // the guide pin holds the nose, the tail does what it likes
   const sg = Math.sign(D) || 1; let al;
   if (aD < lat) { const goal = sg * .085 * (aD / lat) ** 2; al = -150 * (c.th - goal) - 17 * c.w; }
-  else al = sg * (aD - lat * .97) * .30 - sp.damp * c.w - 6 * c.th;
+  else al = sg * (aD - lat * .97) * .23 - sp.damp * c.w - 9 * c.th;
   c.w += al * dt; c.th += c.w * dt; c.slip = clamp((Math.abs(c.th) - .1) * 2.4, 0, 1);
-  a -= G * f.ty; a -= c.slip * 46 * (c.v / 60); if (c.v < 1 && c.trigM < .04 && Math.abs(G * f.ty) < 30) { a = 0; c.v = 0; }
+  a -= G * f.ty; a -= c.slip * 135 * (c.v / 60); if (c.v < 1 && c.trigM < .04 && Math.abs(G * f.ty) < 30) { a = 0; c.v = 0; }
   c.v = Math.max(c.v < 3 && c.trigM > .05 ? 0 : -6, c.v + a * dt); const ds = c.v * dt / Math.max(.35, q); advance(T, c, ds, dt);
-  if (N < -8) return deslot(T, c, 'fell'); if (Math.abs(c.th) > sp.max || aD > cap * 2.1) return deslot(T, c, 'spun');
+  if (N < -8) return deslot(T, c, 'fell'); if (Math.abs(c.th) > sp.max || aD > cap * 2.9) return deslot(T, c, 'spun');
 }
 function advance(T, c, ds, dt) {
   c.s += ds; c.dist += ds; c.wheel += c.v * dt; c.vmax = Math.max(c.vmax, c.v); c.lapT += dt;
@@ -71,7 +82,7 @@ const hitEv = (a, b, k) => { if (!(a.hitT > 0)) { a.ev.push('hit' + Math.round(k
 export function stepFree(T, c, dt, grip = 1) {
   if (c.mode !== 'run') return stepOff(T, c, dt);
   const f = at(T, c.s, fr), sp = c.sp, W = T.half - 1.15, q = Math.max(.25, 1 - f.k * c.d), loop = T.loop[f.i]; const { N, cap: C0 } = capAt(sp, f, c.v), cap = C0 * grip * 1.02;
-  c.trigM += (c.trig - c.trigM) * Math.min(1, dt * 40); let a = motor(sp, c.v, c.trigM); if (c.brake) a = -sp.B * 1.15; a = clamp(a, -cap * .95, cap * .95) - G * f.ty;
+  c.trigM += (assist(T, c, dt) - c.trigM) * Math.min(1, dt * 40); let a = motor(sp, c.v, c.trigM); if (c.brake) a = -sp.B * 1.15; a = clamp(a, -cap * .95, cap * .95) - G * f.ty;
   // steering: help follows the road for you, your thumb places the car
   const help = loop ? 1 : c.help ?? 1, vv = Math.max(c.v, 1), kMax = Math.min(1 / 6.2, cap * 1.12 / (vv * vv)); let kw;
   if (help > 0) { const tgt = -c.d * (loop ? .05 : 0) + c.steer * .62 * Math.min(1, 34 / vv + .22); kw = f.k / q * help + (tgt - c.psi) * (5.5 / Math.max(14, vv)) * 1.6 + c.steer * kMax * .25; } else kw = c.steer * kMax * 1.05;
@@ -96,13 +107,13 @@ export function raceLine(T) { // no-slot racing line: straighten the road as far
     const mx = (T.px[a] + T.lx[a] * d[a] + T.px[b] + T.lx[b] * d[b]) / 2, mz = (T.pz[a] + T.lz[a] * d[a] + T.pz[b] + T.lz[b] * d[b]) / 2, e = (mx - T.px[c]) * T.lx[c] + (mz - T.pz[c]) * T.lz[c]; d[c] = clamp(d[c] + (e - d[c]) * .6, -W, W); }
   const k = new Float32Array(n); for (let i = 0; i < n; i++) { const p = o => { const j = w(i + o); return [T.px[j] + T.lx[j] * d[j], T.pz[j] + T.lz[j] * d[j]]; }, a = p(-4), b = p(0), c = p(4), x1 = b[0] - a[0], y1 = b[1] - a[1], x2 = c[0] - b[0], y2 = c[1] - b[1]; k[i] = T.loop[i] ? T.k[i] : -Math.atan2(x1 * y2 - y1 * x2, x1 * x2 + y1 * y2) / ((hyp(x1, y1) + hyp(x2, y2)) / 2); } return { d, k };
 }
-export const LEVELS = [{ id: 0, n: 'Sunday', m: .60, e: .045 }, { id: 1, n: 'Club', m: .76, e: .05 }, { id: 2, n: 'Race', m: .90, e: .05 }, { id: 3, n: 'No mercy', m: 1.0, e: .045 }, { id: 4, n: 'Match me', m: .74, e: .045, adapt: 1 }];
+export const LEVELS = [{ id: 0, n: 'Sunday', m: .42, e: .05 }, { id: 1, n: 'Club', m: .52, e: .05 }, { id: 2, n: 'Race', m: .70, e: .05 }, { id: 3, n: 'No mercy', m: 1.02, e: .075 }, { id: 4, n: 'Match me', m: .55, e: .045, adapt: 1 }];
 export class Driver {
   constructor(T, car, level, seed = 1) { this.T = T; this.c = car; this.lv = LEVELS[level]; this.m = this.lv.m; this.r = rng(seed); this.er = 0; this.erT = 0; this.t = 0; this.line = T.free ? raceLine(T) : null; this.re(); }
   re() { this.pm = this.m; this.V = T => 0; this.V = [1, -1].map(s => plan(this.T, this.c.sp, s, this.m, this.line)); }
-  step(dt, other) { const c = this.c, T = this.T; this.t += dt; if (c.mode !== 'run') { c.trig = 0; return; } this.erT -= dt; if (this.erT < 0) { this.erT = .5 + this.r() * 1.1; this.goal = (this.r() + this.r() + this.r() - 1.5) * this.lv.e * 1.5; if (this.r() < .02 + .02 * this.lv.id) this.goal += .05; } this.er += (this.goal - this.er) * dt * 5;
-    if (this.lv.adapt && other) { const gap = c.dist - other.dist; this.m = clamp(this.m - clamp(gap / 220, -1, 1) * dt * .035, .46, 1.0); if (Math.abs(this.m - this.pm) > .015) this.re(); }
-    const V = this.V[c.side > 0 ? 0 : 1], q = wrap(c.s + c.v * .035, T.L) / T.ds | 0, vt = V[Math.min(q, T.n - 1)] * (1 + this.er); let tr = clamp(vt / c.sp.Vm + (vt - c.v) * .14, 0, 1); if (Math.abs(c.th) > .42) tr = Math.min(tr, .25); c.trig += (tr - c.trig) * Math.min(1, dt * 22);
+  step(dt, other) { const c = this.c, T = this.T; this.t += dt; if (c.mode !== 'run') { c.trig = 0; return; } this.erT -= dt; if (this.erT < 0) { this.erT = .5 + this.r() * 1.1; this.goal = (this.r() + this.r() + this.r() - 1.5) * this.lv.e * 1.5; if (this.r() < .02 + .02 * this.lv.id) this.goal += .05; if (this.r() < .012) this.goal += .5; } this.er += (this.goal - this.er) * dt * 5;
+    if (this.lv.adapt && other) { const gap = c.dist - other.dist; this.m = clamp(this.m - clamp((gap + 6) / 130, -1.6, 1) * dt * .05, .22, 1.0); if (Math.abs(this.m - this.pm) > .015) this.re(); }
+    const V = this.V[c.side > 0 ? 0 : 1], q = wrap(c.s + c.v * .035, T.L) / T.ds | 0, vt = V[Math.min(q, T.n - 1)] * (1 + this.er); let tr = clamp(vt / c.sp.Vm + (vt - c.v) * .14, 0, 1); if (Math.abs(c.th) > .42) tr = Math.min(tr, .25); if (loopRun(T, c)) tr = 1; c.trig += (tr - c.trig) * Math.min(1, dt * 22);
     if (T.free) { const i = wrap(c.s + 5 + c.v * .1, T.L) / T.ds | 0; let g = this.line.d[Math.min(i, T.n - 1)]; if (other && other.mode === 'run') { let u = other.s - c.s; if (u > T.L / 2) u -= T.L; if (u < -T.L / 2) u += T.L; if (u > 0 && u < 14 && Math.abs(other.d - c.d) < 2.6) g = other.d > 0 ? other.d - 3 : other.d + 3; } const W = T.half - 1.6; g = clamp(g, -W, W); c.help = 1; c.steer = clamp((g - c.d) * .3 - c.phi * 1.6, -1, 1); } }
 }
 
@@ -110,7 +121,8 @@ export class Driver {
 export class Race {
   constructor(T, { laps = 5, cars, human = [true, false], level = 1, free = false, solo = false, seed = 3, grip = 1 }) { this.T = T; T.free = free; this.laps = laps; this.grip = grip; this.cars = cars.slice(0, solo ? 1 : 2).map((sp, i) => newCar(T, i ? -1 : 1, sp, i)); if (free) this.cars.forEach((c, i) => { c.d = i ? -2.4 : 2.4; }); this.ai = this.cars.map((c, i) => human[i] ? null : new Driver(T, c, level, seed + i)); this.time = 0; this.live = false; this.acc = 0; this.over = false; this.loops();
   }
-  loops() { const T = this.T; T.loopAt = s => { for (const [a, b] of T.loops) if (s > a - 6 && s < b + 1) return wrap(a - 26, T.L); return null; }; }
+  help(i, aid) { const c = this.cars[i], T = this.T; if (aid != null) c.aid = aid; const line = T.free ? raceLine(T) : null; c.line = line; c.guard = line ? [plan(T, c.sp, 1, .94, line)] : [1, -1].map(q => plan(T, c.sp, q, 1.0)); }
+  loops() { const T = this.T; T.loopAt = s => { for (const [a, b] of T.loops) if (s > a - 6 && s < b + 1) return wrap(a - 26 * (T.wide ? 1.7 : 1), T.L); return null; }; }
   step(dt) { this.acc += Math.min(dt, .1); const st = this.T.free ? stepFree : stepSlot; while (this.acc >= STEP) { this.acc -= STEP; if (this.live) this.time += STEP; for (const c of this.cars) { if (c.hitT > 0) c.hitT -= STEP; const d = this.ai[c.i]; if (this.live && !c.done) d && d.step(STEP, this.cars[1 - c.i]); else if (this.live) { c.trig = Math.min(.45, c.v / c.sp.Vm + .1) * (this.over ? .8 : 1); } if (!this.live) { continue; } st(this.T, c, STEP, this.grip);
         if (this.laps && !c.done && c.lap >= this.laps) { c.done = true; c.fin = this.time - c.s / Math.max(10, c.v); c.ev.push('fin'); if (!this.win) this.win = c; } } if (this.cars[1]) touch(this.T, this.cars[0], this.cars[1]); if (this.win && !this.over && (this.cars.every(c => c.done) || this.time - this.win.fin > 9)) this.over = true; } }
 }
