@@ -26,18 +26,20 @@ const RIV={ready:false,
   while(Q.length){let m=0;for(let i=1;i<Q.length;i++)if(Q[i][0]<Q[m][0])m=i;const [d,u]=Q[m];Q[m]=Q[Q.length-1];Q.pop();if(d>D[u])continue;if(u===to)break;for(const e of N[u].e){const v=e.a===u?e.b:e.a,c=d+e.L*(like&&like.includes(e.nm)?.35:e.art?1:1.7);if(c<D[v]){D[v]=c;P[v]=u;E[v]=e;Q.push([c,v])}}}
   const r=[];for(let v=to;v!==-1;v=P[v])r.push({v,e:E[v]});return r.reverse()},
  /* pts: node ids to visit in order. Returns a finished Track with real buildings beside it. */
- route(name,pts,like,seed){this.init();const N=this.n,T=new Track(name),r=rng(seed||7);let P=[];for(let i=0;i+1<pts.length;i++){const q=this.path(pts[i],pts[i+1],like);if(i)q.shift();P=P.concat(q)}
+ route(name,pts,like,seed){this.init();const N=this.n;let P=[];for(let i=0;i+1<pts.length;i++){const q=this.path(pts[i],pts[i+1],like);if(i)q.shift();P=P.concat(q)}
   // resample to slices
-  const X=[],Z=[],E=[],V=[];for(let i=0;i+1<P.length;i++){const a=N[P[i].v],b=N[P[i+1].v],e=P[i+1].e;X.push(a.x);Z.push(a.z);E.push(e);V.push(P[i].v)}const L=N[P[P.length-1].v];X.push(L.x);Z.push(L.z);V.push(P[P.length-1].v);
+  const X=[],Z=[],E=[],V=[];for(let i=0;i+1<P.length;i++){const a=N[P[i].v],b=N[P[i+1].v],e=P[i+1].e;X.push(a.x);Z.push(a.z);E.push(e);V.push(P[i].v)}const L=N[P[P.length-1].v];X.push(L.x);Z.push(L.z);V.push(P[P.length-1].v);return this.line(name,X,Z,E,V,seed||7,9,6)},
+ /* any run of points becomes road: X,Z points, E the street each stretch belongs to, V the map node at each point */
+ line(name,X,Z,E,V,seed,w1,w2){const N=this.n,T=new Track(name),r=rng(seed);
   const cum=[0];for(let i=1;i<X.length;i++)cum.push(cum[i-1]+Math.hypot(X[i]-X[i-1],Z[i]-Z[i-1]));const tot=cum[cum.length-1],n=Math.floor(tot/SEG),px=[],pz=[],pe=[];let j=0;for(let i=0;i<=n;i++){const d=i*SEG;while(j<X.length-2&&cum[j+1]<d)j++;const k=(d-cum[j])/(cum[j+1]-cum[j]||1);px.push(lerp(X[j],X[j+1],k));pz.push(lerp(Z[j],Z[j+1],k));pe.push(E[Math.min(j,E.length-1)])}
   // headings, unwrapped then smoothed so corners become drivable sweeps
   let h=[];for(let i=0;i<n;i++)h.push(Math.atan2(px[i+1]-px[i],-(pz[i+1]-pz[i])));for(let i=1;i<n;i++){while(h[i]-h[i-1]>Math.PI)h[i]-=2*Math.PI;while(h[i]-h[i-1]<-Math.PI)h[i]+=2*Math.PI}
-  const sm=(a,w)=>{const c=[0];for(const v of a)c.push(c[c.length-1]+v);return a.map((_,i)=>{const l=Math.max(0,i-w),q=Math.min(a.length,i+w+1);return(c[q]-c[l])/(q-l)})};const raw=h.slice();h=sm(sm(h,9),6);
+  const sm=(a,w)=>{const c=[0];for(const v of a)c.push(c[c.length-1]+v);return a.map((_,i)=>{const l=Math.max(0,i-w),q=Math.min(a.length,i+w+1);return(c[q]-c[l])/(q-l)})};const raw=h.slice();h=sm(sm(h,w1),w2);
   T.hd=h[0];T.pos=[];let hill=r()*6;for(let i=0;i<n;i++){const e=pe[i],c=i?(h[i]-h[i-1])/SEG:0,ln=clamp(e.ln,1,2),hw=e.one?ln*2*1.75+1.6:ln*3.5+1.4;
    const g=.022*Math.sin(i*.043+hill)*smooth(i/30)*smooth((n-i)/30)+.012*Math.sin(i*.11+hill*2);T.add({c,g,hw:Math.max(6.6,hw),ln:e.one?ln*2:ln*2,one:e.one,nm:e.nm,th:'city',raw:raw[i]});T.pos.push([px[i],pz[i],raw[i]])}
   T.hd0=h[0];
   // crossings with their real names
-  for(let k=1;k<V.length-1;k++){const q=N[V[k]],mine=new Set([E[k-1].nm,E[k]&&E[k].nm]),ot=q.e.filter(e=>!mine.has(e.nm));const turn=E[k]&&E[k-1].nm!==E[k].nm;if(!ot.length&&!turn)continue;const i=Math.round(cum[k]/SEG);if(i<6||i>n-6)continue;if(T.marks.length&&i-T.marks[T.marks.length-1].i<9)continue;const e=ot[0]||E[k],big=ot.some(e=>e.art)||turn;T.marks.push({i,nm:turn?E[k].nm:e.nm,big,turn});for(let u=-1;u<=1;u++)if(T.s[i+u])T.s[i+u].x=1;if(T.s[i-2])T.s[i-2].zb=1;if(T.s[i+2])T.s[i+2].zb=1}
+  for(let k=1;k<V.length-1;k++){const q=N[V[k]];if(!q)continue;const mine=new Set([E[k-1].nm,E[k]&&E[k].nm]),ot=q.e.filter(e=>!mine.has(e.nm));const turn=E[k]&&E[k-1].nm!==E[k].nm;if(!ot.length&&!turn)continue;const i=Math.round(cum[k]/SEG);if(i<6||i>n-6)continue;if(T.marks.length&&i-T.marks[T.marks.length-1].i<9)continue;const e=ot[0]||E[k],big=ot.some(e=>e.art)||turn;T.marks.push({i,nm:turn?E[k].nm:e.nm,big,turn});for(let u=-1;u<=1;u++)if(T.s[i+u])T.s[i+u].x=1;if(T.s[i-2])T.s[i-2].zb=1;if(T.s[i+2])T.s[i+2].zb=1}
   this.dress(T,r);return T},
  dress(T,r){const M=window.MAP,used=new Set(),n=T.s.length,occ=[new Uint8Array(n),new Uint8Array(n)];
   for(let i=2;i<n;i++){const [x,z,a]=T.pos[i],fx=Math.sin(a),fz=-Math.cos(a),rx=Math.cos(a),rz=Math.sin(a),hw=T.s[i].hw;
@@ -67,7 +69,7 @@ const RIV={ready:false,
 /* ---------------- the freeways ---------------- */
 const LL=(lon,lat)=>[(lon+117.409)*92320,(33.97-lat)*110900];
 /* exits in the places I know them to be: [freeway, name, lon, lat] */
-const EXITS=[['91','Mission Inn Ave',-117.366,33.981],['91','14th St',-117.3715,33.9745],['91','Central Ave',-117.387,33.955],['91','Arlington Ave',-117.397,33.9465],['91','Madison St',-117.409,33.9365],['91','Adams St',-117.4235,33.928],['91','Van Buren Blvd',-117.4385,33.918],['91','Tyler St',-117.4565,33.9075],['91','La Sierra Ave',-117.468,33.9],['91','Magnolia Ave',-117.487,33.8885],['91','McKinley St',-117.517,33.8835],
+const EXITS=[['91','Mission Inn Ave',-117.366,33.981],['91','14th St',-117.3715,33.9745],['91','Central Ave',-117.387,33.955],['91','Arlington Ave',-117.3872,33.9466],['91','Madison St',-117.409,33.9365],['91','Adams St',-117.4235,33.928],['91','Van Buren Blvd',-117.4385,33.918],['91','Tyler St',-117.4565,33.9075],['91','La Sierra Ave',-117.468,33.9],['91','Magnolia Ave',-117.487,33.8885],['91','McKinley St',-117.517,33.8835],
  ['15','Hidden Valley Pkwy',-117.557,33.905],['15','Second St Norco',-117.56,33.918],['15','Sixth St Norco',-117.558,33.9305],['15','Limonite Ave',-117.551,33.975],['15','Jurupa St',-117.548,34.047],
  ['60','Etiwanda Ave',-117.5235,34.0185],['60','Country Village Rd',-117.5,34.015],['60','Pedley Rd',-117.475,34.0105],['60','Pyrite St',-117.458,34.0105],['60','Valley Way',-117.437,34.0095],['60','Rubidoux Blvd',-117.4055,34.0055],['60','Market St',-117.378,34.0035],['60','Main St',-117.3675,34],
  ['215','University Ave',-117.3395,33.9755],['215','M L King Blvd',-117.3335,33.966],['215','Watkins Dr',-117.312,33.9555],['215','Box Springs Rd',-117.298,33.9455],['215','Eucalyptus Ave',-117.286,33.931],['215','Alessandro Blvd',-117.286,33.917],['215','Cactus Ave',-117.282,33.9095],['215','Columbia Ave',-117.345,34.003],['215','Center St',-117.338,34.0165],['215','Barton Rd',-117.329,34.0345],['215','Washington St',-117.314,34.048],
@@ -106,9 +108,9 @@ const FLORA={canyon:[['bush',.30,3,14],['oak',.10,8,34],['rock',.10,4,12],['agav
 function dressFwy(T,fw,r,q){const n=T.s.length,used=new Set();let wl=null,wr=null,wc=0;
  // what the shield signs say at each change of freeway
  for(let i=1;i<n;i++){const f=q.F[i],p=q.F[i-1];if(f!==p&&f!=='ramp'){const w=q.W[i];if(w&&w.to){const at=Math.max(2,i-26);T.put(at,guide(['>'+(f==='VB'?'VAN BUREN':f),w.to[0].toUpperCase(),w.to[1]]),T.s[at].hw+4.2,{});T.put(Math.min(n-1,i+24),guide(['>'+(f==='VB'?'VAN BUREN':f),w.to[0].toUpperCase()]),T.s[Math.min(n-1,i+24)].hw+3.4,{})}}}
- const ex=[];for(const e of EXITS){let b=-1,d=520;for(let i=8;i<n-8;i++)if(q.F[i]===e.f){const D=Math.hypot(q.X[i]-e.p[0],q.Z[i]-e.p[1]);if(D<d){d=D;b=i}}if(b>0&&!ex.some(x=>Math.abs(x.i-b)<16))ex.push({i:b,n:e.n})}T.marks=ex.map(e=>({i:e.i,nm:e.n,exit:1}));
- const nearX=i=>ex.some(e=>i>e.i-20&&i<e.i+4);
- for(const e of ex){T.put(e.i,overpass(e.n.toUpperCase()),-T.s[e.i].hw*.55,{wide:1});if(e.i>24)T.put(e.i-20,guide([e.n,'EXIT']),T.s[e.i-20].hw+4,{});for(let k=0;k<13;k++){const g=T.s[e.i-15+k];if(g&&!g.ram)g.rd=[[g.hw+1.2+k*k*.09,2.4],[0,g.hw]]}}
+ const ex=[];for(const e of EXITS){let b=-1,d=520;for(let i=8;i<n-8;i++)if(q.F[i]===e.f){const D=Math.hypot(q.X[i]-e.p[0],q.Z[i]-e.p[1]);if(D<d){d=D;b=i}}if(b>0&&!ex.some(x=>Math.abs(x.i-b)<24))ex.push({i:b,n:e.n})}ex.sort((a,b)=>a.i-b.i);T.marks=ex.map(e=>({i:e.i,nm:e.n,exit:1}));
+ const nearX=i=>ex.some(e=>i>e.i-42&&i<e.i+4);
+ for(const e of ex){T.put(e.i,overpass(e.n.toUpperCase()),-T.s[e.i].hw*.55,{wide:1});if(e.i>24)T.put(e.i-20,guide([e.n,'EXIT']),T.s[e.i-20].hw+6.6,{});for(let k=-26;k<13;k++){const g=T.s[e.i-15+k];if(g&&!g.ram&&!g.rd)g.rd=k<0?[[g.hw+(k<-18?(k+26)*.17:1.4),k<-18?.4+(k+26)*.22:2.2],[0,g.hw]]:[[g.hw+1.4+k*k*.09,2.4],[0,g.hw]]}}
  for(let i=0;i<n;i++){const g=T.s[i],hw=g.hw,oc=-(hw*2+1.4),lOut=g.opp?oc-hw:-hw,x=q.X[i],z=q.Z[i];
   if(g.opp)T.wall(i,-hw-.5,WALLS.krail(),{thin:1});
   if(wc--<=0){wc=24+r()*30|0;const t=g.th,p=r();wr=wl=null;if(t==='suburb'){if(p<.45)wr='sound';if(r()<.45)wl='sound'}else if(t==='desert'){if(p<.45)wr='cut';if(r()<.45)wl='cut'}else if(t==='city5'){if(p<.3)wr='sound'}else if(t==='grass'&&p<.6){wr='fence';wl='fence'}else if(t==='canyon'&&p<.35)wr='cut'}
