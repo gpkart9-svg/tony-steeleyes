@@ -61,6 +61,7 @@ const R={W:0,H:0,cv:null,
  /* draw the world. cam: {s, x}, st: scene state */
  world(T,cam,st){if(PAL.rev!==this.crev)this.setEnv(this.env);const W=this.W,H=this.H,F=this.f,i0=clamp(Math.floor(cam.s/SEG),0,T.s.length-2),fr=cam.s/SEG-i0,S=T.s,P=this.P,b0=S[i0],hd=b0.hd+(S[i0+1].hd-b0.hd)*fr;
   const cy=T.y_(cam.s+4)+this.camH+(cam.dy||0),slope=(T.y_(cam.s+34)-T.y_(cam.s))/34,horY=clamp(Math.round(this.hor0+slope*F*.55+(cam.shake||0)),20,H-40);
+  this.horY=horY;this.cy=cy;
   this.backdrop(st,horY,hd);
   const N=Math.min(Math.floor(VIEW/SEG*(this.env.fd>.006?.42:1)),S.length-i0-1);let th=-(b0.c*SEG)*fr*.5,xo=0,maxy=H;const horT=this.hor0+slope*F*.0;
   // haze floor so no gaps show at the horizon

@@ -1,5 +1,5 @@
 // Keeps Ponytail Express playable offline once it has been opened. Network first, so updates show up when online.
-const CACHE = 'ponytail-express-1.0';
+const CACHE = 'ponytail-express-1.1';
 const FILES = ["./", "fonts/jersey.woff2", "fonts/pixelify-b.woff2", "fonts/press.woff2", "fonts/silk.woff2", "img/icon-180.png", "img/icon-192.png", "img/icon-512.png", "img/penny.png", "img/penny_s.png", "img/yuki.png", "img/yuki_s.png", "index.html", "js/art.js", "js/audio.js", "js/freeways.js", "js/game.js", "js/map.js", "js/pix.js", "js/render.js", "js/story.js", "js/track.js", "js/ui.js", "manifest.webmanifest"];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 // All the games share one site, so clear only this game's old versions.
