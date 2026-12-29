@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Living Room Grand Prix</title>
+<meta name="claude:search" content="A 3D slot car racing game for one player against Claude, or two on one screen. Squeeze an on-screen trigger to race electric toy cars on living room rug sets, garage tables and scale models of Riverside, Laguna Seca, Long Beach and forty Formula 1 circuits. Has a track builder, a garage of 23 cars, a season, six camera views and a no-slot mode with full steering. Also called a slot racing, slot track or model racing game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#143a42">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Living Room GP"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="The race"></canvas>
+<div id="ui"></div>
+<div id="load"><div class="lbox"><b>Living Room<br>Grand Prix</b><i><s id="lbar"></s></i><span id="ltip">Plugging in the transformer</span></div></div>
+<script type="module" src="js/main.js"></script>
+<noscript>This game needs JavaScript.</noscript>
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})})</script>
+</body>
+</html>

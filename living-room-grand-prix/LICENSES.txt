@@ -1,0 +1,13 @@
+Living Room Grand Prix
+
+three.js, GLTFLoader, RoundedBoxGeometry, BufferGeometryUtils: MIT, (c) three.js authors.
+Formula 1 circuit shapes: f1-circuits, (c) 2019-2025 Tomislav Bacinger, MIT. Simplified and reshaped to fit a two-lane slot track. Hill heights on those tracks are approximate.
+3D models, from Khronos glTF Sample Assets, resized and simplified:
+  Glam Velvet Sofa, (c) Wayfair / Eric Chadwick, CC BY 4.0
+  Diffuse Transmission Plant, original by Rico Cilliers (CC0), materials by Eric Chadwick (CC BY 4.0)
+  Sheen Chair, Eric Chadwick, CC0. BoomBox, Microsoft, CC0. Glass Vase Flowers, Eric Chadwick and Rico Cilliers, CC0. Antique Camera, Maximillan Kamps, CC0.
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Fonts: Shrikhand and Barlow Semi Condensed, SIL Open Font License 1.1.
+Riverside, Laguna Seca, Long Beach, Hallett, Oak Hill, North Texas Karters, Mantorp, Rock Island and the six garage tracks come from Yuki KZ. Car models build on Small Block.
+
+A fan project. Not connected with Formula 1, any circuit, or any slot car maker.
