@@ -1,5 +1,5 @@
 // Keeps Counter Offensive playable offline once it has been opened. Network first, so updates show up when online.
-const CACHE = 'counter-offensive-1.0';
+const CACHE = 'counter-offensive-1.0.1';
 const FILES = ["./", "index.html", "style.css", "fonts.css", "photo.js", "main.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 // All the games share one site, so clear only this game's old versions.
