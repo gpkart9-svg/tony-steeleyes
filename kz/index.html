@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Yuki KZ: Tesla Browser</title>
+<!-- The same game as ../yuki-kz/, plus controller support from pad.js. The original page is not changed. -->
+<base href="../yuki-kz/">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Yuki KZ with game controller support, for the big screen in a parked car.">
+<meta name="theme-color" content="#0b0c10"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="style.css">
+<style>#boot.go{cursor:pointer;gap:calc(var(--u)*3.4);text-align:center}#boot button{background:var(--p);padding:calc(var(--u)*3) calc(var(--u)*9);font:900 italic calc(var(--u)*7)/1.1 KZ,sans-serif}#boot small{color:var(--dim);font-size:calc(var(--u)*4)}
+#turn{position:fixed;inset:0;z-index:9;background:#0b0c10;display:grid;place-content:center;text-align:center;font:700 20px/1.35 KB,sans-serif;padding:0 40px}#turn[hidden]{display:none}
+.padon .foc{outline:calc(var(--u)*1) solid var(--y);outline-offset:calc(var(--u)*.7);position:relative;z-index:2}
+
+.padon .body .foc{outline-offset:calc(var(--u)*-1)}
+#toast{position:fixed;left:50%;top:calc(var(--u)*4);transform:translateX(-50%);z-index:20;background:#fff;color:#111;font:700 calc(var(--u)*4.4)/1.2 KB,sans-serif;padding:calc(var(--u)*2.4) calc(var(--u)*5);pointer-events:none;transition:opacity .4s;opacity:0}#toast.on{opacity:1}
+.edn{position:absolute;right:calc(var(--u)*5);top:calc(var(--u)*5);background:var(--y);color:#111;font:900 italic calc(var(--u)*4.6)/1 KZ,sans-serif;padding:calc(var(--u)*1.8) calc(var(--u)*3)}
+.meter{display:flex;align-items:center;gap:calc(var(--u)*4);font-weight:700}.meter span{width:calc(var(--u)*24)}.meter i{position:relative;flex:1;max-width:calc(var(--u)*90);height:calc(var(--u)*5);background:#262932;overflow:hidden}.meter u{position:absolute;top:0;bottom:0;background:var(--p)}</style>
+<script>window.YKZ={tap:1,def:{pedals:'pressure',quality:'balanced',fps:'60'}};</script>
+</head><body><canvas id="c"></canvas><canvas id="o"></canvas><div id="ui"></div><div id="boot"><b>Yuki KZ</b><i><u id="bar"></u></i></div><div id="turn" hidden>Make the browser wider to race.</div><div id="toast" role="status"></div><script src="game.js?v=37"></script><script src="../kz/pad.js?v=2"></script></body></html>
