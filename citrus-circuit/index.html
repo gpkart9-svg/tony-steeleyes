@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Citrus Circuit</title>
+<meta name="description" content="Street racing through downtown Riverside."><meta name="theme-color" content="#0d1020">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Citrus"><meta name="format-detection" content="telephone=no">
+<style>
+  html, body { margin: 0; padding: 0; background: #0d1020; overflow: hidden; height: 100%; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; font-family: "Trebuchet MS", "Segoe UI", Roboto, sans-serif; }
+  #scene, #hud { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+  #safe { position: fixed; top: 0; left: 0; width: 0; height: 0; padding-top: env(safe-area-inset-top); pointer-events: none; }
+  #ui { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #f4f2f6; }
+  #ui.hidden { display: none; }
+  #ui.bg { background: linear-gradient(110deg, rgba(10,12,28,0.92), rgba(20,33,61,0.75) 55%, rgba(242,140,26,0.25)); }
+  #ui.dim { background: rgba(8,10,20,0.62); }
+  .panel { text-align: center; max-width: 96vw; max-height: 94vh; padding: 2.2vh 2.6vw; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch;
+    background: rgba(14,18,36,0.9); border-radius: 16px; border: 1px solid rgba(242,140,26,0.4); }
+  .panel.wide { width: 94vw; height: 92vh; }
+  .title { display: flex; width: 96vw; height: 94vh; align-items: center; justify-content: space-between; }
+  .tleft { display: flex; flex-direction: column; align-items: flex-start; }
+  .logo { font-size: min(12vh, 8vw); margin: 0; font-weight: 900; font-style: italic; color: #fff; line-height: 0.95; letter-spacing: 0.01em;
+    text-shadow: 0.05em 0.05em 0 #f28c1a, 0 0 28px rgba(242,140,26,0.45); }
+  .logo b { color: #f28c1a; text-shadow: 0.05em 0.05em 0 #14213d; }
+  .tag { margin: 1.2vh 0 0; color: #ffcf96; letter-spacing: 0.3em; text-transform: uppercase; font-size: 2.6vh; }
+  .tag2 { color: #cfd6e6; font-size: 2.4vh; margin-top: 1vh; }
+  .tmenu { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4vh 1.2vw; width: 46vw; }
+  h2 { margin: 0 0 1.4vh; font-size: 5vh; font-style: italic; text-align: left; }
+  h3 { margin: 1.6vh 0 0.8vh; font-size: 2.8vh; color: #ffb347; text-align: left; letter-spacing: 0.08em; text-transform: uppercase; }
+  p { font-size: 2.8vh; line-height: 1.38; margin: 0.5vh 0 1vh; text-align: left; }
+  button { font: inherit; color: #f4f2f6; background: rgba(30,36,60,0.95); border: 2px solid rgba(244,242,246,0.28); border-radius: 12px;
+    padding: 1.2vh 1.6vw; font-size: 3.2vh; font-weight: 800; min-height: 8vh; cursor: pointer; }
+  button:active { background: #f28c1a; color: #111; }
+  button.go { background: #f28c1a; border-color: #f28c1a; color: #111; }
+  button.big { font-size: 3.8vh; min-height: 10vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  button small { font-size: 2.2vh; font-weight: 600; opacity: 0.8; margin-top: 0.3vh; }
+  button.sel { background: #f28c1a; color: #111; border-color: #f28c1a; }
+  .row { display: flex; gap: 1vw; justify-content: flex-end; margin-top: 1.4vh; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 2vw; margin-bottom: 1vh; }
+  .head h2 { margin: 0; }
+  .head button { min-height: 7vh; font-size: 2.8vh; }
+  .scroll { overflow-y: auto; flex: 1; min-height: 0; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-right: 0.6vw; }
+  .cols { display: flex; gap: 2.4vw; flex: 1; min-height: 0; text-align: left; }
+  .cols > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .opt { display: flex; align-items: center; justify-content: space-between; gap: 1.2vw; padding: 0.7vh 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .opt > span { font-size: 2.7vh; color: #dfe4f0; flex: 0 0 auto; max-width: 38%; }
+  .opt .ch { display: flex; gap: 0.5vw; flex-wrap: wrap; justify-content: flex-end; }
+  .opt .ch button { font-size: 2.4vh; min-height: 5.8vh; padding: 0.6vh 1vw; border-radius: 9px; }
+  .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1vw; }
+  .card { background: rgba(30,36,60,0.9); border: 2px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 1vh 0.6vw; text-align: center; cursor: pointer; }
+  .card.sel { border-color: #f28c1a; background: rgba(242,140,26,0.18); }
+  .card canvas { width: 100%; height: auto; display: block; }
+  .card b { display: block; font-size: 2.5vh; margin-top: 0.4vh; } .card small { font-size: 2vh; color: #cfd6e6; }
+  table { width: 100%; border-collapse: collapse; font-size: 2.6vh; }
+  td, th { padding: 0.6vh 0.6vw; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  th { color: #ffb347; font-size: 2.2vh; text-transform: uppercase; letter-spacing: 0.06em; }
+  tr.me td { background: rgba(242,140,26,0.22); font-weight: 800; }
+  td.r, th.r { text-align: right; }
+  .sw { display: inline-block; width: 1.6vh; height: 2.6vh; border-radius: 3px; vertical-align: middle; margin-right: 0.6vw; }
+  .dim { opacity: 0.7; } .gold { color: #ffd23a; } .purple { color: #c9a0ff; } .green { color: #3ddc6a; } .small { font-size: 2.3vh; }
+  .loading { width: 60vw; text-align: center; }
+  .bar { height: 1.4vh; background: rgba(255,255,255,0.12); border-radius: 1vh; overflow: hidden; margin-top: 2vh; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #f28c1a, #ffd27a); }
+  .ver { position: fixed; left: 2vw; bottom: 1.5vh; font-size: 2vh; opacity: 0.45; }
+  .note { background: rgba(242,140,26,0.15); border-radius: 10px; padding: 1vh 1vw; }
+  input[type=text] { font: inherit; font-size: 2.8vh; background: rgba(0,0,0,0.3); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; padding: 0.8vh 1vw; width: 18vw; }
+  .swatches { display: flex; gap: 0.5vw; flex-wrap: wrap; justify-content: flex-end; }
+  .swatches button { width: 5.4vh; min-height: 5.4vh; padding: 0; border-radius: 50%; }
+  .swatches button.sel { outline: 3px solid #fff; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<canvas id="hud"></canvas>
+<div id="safe"></div>
+<div id="ui" class="bg"></div>
+<script src="app.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body>
+</html>

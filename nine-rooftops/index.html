@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Nine Rooftops</title>
+<meta name="description" content="A one-on-one karate game across nine rooftops."><meta name="theme-color" content="#07080b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Rooftops"><meta name="format-detection" content="telephone=no">
+<style>
+  :root { --neon: #ff7a59; --ink: #f3f1ec; --bg: #07080b; }
+  html, body { margin: 0; padding: 0; background: var(--bg); overflow: hidden; height: 100%; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+    font-family: "Roboto", "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+  #scene { position: fixed; inset: 0; display: block; touch-action: none; }
+  #ui { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; box-sizing: border-box; padding: 10px; }
+  #ui.hide { display: none; }
+  #ui.over { background: rgba(5,6,10,0.72); }
+  #ui.over.clear { background: linear-gradient(180deg, rgba(5,6,10,0.25), rgba(5,6,10,0.7)); }
+  .panel { pointer-events: auto; text-align: center; width: 100%; max-width: 520px; max-height: 100%; padding: 8px 14px; box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: center; gap: 9px; }
+  .scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+  .logo { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+  .nine { font: italic 900 64px/1 sans-serif; color: #ff5a3d; text-shadow: 0 0 18px rgba(255,90,61,0.7); }
+  h1 { margin: 0; font: italic 900 34px/1.05 sans-serif; letter-spacing: 0.06em; text-align: left; text-shadow: 0 2px 0 #000, 0 0 20px rgba(255,255,255,0.15); }
+  .tag { font-size: 13px; letter-spacing: 0.12em; opacity: 0.75; text-align: left; margin-top: 4px; }
+  h2 { margin: 0; font: italic 900 24px/1.15 sans-serif; letter-spacing: 0.04em; text-shadow: 0 0 14px var(--neon); }
+  .lbl { font-size: 12px; letter-spacing: 0.25em; color: var(--neon); font-weight: 700; }
+  p { margin: 0; font-size: 15px; line-height: 1.45; }
+  .col { display: flex; flex-direction: column; gap: 8px; width: 100%; align-items: stretch; max-width: 380px; }
+  .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; width: 100%; }
+  .row button { flex: 1; }
+  button { font: inherit; font-weight: 800; color: var(--ink); background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.22);
+    border-radius: 10px; padding: 10px 14px; font-size: 15px; min-height: 46px; letter-spacing: 0.08em; cursor: pointer; touch-action: manipulation; }
+  button small { display: block; font-weight: 400; font-size: 12px; letter-spacing: 0.02em; opacity: 0.7; margin-top: 2px; }
+  button:active, button.on { background: var(--neon); border-color: var(--neon); color: #0b0b0f; }
+  button.big { font-size: 19px; padding: 12px 22px; background: rgba(255,90,61,0.2); border-color: #ff5a3d; }
+  .vs button.big { background: rgba(255,255,255,0.08); border-color: var(--neon); }
+  .quote { font-style: italic; color: #fff; opacity: 0.95; }
+  .tip { font-size: 14px; opacity: 0.85; background: rgba(255,255,255,0.06); border-radius: 8px; padding: 8px 10px; }
+  .story .line { font-size: 19px; line-height: 1.5; min-height: 4.5em; display: flex; align-items: center; justify-content: center; }
+  .dots { display: flex; gap: 7px; } .dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.25); } .dots i.on { background: #ff5a3d; }
+  .lanterns { display: flex; gap: 8px; margin: 4px 0; }
+  .lanterns i { width: 16px; height: 22px; border-radius: 8px; background: rgba(255,255,255,0.1); }
+  .lanterns i.on { background: #ff7a3d; box-shadow: 0 0 12px #ff7a3d; }
+  .list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .item { text-align: left; border-left: 4px solid var(--neon, #888); }
+  .item.locked { opacity: 0.4; border-left-color: #555; }
+  .set { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; }
+  .set .name { font-size: 15px; font-weight: 700; }
+  .set .name small { display: block; font-size: 12px; font-weight: 400; opacity: 0.65; margin-top: 2px; }
+  .seg { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+  .seg button { font-size: 13px; min-height: 38px; padding: 6px 10px; letter-spacing: 0.02em; }
+  input[type=range] { width: 42%; accent-color: #ff5a3d; touch-action: none; }
+  .help { text-align: left; } .help p { font-size: 14px; } .help h2 { align-self: center; }
+  .muted { opacity: 0.7; font-size: 13px; }
+  .ver { opacity: 0.45; font-size: 11px; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="ui" class="hide"></div>
+<script src="app.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body>
+</html>

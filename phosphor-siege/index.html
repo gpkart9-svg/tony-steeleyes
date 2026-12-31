@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Phosphor Siege</title>
+<meta name="description" content="A green-screen maze tank shooter."><meta name="theme-color" content="#0a0d0b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Phosphor"><meta name="format-detection" content="telephone=no">
+<style>
+  :root { --g: #4dff7a; --gd: rgba(77,255,122,0.55); --gl: rgba(77,255,122,0.18); --bg: #0a0d0b; }
+  html, body { margin: 0; padding: 0; background: var(--bg); overflow: hidden; height: 100%; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+    font-family: "Courier New", ui-monospace, "Roboto Mono", "Droid Sans Mono", monospace; color: var(--g); }
+  #scene { position: fixed; inset: 0; display: block; touch-action: none; }
+  #ui { position: fixed; display: flex; align-items: center; justify-content: center; pointer-events: none; box-sizing: border-box; }
+  #ui.hide { display: none; }
+  #ui.over { background: rgba(4,8,5,0.82); }
+  .panel { pointer-events: auto; text-align: center; width: 100%; max-height: 100%; padding: 10px 14px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 9px; }
+  .scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+  .lbl { font-size: 13px; letter-spacing: 0.35em; opacity: 0.75; margin-top: 2px; text-shadow: 0 0 6px var(--gd); }
+  h2 { margin: 0; font-size: 22px; letter-spacing: 0.2em; text-shadow: 0 0 10px var(--gd); }
+  .seg { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 700; color: var(--g); background: rgba(10,30,14,0.9); border: 2px solid var(--gd); border-radius: 8px;
+    padding: 9px 12px; font-size: 16px; min-height: 46px; letter-spacing: 0.08em; cursor: pointer; touch-action: manipulation;
+    text-shadow: 0 0 6px var(--gd); box-shadow: inset 0 0 12px rgba(77,255,122,0.08); }
+  button:active, button.on { background: var(--g); color: #031006; text-shadow: none; box-shadow: 0 0 16px var(--gd); }
+  .seg button { min-width: 34px; padding: 8px 0; font-size: 18px; }
+  .seg { gap: 5px; }
+  button.big { font-size: 24px; padding: 10px 30px; min-width: 62%; border-width: 3px; letter-spacing: 0.25em; }
+  .set { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 6px 0; border-bottom: 1px solid var(--gl); text-align: left; }
+  .set .name { font-size: 15px; font-weight: 700; }
+  .set .name small { display: block; font-size: 12px; font-weight: 400; opacity: 0.7; margin-top: 2px; }
+  .set .seg button { font-size: 13px; min-height: 38px; padding: 6px 9px; min-width: 0; }
+  input[type=range] { width: 38%; accent-color: #4dff7a; touch-action: none; }
+  .help { text-align: left; font-size: 14px; line-height: 1.45; width: 100%; }
+  .help b { text-shadow: 0 0 6px var(--gd); }
+  .help p { margin: 0 0 8px; }
+  table.best { border-collapse: collapse; font-size: 13px; }
+  table.best td, table.best th { padding: 4px 5px; border-bottom: 1px solid var(--gl); text-align: right; }
+  table.best th { opacity: 0.7; font-weight: 400; }
+  .muted { opacity: 0.7; font-size: 13px; }
+  .ver { opacity: 0.45; font-size: 11px; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="ui" class="hide"></div>
+<script src="app.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body>
+</html>

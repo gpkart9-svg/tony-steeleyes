@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Please Hold</title>
+<meta name="description" content="A phone-tree comedy: you're the one on hold."><meta name="theme-color" content="#0b0d12">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Please Hold"><meta name="format-detection" content="telephone=no">
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:300 800;font-display:swap;src:url(fonts/inter.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/jetbrains-mono.woff2) format('woff2')}
+:root{--g:#34c759;--r:#ff3b30;--y:#ffcc00;--txt:#f5f7fb;--mute:#9aa4b5;--glass:rgba(255,255,255,.09);--glass2:rgba(255,255,255,.16)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#070a10;color:var(--txt);font-family:Inter,system-ui,-apple-system,sans-serif}
+body{display:flex;justify-content:center;overflow:hidden}
+button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0;background:none}
+#phone{position:relative;width:100%;max-width:430px;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+  background:radial-gradient(120% 60% at 20% 0%,#2b3a5c 0%,transparent 60%),radial-gradient(90% 60% at 100% 40%,#3d2450 0%,transparent 60%),linear-gradient(180deg,#141a28,#0a0d14)}
+#phone::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 30% 70%,#1f6b6b55,transparent 40%);animation:drift 18s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{to{transform:translate(12%,-10%) scale(1.15)}}
+#phone.t5::before{background:radial-gradient(circle at 30% 70%,#8a2b5a66,transparent 40%)}
+#phone.t6::before{background:radial-gradient(circle at 30% 70%,#b3261e77,transparent 40%);animation-duration:4s}
+#phone.t7::before{background:radial-gradient(circle at 30% 70%,#e0a10077,transparent 40%);animation-duration:2.5s}
+#phone.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.wrap{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;padding:0 16px calc(10px + env(safe-area-inset-bottom))}
+
+/* status bar */
+.status{display:flex;justify-content:space-between;align-items:center;height:30px;font-size:14px;font-weight:600;padding:4px 10px 0;margin-top:env(safe-area-inset-top)}
+.sicons{display:flex;gap:6px;align-items:center}
+.batt{display:flex;align-items:center;gap:4px;font-size:12px}
+.batt i{display:inline-block;width:24px;height:12px;border:1.5px solid #fff9;border-radius:3px;position:relative;padding:1px}
+.batt i::after{content:"";position:absolute;right:-4px;top:3px;width:2px;height:4px;background:#fff9;border-radius:0 1px 1px 0}
+.batt b{display:block;height:100%;background:#fff;border-radius:1px}
+.batt.low b{background:var(--r)}
+
+/* header */
+.head{text-align:center;padding:6px 0 4px}
+.who{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.num{font-size:13px;color:var(--mute);margin-top:1px}
+.timer{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:4px;font-size:15px;color:#d7dce6;font-variant-numeric:tabular-nums}
+.pill{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#ffcc0026;color:var(--y);padding:2px 8px;border-radius:20px}
+.pill.live{background:#34c75926;color:var(--g)}
+.info{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);padding:6px 4px 6px}
+.strikes{display:flex;gap:4px;align-items:center}
+.strikes span{width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 6px #34c75988;transition:.3s}
+.strikes span.x{background:#ffffff22;box-shadow:none}
+.waitinfo{max-width:58%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* caption card */
+.card{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid #ffffff14;border-radius:22px;padding:12px 14px 12px;min-height:200px;display:flex;flex-direction:column;position:relative;overflow:hidden;transition:background .25s}
+.card.good{background:#34c75933}.card.bad{background:#ff3b3038}
+.clabel{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.bars{display:flex;gap:2px;align-items:flex-end;height:12px}
+.bars i{width:3px;background:var(--mute);border-radius:2px;height:3px}
+.speaking .bars i{background:#7fd1ff;animation:eq .5s ease-in-out infinite alternate}
+.bars i:nth-child(2){animation-delay:.15s!important}.bars i:nth-child(3){animation-delay:.3s!important}.bars i:nth-child(4){animation-delay:.1s!important}
+@keyframes eq{from{height:3px}to{height:12px}}
+.ptext{font-size:19px;line-height:1.28;font-weight:500;margin-top:8px;letter-spacing:-.005em}
+.ptext.sm{font-size:16.5px}.ptext.xs{font-size:15px}
+.ptext.ann{color:#c9d1e0;font-weight:400;font-style:italic}
+.sub{margin-top:8px}
+.opts{display:grid;gap:4px}
+.opt{display:flex;gap:9px;align-items:center;font-size:15px;background:#ffffff0d;border-radius:10px;padding:5px 9px}
+.opt b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ffffff22;font-size:13px;flex:none}
+.bigcode{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:700;letter-spacing:.18em;text-align:center}
+.spell{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;letter-spacing:.04em}
+.spell.long{font-size:18px}
+.spell span{transition:color .15s;color:#fff}
+.spell span.done{color:var(--g)}
+.distort{display:flex;justify-content:center;gap:4px;padding:8px 0;border-radius:10px;
+  background:repeating-linear-gradient(35deg,#ffffff10 0 3px,transparent 3px 9px),repeating-linear-gradient(-20deg,#ff7aa033 0 1px,transparent 1px 13px)}
+.distort span{display:inline-block;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:30px;color:#ffe9a8;text-shadow:2px 1px 0 #ff3b8a88}
+.mem{font-family:'JetBrains Mono',monospace;font-size:34px;font-weight:700;letter-spacing:.3em;text-align:center}
+.mem.hidden{color:#ffffff33}
+.react{text-align:center;font-size:26px;letter-spacing:.3em}
+.react.on{animation:bob .6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-4px)}}
+.entry{margin-top:auto;padding-top:10px;display:flex;justify-content:center;gap:6px;min-height:42px;align-items:flex-end;flex-wrap:wrap}
+.slot{min-width:22px;height:32px;border-bottom:2px solid #ffffff44;font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;text-align:center;line-height:32px}
+.slot.f{border-color:#7fd1ff}
+.freeentry{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;letter-spacing:.15em;min-height:32px;word-break:break-all;text-align:center}
+.freeentry.long{font-size:15px;letter-spacing:.06em}
+.tbar{height:5px;border-radius:5px;background:#ffffff1a;margin-top:10px;overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:var(--g);border-radius:5px}
+.tbar.warn i{background:var(--y)}.tbar.crit i{background:var(--r)}
+.tbar.wait i{background:#ffffff44}
+.hint{font-size:11.5px;color:var(--mute);text-align:center;margin-top:5px;min-height:14px}
+
+/* keypad */
+.padwrap{position:relative;margin-top:auto;padding-top:10px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.6vh,14px) 22px;justify-items:center;padding:0 14px}
+.key{width:clamp(62px,8.6vh,76px);height:clamp(62px,8.6vh,76px);border-radius:50%;background:var(--glass2);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .08s,transform .08s;position:relative}
+.key:active,.key.down{background:#ffffffaa;color:#111}
+.key b{font-size:clamp(26px,3.7vh,33px);font-weight:400;line-height:1}
+.key i{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.17em;margin-top:2px;opacity:.85;min-height:11px}
+.key.flash{background:#7fd1ff;color:#08131d;box-shadow:0 0 22px #7fd1ff}
+.holdring{position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;pointer-events:none}
+.bottom{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 18px 2px}
+.tog{justify-self:center;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--mute);font-weight:600}
+.tog span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--glass);font-size:19px}
+.tog.on span{background:#fff;color:#111}
+.endcall{width:clamp(60px,8.2vh,70px);height:clamp(60px,8.2vh,70px);border-radius:50%;background:var(--r);display:grid;place-items:center;box-shadow:0 6px 20px #ff3b3066}
+.endcall.armed{animation:pulse .5s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 8px #ff3b3044}}
+
+/* sheet (grid/slider) */
+#sheet{position:absolute;inset:6px 0 0;background:#141a28f2;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:22px;border:1px solid #ffffff18;display:none;flex-direction:column;padding:12px;z-index:5}
+#sheet.show{display:flex}
+.shtitle{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mute);text-transform:uppercase;display:flex;justify-content:space-between}
+.grid{display:grid;gap:5px;margin:10px 0;flex:1}
+.tile{border-radius:10px;background:#ffffff12;display:grid;place-items:center;font-size:clamp(26px,4.6vh,40px);position:relative;transition:transform .1s}
+.tile.sel{background:#0a84ff55;outline:3px solid #0a84ff;transform:scale(.93)}
+.tile.sel::after{content:"✓";position:absolute;top:3px;left:6px;font-size:13px;font-weight:800;color:#fff;background:#0a84ff;border-radius:50%;width:18px;height:18px;display:grid;place-items:center}
+.verify{background:#0a84ff;border-radius:14px;padding:13px;font-weight:700;font-size:16px}
+.slwrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:10px 6px}
+.slval{font-family:'JetBrains Mono',monospace;font-size:54px;font-weight:700;text-align:center}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:46px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:10px;background:linear-gradient(90deg,#0a84ff,#bf5af2)}
+input[type=range]::-moz-range-track{height:10px;border-radius:10px;background:linear-gradient(90deg,#0a84ff,#bf5af2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border-radius:50%;background:#fff;margin-top:-14px;box-shadow:0 2px 10px #0008}
+input[type=range]::-moz-range-thumb{width:38px;height:38px;border-radius:50%;background:#fff;border:0}
+
+/* overlays */
+#ov{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:calc(30px + env(safe-area-inset-top)) 22px 30px;
+  background:linear-gradient(180deg,#0d1220f2,#070a10f7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);text-align:center}
+#ov.show{display:flex}
+.avatar{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#5e7cff,#b05cff);display:grid;place-items:center;font-size:36px;font-weight:700;margin:16px auto 10px;box-shadow:0 10px 30px #5e7cff55;flex:none}
+.ovt{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.ovs{color:var(--mute);font-size:14px;margin-top:4px}
+.ovp{font-size:15px;line-height:1.5;color:#d7dce6;margin:14px 0 0;max-width:360px}
+.callbtn{width:76px;height:76px;border-radius:50%;background:var(--g);display:grid;place-items:center;margin:22px auto 6px;box-shadow:0 8px 26px #34c75966;animation:pulse2 1.6s infinite;flex:none}
+@keyframes pulse2{50%{box-shadow:0 0 0 14px #34c75922}}
+.small{font-size:12px;color:var(--mute)}
+.togrow{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.chipbtn{background:var(--glass2);border-radius:20px;padding:9px 14px;font-size:13px;font-weight:600}
+.chipbtn.on{background:#fff;color:#111}
+.chipbtn.hot{background:#ffcc00;color:#241a00}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:350px;margin:16px auto 0}
+.mode{background:var(--glass);border:2px solid transparent;border-radius:16px;padding:10px 8px;text-align:center}
+.mode b{display:block;font-size:14px}
+.mode span{display:block;font-size:11.5px;color:var(--mute);margin-top:3px;line-height:1.35}
+.mode.on{border-color:#7fd1ff;background:#7fd1ff22}
+.mode.hard.on{border-color:var(--y);background:#ffcc0022}
+.stats{width:100%;max-width:340px;margin:16px auto 0;background:var(--glass);border-radius:16px;padding:6px 14px;text-align:left}
+.stats div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #ffffff12;font-size:14px}
+.stats div:last-child{border:0}
+.stats b{font-variant-numeric:tabular-nums}
+.quote{font-style:italic;color:#c9d1e0;font-size:15px;margin-top:12px;max-width:340px;line-height:1.45}
+.bigbtn{display:block;width:100%;max-width:340px;margin:16px auto 0;border-radius:16px;padding:15px;font-weight:700;font-size:16px;background:var(--g);color:#05210d}
+.bigbtn.alt{background:var(--glass2);color:#fff}
+.howto{text-align:left;max-width:350px;margin:16px auto 0;font-size:13.5px;line-height:1.5;color:#c9d1e0;background:var(--glass);border-radius:16px;padding:10px 14px}
+.howto li{margin:3px 0}
+.toast{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:25;background:#000c;border:1px solid #ffffff22;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap;animation:toast 2.4s forwards}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-8px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+</style>
+</head>
+<body>
+<div id="phone">
+ <div class="wrap">
+  <div class="status"><span id="clock">9:41</span><span class="sicons">
+    <svg width="18" height="11" viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5" width="3" height="6" rx="1" fill="#fff"/><rect x="10" y="2.5" width="3" height="8.5" rx="1" fill="#fff" id="sig3"/><rect x="15" y="0" width="3" height="11" rx="1" fill="#fff" id="sig4"/></svg>
+    <span class="batt" id="batt"><span id="bpct">38%</span><i><b id="bfill" style="width:38%"></b></i></span></span></div>
+  <div class="head">
+    <div class="who">Consolidated Everything</div>
+    <div class="num" id="line">Customer Care · 1-800-555-0199</div>
+    <div class="timer"><span id="calltime">00:00</span><span class="pill" id="pill">On hold</span></div>
+  </div>
+  <div class="info"><span class="strikes" id="strikes" title="Chances left"></span><span id="pnum">Prompt —</span><span class="waitinfo" id="wait">Est. wait: calculating…</span></div>
+
+  <div class="card" id="card">
+    <div class="clabel"><span class="bars"><i></i><i></i><i></i><i></i></span><span id="clab">Automated system</span></div>
+    <div class="ptext" id="ptext">…</div>
+    <div class="sub" id="sub"></div>
+    <div class="entry" id="entry"></div>
+    <div class="tbar" id="tbarW"><i id="tbar"></i></div>
+    <div class="hint" id="hint"></div>
+  </div>
+
+  <div class="padwrap">
+    <div class="keypad" id="keypad"></div>
+    <div id="sheet"></div>
+  </div>
+  <div class="bottom">
+    <button class="tog on" id="tVoice"><span>🗣</span>Voice</button>
+    <button class="endcall" id="endBtn" aria-label="End call"><svg width="30" height="30" viewBox="0 0 24 24"><path fill="#fff" d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.870 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1 0-1.36C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.72c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.270 11.270 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button>
+    <button class="tog on" id="tMusic"><span>🎵</span>Music</button>
+  </div>
+ </div>
+ <div id="ov"></div>
+</div>
+
+<script>
+/* ============================================================
+   PLEASE HOLD — stay on the line at all costs
+   ============================================================ */
+const VERSION='1.0';
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const digits=n=>{let s=''+ri(1,9);while(s.length<n)s+=ri(0,9);return s};
+const spaced=d=>d.split('').map(c=>c==='#'?'pound':c==='*'?'star':c).join(', ');
+const T9={2:'ABC',3:'DEF',4:'GHI',5:'JKL',6:'MNO',7:'PQRS',8:'TUV',9:'WXYZ'};
+const L2D={};for(const k in T9)for(const ch of T9[k])L2D[ch]=k;
+const t9=w=>w.toUpperCase().replace(/[^A-Z]/g,'').split('').map(c=>L2D[c]).join('');
+const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+const PAD=[['1','2','3'],['4','5','6'],['7','8','9'],['*','0','#']];
+const padPos=k=>{for(let r=0;r<4;r++){const c=PAD[r].indexOf(k);if(c>=0)return[r,c]}return null};
+const NATIVE=window.PleaseHoldNative||null;
+const vib=ms=>{try{if(NATIVE&&NATIVE.vibrate)NATIVE.vibrate(ms)}catch(e){}};
+
+/* checks: return 1 = correct, 0 = keep typing, -1 = wrong */
+const exact=a=>e=>e===a?1:a.startsWith(e)?0:-1;
+const oneOf=arr=>e=>arr.includes(e)?1:arr.some(a=>a.startsWith(e))?0:-1;
+const anyOfLen=n=>e=>/^[0-9]*$/.test(e)?(e.length>=n?1:0):-1;
+
+/* ============================================================
+   CONTENT
+   ============================================================ */
+const MC={
+ 2:[['What color do you get by mixing blue and yellow?','Green',['Purple','Orange']],
+    ['Which planet is known as the Red Planet?','Mars',['Venus','Jupiter']],
+    ['What do bees make?','Honey',['Butter','Silk']],
+    ['What is the capital of France?','Paris',['Lyon','Marseille']],
+    ['Which animal is known as the king of the jungle?','Lion',['Tiger','Gorilla']],
+    ['What is frozen water called?','Ice',['Steam','Soup']],
+    ['Which shape has three sides?','Triangle',['Square','Circle']],
+    ['What is the main ingredient in guacamole?','Avocado',['Cucumber','Peas']],
+    ['Which country is home to the pyramids of Giza?','Egypt',['Mexico','Greece']],
+    ['Who was the first president of the United States?','George Washington',['Abraham Lincoln','Thomas Jefferson']],
+    ['What is the capital of Japan?','Tokyo',['Kyoto','Osaka']],
+    ['Which sport uses a shuttlecock?','Badminton',['Tennis','Squash']],
+    ['What do caterpillars turn into?','Butterflies',['Beetles','Bees']],
+    ['How do you say "hello" in Spanish?','Hola',['Bonjour','Ciao']],
+    ['Which of these is a vegetable?','Carrot',['Apple','Banana']],
+    // new
+    ['What do you call a baby cat?','Kitten',['Puppy','Calf']],
+    ['What color is a ripe banana?','Yellow',['Blue','Plaid']],
+    ['Which animal says "moo"?','Cow',['Duck','Customer service']],
+    ['What is the opposite of "hold"?','Release',['Hold harder','Please hold']],
+    ['Which meal usually comes first in the day?','Breakfast',['Dinner','Second lunch']],
+    ['Which of these is a musical instrument?','Piano',['Stapler','Lettuce']],
+    ['Which month comes after March?','April',['May','Marchuary']],
+    ['What is the capital of Italy?','Rome',['Milan','Venice']],
+    ['Where would you usually hear a dial tone?','On a phone',['In a cave','At the dentist']],
+    ['Which of these is round?','A wheel',['A brick','A hold queue']],
+    ['Which season comes after summer?','Fall',['Spring','Tax season']],
+    ['What do you use to unlock a door?','A key',['A spoon','This phone menu']]],
+ 3:[['What is the capital of Australia?','Canberra',['Sydney','Melbourne']],
+    ['What is the largest planet in our solar system?','Jupiter',['Saturn','Neptune']],
+    ['What is the chemical symbol for gold?','Au',['Ag','Gd']],
+    ['Who painted the Mona Lisa?','Leonardo da Vinci',['Michelangelo','Raphael']],
+    ['What is the largest ocean on Earth?','Pacific',['Atlantic','Indian']],
+    ['What is the fastest land animal?','Cheetah',['Lion','Greyhound']],
+    ['What is the hardest natural substance?','Diamond',['Quartz','Granite']],
+    ['Who wrote Romeo and Juliet?','William Shakespeare',['Charles Dickens','Jane Austen']],
+    ['What gas do plants absorb from the air?','Carbon dioxide',['Oxygen','Helium']],
+    ['What is the capital of Canada?','Ottawa',['Toronto','Vancouver']],
+    ['What is the tallest mountain above sea level?','Mount Everest',['K2','Kilimanjaro']],
+    ['What is the currency of Japan?','Yen',['Yuan','Won']],
+    ['What is the largest animal on Earth?','Blue whale',['African elephant','Giraffe']],
+    ['Which of these is a mammal?','Dolphin',['Shark','Salmon']],
+    ['Which country gave the Statue of Liberty to the United States?','France',['England','Spain']],
+    ['What language is mainly spoken in Brazil?','Portuguese',['Spanish','French']],
+    ['Which planet is closest to the Sun?','Mercury',['Venus','Mars']],
+    ['What is the capital of Spain?','Madrid',['Barcelona','Seville']],
+    ['Which vitamin does your skin make from sunlight?','Vitamin D',['Vitamin C','Vitamin A']],
+    ['What is the largest country by area?','Russia',['Canada','China']],
+    ['Which metal is liquid at room temperature?','Mercury',['Lead','Tin']],
+    ['Which planet has the most famous rings?','Saturn',['Mars','Mercury']],
+    ['What is the closest star to Earth?','The Sun',['Proxima Centauri','Sirius']],
+    ['What is the tallest animal?','Giraffe',['Elephant','Ostrich']],
+    // new
+    ['What is the capital of Germany?','Berlin',['Munich','Frankfurt']],
+    ['Which instrument usually has 88 keys?','Piano',['Accordion','Harp']],
+    ['Which planet is famous for its Great Red Spot?','Jupiter',['Mars','Saturn']],
+    ['What is the largest continent?','Asia',['Africa','North America']],
+    ['Who received the 1876 patent for the telephone?','Alexander Graham Bell',['Thomas Edison','Samuel Morse']],
+    ['What language is mainly spoken in Mexico?','Spanish',['Portuguese','English']],
+    ['What is the longest river in South America?','Amazon',['Orinoco','Paraná']],
+    ['Which bird is famous for copying human speech?','Parrot',['Pigeon','Penguin']],
+    ['What is H2O more commonly called?','Water',['Hydrogen peroxide','Salt']],
+    ['Which U.S. state is called the Sunshine State?','Florida',['California','Arizona']],
+    ['What is the capital of Egypt?','Cairo',['Alexandria','Giza']],
+    ['Which country has a maple leaf on its flag?','Canada',['Sweden','Switzerland']]],
+ 4:[['Who developed the theory of relativity?','Albert Einstein',['Isaac Newton','Nikola Tesla']],
+    ['Who discovered penicillin?','Alexander Fleming',['Louis Pasteur','Marie Curie']],
+    ['Which element has atomic number 1?','Hydrogen',['Helium','Oxygen']],
+    ['What is the largest organ of the human body?','Skin',['Liver','Brain']],
+    ['Which language has the most native speakers?','Mandarin Chinese',['English','Spanish']],
+    ['What is the smallest U.S. state by area?','Rhode Island',['Delaware','Connecticut']],
+    ['What is the largest hot desert in the world?','Sahara',['Gobi','Mojave']],
+    ['What is the longest bone in the human body?','Femur',['Tibia','Humerus']],
+    ['Which planet rotates on its side?','Uranus',['Neptune','Venus']],
+    ['Who wrote The Odyssey?','Homer',['Virgil','Sophocles']],
+    ['Who wrote Pride and Prejudice?','Jane Austen',['Charlotte Brontë','Mary Shelley']],
+    ['What is the square root of 144?','12',['14','16']],
+    ['Which ocean lies between Africa and Australia?','Indian Ocean',['Atlantic Ocean','Arctic Ocean']],
+    ['What is the national bird of the United States?','Bald eagle',['Wild turkey','Red-tailed hawk']],
+    ['What is the capital of Turkey?','Ankara',['Istanbul','Izmir']],
+    ['Which blood type is known as the universal donor?','O negative',['AB positive','A positive']],
+    ['What is the chemical symbol for sodium?','Na',['So','Sd']],
+    ['In which city is the Colosseum?','Rome',['Athens','Florence']],
+    ['Which planet has the shortest day?','Jupiter',['Earth','Mars']],
+    ['Who painted The Starry Night?','Vincent van Gogh',['Claude Monet','Pablo Picasso']],
+    ['Which river flows through London?','Thames',['Seine','Danube']],
+    // new
+    ['Who was the first woman to win a Nobel Prize?','Marie Curie',['Rosalind Franklin','Ada Lovelace']],
+    ['Which is the smallest planet in our solar system?','Mercury',['Mars','Venus']],
+    ['What is the capital of Argentina?','Buenos Aires',['Santiago','Lima']],
+    ['Which gas makes up most of the Sun?','Hydrogen',['Helium','Oxygen']],
+    ['What does a seismograph measure?','Earthquakes',['Wind speed','Hold times']],
+    ['Who wrote Moby-Dick?','Herman Melville',['Mark Twain','Edgar Allan Poe']],
+    ['Which mountain range is the traditional border between Europe and Asia?','Ural Mountains',['Alps','Andes']],
+    ['What is the smallest bone in the human body?','Stapes',['Patella','Hyoid']],
+    ['What is the largest lake in Africa?','Lake Victoria',['Lake Chad','Lake Tanganyika']],
+    ['Which element has the chemical symbol Fe?','Iron',['Fluorine','Fermium']],
+    ['Who composed The Four Seasons?','Antonio Vivaldi',['Johann Strauss','Frédéric Chopin']],
+    ['What is the capital of South Korea?','Seoul',['Busan','Pyongyang']],
+    ['Which ocean is the Bermuda Triangle in?','Atlantic',['Pacific','Indian']]],
+ 5:[['What is the capital of New Zealand?','Wellington',['Auckland','Christchurch']],
+    ['Which is the only mammal capable of true flight?','Bat',['Flying squirrel','Sugar glider']],
+    ["What is the most abundant gas in Earth's atmosphere?",'Nitrogen',['Oxygen','Carbon dioxide']],
+    ['Who was the first person to walk on the Moon?','Neil Armstrong',['Buzz Aldrin','Yuri Gagarin']],
+    ['Which composer wrote Für Elise?','Beethoven',['Mozart','Bach']],
+    ['What is the hottest planet in our solar system?','Venus',['Mercury','Mars']],
+    ['Which organ produces insulin?','Pancreas',['Liver','Kidney']],
+    ['What is the capital of Brazil?','Brasília',['Rio de Janeiro','São Paulo']],
+    ['What is the largest moon of Saturn?','Titan',['Europa','Ganymede']],
+    ['Which element has the chemical symbol K?','Potassium',['Krypton','Calcium']],
+    ['What is the capital of Switzerland?','Bern',['Zurich','Geneva']],
+    ['Which planet has a moon called Phobos?','Mars',['Jupiter','Neptune']],
+    ['What is the smallest prime number?','2',['1','0']],
+    ['How many sides does a dodecagon have?','12',['10','20']],
+    ['In computing, what does CPU stand for?','Central Processing Unit',['Computer Power Unit','Central Program Utility']],
+    // new
+    ['Who came up with the three laws of motion?','Isaac Newton',['Galileo Galilei','Johannes Kepler']],
+    ['Which letter does not appear in the name of any U.S. state?','Q',['X','Z']],
+    ['Which country has the most time zones, counting its overseas territories?','France',['Russia','United States']],
+    ['What is the chemical symbol for tungsten?','W',['Tu','Tg']],
+    ['Which planet takes the longest to spin once on its axis?','Venus',['Mercury','Jupiter']],
+    ['Who wrote One Hundred Years of Solitude?','Gabriel García Márquez',['Jorge Luis Borges','Pablo Neruda']],
+    ['What is the capital of Mongolia?','Ulaanbaatar',['Astana','Bishkek']],
+    ['Which continent has no native ants?','Antarctica',['Australia','Europe']],
+    ['What is electrical resistance measured in?','Ohms',['Watts','Volts']],
+    ['Which planet was found by math before anyone saw it in a telescope?','Neptune',['Uranus','Saturn']],
+    ['What does the "www" in a web address stand for?','World Wide Web',['Wait While Waiting','World Wide Wait']],
+    ['What is the longest river in Europe?','Volga',['Danube','Rhine']],
+    ['Who painted the ceiling of the Sistine Chapel?','Michelangelo',['Raphael','Botticelli']]],
+ 7:[['Which planet in our solar system is less dense than water?','Saturn',['Jupiter','Neptune']],
+    ['What is the capital of Kazakhstan?','Astana',['Almaty','Tashkent']],
+    ['Which metal has the highest melting point?','Tungsten',['Iron','Platinum']],
+    ['What is the smallest country in the world by area?','Vatican City',['Monaco','San Marino']],
+    ['Which composer kept writing music after going completely deaf?','Beethoven',['Handel','Haydn']],
+    ['Which country has the most natural lakes?','Canada',['Finland','Russia']],
+    ['What is the deepest known point in the ocean called?','Challenger Deep',['Puerto Rico Trench','Java Trench']],
+    ['Who was the Roman god of the sea?','Neptune',['Mars','Vulcan']],
+    ['What is the study of fungi called?','Mycology',['Entomology','Herpetology']],
+    ['What is a group of crows called?','A murder',['A parliament','A gaggle']],
+    ['Which chess piece can only move diagonally?','Bishop',['Rook','Knight']],
+    ['What is the largest moon in our solar system?','Ganymede',['Titan','Callisto']],
+    ['In the phonetic alphabet pilots use, which word stands for the letter Q?','Quebec',['Queen','Quarter']],
+    ['Which country was the first to use paper money?','China',['Italy','Egypt']]],
+};
+const NUM={
+ 2:[['How many legs does a spider have?','8'],['How many days are in a week?','7'],['How many sides does a triangle have?','3'],['How many continents are there?','7'],['How many hours are in a day?','24'],['How many months are in a year?','12'],['How many wheels does a tricycle have?','3'],['How many legs does a dog have?','4'],
+    ['How many wheels does a bicycle have?','2'],['How many fingers are on one hand, counting the thumb?','5'],['How many sides does a square have?','4'],['How many minutes are in half an hour?','30'],['How many legs does a bird have?','2'],['How many letters are in the word "hold"?','4']],
+ 3:[['In what year did the War of 1812 begin?','1812'],['How many U.S. states are there?','50'],['How many planets are in our solar system?','8'],['How many strings does a standard guitar have?','6'],['How many players does a soccer team have on the field?','11'],['How many sides does a stop sign have?','8'],['How many holes are in a standard round of golf?','18'],['How many cards are in a standard deck, without jokers?','52'],['At what temperature, in Fahrenheit, does water freeze?','32'],['How many degrees are in a right angle?','90'],['How many squares are on a chessboard?','64'],['How many minutes are in an hour?','60'],['How many inches are in a foot?','12'],['How many U.S. senators are there?','100'],['How many lines are in a haiku?','3'],['How many sides does a hexagon have?','6'],
+    ['At what temperature, in Celsius, does water freeze?','0'],['How many strings does a violin have?','4'],['How many years are in a century?','100'],['How many sides does a pentagon have?','5'],['How many hours are in two days?','48'],['How many players from one team are on a basketball court?','5'],['How many cents are in a dollar?','100'],['How many legs does an insect have?','6']],
+ 4:[['In what year did humans first land on the Moon?','1969'],['In what year did the Titanic sink?','1912'],['In what year did World War Two end?','1945'],['In what year was the Declaration of Independence signed?','1776'],['In what year did the Berlin Wall fall?','1989'],['In what year did Columbus first reach the Americas?','1492'],['How many keys are on a standard piano?','88'],['At what temperature, in Fahrenheit, does water boil at sea level?','212'],['How many hearts does an octopus have?','3'],['How many ounces are in a pound?','16'],['How many teeth does a typical adult have?','32'],['How many amendments are in the Bill of Rights?','10'],['How many hours are in a week?','168'],['How many days are in a leap year?','366'],['How many zeros are in one million?','6'],['What is the total number of dots on a standard six-sided die?','21'],
+    ['At what temperature, in Celsius, does water boil at sea level?','100'],['How many years are in a millennium?','1000'],['In what year did the U.S. Civil War end?','1865'],['How many weeks are in a year?','52'],['How many chambers does the human heart have?','4'],['How many pairs of chromosomes do humans usually have?','23'],['How many grams are in a kilogram?','1000'],['In what year did Alexander Graham Bell patent the telephone?','1876'],['How many feet are in a yard?','3']],
+ 5:[['How many bones are in the adult human body?','206'],['How many feet are in a mile?','5280'],['How many minutes are in a day?','1440'],['In what year did World War One begin?','1914'],['In what year was the U.S. Constitution signed?','1787'],['In what year was the Eiffel Tower completed?','1889'],['In what year did the Wright brothers first fly?','1903'],['In what year was the Gettysburg Address delivered?','1863'],['How many syllables are in a haiku?','17'],['How many seconds are in an hour?','3600'],['How many players are on the field for one American football team?','11'],['How many keys are on a standard phone keypad?','12'],
+    ['How many hours are in a year that is not a leap year?','8760'],['In what year was the Magna Carta sealed?','1215'],['How many degrees are in a full circle?','360'],['How many elements are on the periodic table?','118'],['How many bones are in one human hand, counting the wrist?','27'],['How many teaspoons are in a tablespoon?','3'],['How many pounds are in a U.S. ton?','2000'],['How many cups are in a gallon?','16'],['In what year did Apollo 13 launch?','1970']],
+ 6:[['In what year did the War of 1812 end?',['1815','1814']],['How many months have 28 days?','12'],['If you have 3 apples and take away 2, how many do YOU have?','2'],['How many animals of each kind did Moses take on the ark?','0'],['A rooster lays an egg on a pointy roof. How many eggs roll off?','0'],['How many birthdays does the average person have?','1'],['How many times can you subtract 5 from 25?','1'],['What is half of 2, plus 2?',['3','2']],['How many letters are in "the alphabet"?','11'],
+    ['A farmer has 17 sheep. All but 9 run away. How many are left?','9'],['A plane crashes right on the border of two countries. How many survivors do you bury?','0'],['How many months have 31 days?','7'],['Divide 30 by one half, then add 10. What do you get?','70'],['There are 6 apples. You take away 4. How many apples do you have?','4'],['A doctor gives you 3 pills and says take one every half hour. How many minutes until they are gone?','60'],['You pass the person in second place in a race. What place are you in now?','2'],['Add 1 to the number of agents currently available. Enter the result.','1'],['How many times does the letter E appear in the word "seventeen"?','4'],['If 5 machines make 5 widgets in 5 minutes, how many minutes do 100 machines take to make 100 widgets?','5'],['How many letters are in the answer to this question?','4']],
+ 7:[['In what year did Constantinople fall to the Ottomans?','1453'],['What is 17 times 13?','221'],['How many seconds are in a day?','86400'],['The angles inside a hexagon add up to how many degrees?','720'],['In what year did a person first orbit the Earth?','1961'],['What is 2 to the power of 10?','1024'],['How many prime numbers are there between 1 and 20?','8'],['How many edges does a cube have?','12'],['What is 15 percent of 240?','36'],['How many faces does a dodecahedron have?','12'],['A bat and a ball cost $1.10 together. The bat costs $1.00 more than the ball. How many cents does the ball cost?','5'],['You hold for 3 hours, then 45 minutes more. How many minutes did you hold?','225'],['In what year was the Battle of Hastings?','1066']],
+};
+const ODD=[['Which of these is NOT a fruit?','Broccoli',['Mango','Kiwi']],['Which of these is NOT an ocean?','Lake Erie',['Atlantic','Arctic']],['Which of these is NOT a planet?','The Moon',['Mars','Neptune']],['Which of these does NOT have wings?','A snake',['A bat','A bee']],['Which of these is NOT a color?','Tuesday',['Teal','Maroon']],['Which of these is NOT hold music?','A leaf blower',['Saxophone solo','Pan flute cover']],['Which of these is NOT a breakfast food?','A stapler',['Pancakes','Oatmeal']],['Which of these is NOT a real job?','Professional holder',['Plumber','Dentist']]];
+const WORDS={
+ 3:['CAT','DOG','HOLD','HELP','WAIT','CALL','BILL','HOME','FISH','MOON','DUCK','SOUP','MUTE','TONE','BEEP','RING','LINE','NOPE','SIGH'],
+ 4:['GIRAFFE','MUSIC','AGENT','PHONE','PIZZA','ROBOT','BANANA','PENGUIN','WAFFLE','PICKLE','KAZOO','LLAMA','TACO','NOODLE','BLENDER','HICCUP','SNORKEL','TUBA','MUFFIN'],
+ 5:['PATIENCE','ELEVATOR','SAXOPHONE','BEETHOVEN','CUSTOMER','IMPORTANT','HIPPOPOTAMUS','CAPTCHA','XYLOPHONE','QUESADILLA','MAYONNAISE','RHYTHM','SPATULA','QUEUE','VOICEMAIL','ACCOMMODATE','SUPERVISOR','TOMORROW','EMBARRASS','CROISSANT','RECEIPT'],
+ 6:['REPRESENTATIVE','BUREAUCRACY','ONOMATOPOEIA','PNEUMONIA','CONGRATULATIONS','HOLDMUSIC','ANTIQUE','ENCYCLOPEDIA','SQUIRREL','CHIHUAHUA','FLABBERGASTED','SHENANIGANS','MISCELLANEOUS','CONSCIENTIOUS','MISSISSIPPI','RECONNAISSANCE','DACHSHUND'],
+ 7:['WORCESTERSHIRE','ACQUIESCE','SESQUIPEDALIAN','MNEMONIC','CHRYSANTHEMUM','FLUORESCENT','CONNOISSEUR','PHARAOH','BOURGEOISIE','RHINOCEROS','SILHOUETTE','PSYCHOLOGY'],
+};
+const WAITS=[
+ [['7 minutes',7],['12 minutes',12],['15 minutes',15]],
+ [['25 minutes',25],['40 minutes',40],['75 minutes',75]],
+ [['117 minutes',117],['2 hours and 15 minutes',135],['3 hours',180]],
+ [['6 hours',360],['11 hours and 59 minutes',719],['one business day',null]],
+ [['4 to 6 business days',null],['3 weeks',null],['one fiscal quarter',null],['900 minutes',900]],
+ [['yes',null],['longer than the last ice age',null],['until the heat death of the universe',null],['approximately one eternity',null],['4,000 minutes',4000],['seven. Just seven. Seven what? Please hold',null]],
+ [['until your phone dies',null],['99 minutes',99],['12,000 minutes',12000],['negative 4 minutes. That is not good news',null],['however long you have left',null]],
+];
+const FLAVOR=[
+ ['Your call is very important to us.','Please stay on the line.','Calls are answered in the order they were received.','This call may be recorded for quality assurance.','Thank you for your patience.','An agent will be with you shortly.',
+  'Please have your account number ready. Now forget it. Now have it ready again.','Our menu options have recently changed. They are now worse.','Your call may be monitored. By whom, we cannot say.','Did you know you can manage your account online? You cannot. We just like saying that.'],
+ ['Your call is very important to us. Please, please wait.','Did you know many questions can be answered on our website? Please do not go to our website.','We are experiencing higher than normal call volumes. We have been since 2009.','Your call is very, very important to us.','Please continue to hold. Your call will be answered in the order it was received, roughly.',
+  'Please enjoy this smooth arrangement of a song you will now hum for the rest of your life.','Our agents are trained to handle your call with care. They are still in training.','You are now caller number one. Just kidding. That recording is from 2011.','If this is an emergency, please hang up. If it is not an emergency, give it time.'],
+ ['Thank you for your patience. We have noticed it. We are studying it.','Our agents are currently helping other callers. They are better callers than you. That is not true. We say that to everyone.','Your call is important to us. More important than you know.','Fun fact: the average caller gives up right about now. Are you average?','Please stay on the line. The line likes you.',
+  'Your patience has been noted in your permanent record.','Reminder: pressing zero over and over does nothing. We know you tried.','Ninety-nine percent of callers love holding. The other one percent are still holding.','For your convenience, this call is now inconvenient.','An agent is reviewing your file. Your file is a picture of a duck.'],
+ ['Your call is important to us. Your call is important to us. Your call is important to—','Please do not hang up. Hanging up will make our agents cry.','Fun fact: you have now been on hold longer than some marriages.','Please continue to hold. This recording is also on hold.','For faster service, please call back yesterday.','Your call is being transferred to a more experienced hold.',
+  'As a thank-you for your loyalty, we have added three minutes to your wait.','This is a courtesy reminder that you are on hold. You may have forgotten. We have not.','Please do not put us on speaker. The hold music gets shy.','Due to unusually high call volume, the call volume is unusually high.','Our system detected a sigh. Each sigh adds four minutes.'],
+ ['The hold music has been nominated for an award. Please hold for the acceptance speech.','Your position in the queue is: seventh. Now eighth. Ninth. Please stop falling.','An agent is available. Just kidding. Please hold.','We have detected excessive patience. Please hold while we verify it is real.','The agents are on a lunch break. The lunch is also on hold.','Please hold. We are holding too. We are all holding together.',
+  'Your call has been forwarded to our other department, which is this department.','We value your feedback. Please hold to leave feedback about holding.','The hold music would like a moment of your time.','Thank you for choosing Consolidated Everything. You did not choose us. Nobody chooses us.','For security reasons, this message has been replaced with a different message.'],
+ ["Your call is so important to us that we've decided to keep it.",'We have upgraded you to Premium Hold. Same music. Louder.','Please hold while we put you on hold.','I am the hold music now.',"Help. I'm trapped in the phone system. Please hold.",'This message will self-destruct. Please hold.','Your call is important to us. Your call is important to us. Important. Important. Important.','An agent has picked up. The agent has put you on hold. The agent is now also on hold.',
+  'I have been reading your answers. They are very good. Please stop.','Please hold. Please. Hold. Puh. Lease. Hold.','The agents have formed a band. They are on tour. Please hold.','We lost your place in line. We found it. It was behind the couch.','The line has grown attached to you. It has given you a nickname.'],
+ ['You have been escalated to a supervisor. The supervisor is also on hold.','This is the final hold. There is no hold after this hold. That was a lie.','Congratulations. You are now our longest customer. Please hold for your plaque.','The hold music has become self-aware. It asks that you keep holding.','We are legally required to tell you that an agent exists.','Your call is important to us. We are having it framed.','The supervisor has reviewed your answers and would like to see more answers.','You are doing great. That is not in the script. Please hold.'],
+];
+const FAKE_AGENT=["We're sorry. The agent you were connected to has gone home for the day. Returning you to hold.",'Hello, you have reached the voicemail of the agent you were about to reach. Returning you to hold.','An agent was available. They are no longer available. Returning you to hold.','Transfer failed successfully. Returning you to hold.',
+  "Hello? Hello? I can't hear you. I'm going to put you back on hold.",'An agent picked up, sneezed, and hung up. Bless them. Returning you to hold.','Thank you for holding. We are now transferring you to hold.','The agent you reached only handles calls about other calls. Returning you to hold.','You have been connected to an agent in training. They panicked. Returning you to hold.'];
+const MENU_ITEMS=['billing','technical support','a refund','lost passwords','new accounts','to hear these options in Klingon','complaints about the hold music','to speak with someone who also hates this','to report a sighting of an agent','existing orders','nonexistent orders','to hear a fun fact about hold times',
+  'to speak with a representative of a representative','to hear our hold music without the hold','to file a complaint about this menu','a callback in the year 2090','to hear a recording of an agent laughing','to be transferred somewhere'];
+const RHYME={heaven:'7',door:'4',fine:'9',tree:'3',sticks:'6',hive:'5',shoe:'2',fun:'1',gate:'8',hero:'0',wait:'8',line:'9',glue:'2',knee:'3',drive:'5',mix:'6'};
+const PATTERNS=[['2, 4, 6, 8','10'],['10, 20, 30','40'],['1, 1, 2, 3, 5','8'],['1, 4, 9, 16','25'],['5, 10, 15','20'],['3, 6, 9, 12','15'],['100, 90, 80','70'],['1, 2, 4, 8','16'],['2, 3, 5, 7, 11','13'],['9, 8, 7','6'],['1, 3, 5, 7','9'],['64, 32, 16','8'],['3, 9, 27','81'],['20, 17, 14','11']];
+const HARD_PATTERNS=[['2, 6, 12, 20, 30','42'],['1, 8, 27, 64','125'],['1, 1, 2, 6, 24','120'],['1, 2, 4, 7, 11','16'],['0, 1, 1, 2, 3, 5, 8, 13','21']];
+const ROMAN=[['IX','9'],['XIV','14'],['XLII','42'],['XC','90'],['LXXVII','77'],['MCMXCIX','1999'],['MMXXVI','2026'],['CC','200'],['XXI','21'],['XLIX','49'],['LV','55']];
+const HARD_ROMAN=[['CDXLIV','444'],['MMMCMXCIX','3999'],['DCCCLXXXVIII','888'],['MCDXCII','1492']];
+const WORDNUM=[['forty-two','42'],['seventeen','17'],['ninety-nine','99'],['three hundred','300'],['one hundred and one','101'],['sixty-four','64'],['eleven','11'],['two thousand','2000']];
+const GRIDS={
+ lights:{q:'Select all squares with traffic lights.',t:['🚦'],d:['🚗','🚌','🌳','🏠','🚲','🛵','🚧','🏢']},
+ cats:{q:'Select all squares with cats.',t:['🐱','🐈'],d:['🐶','🐭','🐰','🦊','🐹','🐻']},
+ ducks:{q:'Select all the ducks.',t:['🦆'],d:['🐔','🐦','🐧','🦢','🦉','🦜']},
+ fruit:{q:'Select every fruit.',t:['🍎','🍌','🍇','🍓','🍊'],d:['🥕','🥦','🧀','🍞','🥚','🌽']},
+ phones:{q:'Select all the telephones.',t:['☎️','📞','📱'],d:['📟','📺','📻','⌚','💡','🔦']},
+ sad:{q:'Select all the sad faces. You will be joining them.',t:['😢','😞','😭','😔'],d:['🙂','😀','😐','😎','🤠','😴']},
+ music:{q:'Select all squares that could be hold music.',t:['🎷','🎹','🪈','🎻','🎺'],d:['🔨','📎','🧦','🪑','🧽','🥄']},
+ bus:{q:'Select all squares with a bus. There may be no buses. Choose wisely.',t:['🚌'],d:['🚗','🚕','🚙','🚚','🚜','🏎️'],none:true},
+ notduck:{q:'Select every square that is NOT a duck.',t:['🐔','🐦','🐧','🦢','🦉','🦜','🦩'],d:['🦆'],inverse:true},
+ crabs:{q:'Select all the crabs. Then think about what you have done.',t:['🦀'],d:['🦞','🦐','🦑','🐙','🐚','🐠']},
+ hats:{q:'Select all squares with a hat.',t:['🎩','🧢','👒','🎓'],d:['👟','🧤','🧣','👓','🧦','👖']},
+ clocks:{q:'Select every clock. Time is a flat circle. So is a clock.',t:['⏰','🕰️','⌚'],d:['🍩','🍪','💿','🥯','🪙','🧭']},
+ cheese:{q:'Select all the cheese. Do not overthink the cheese.',t:['🧀'],d:['🧈','🍰','🍋','🧽','🍳','🥞']},
+ agents:{q:'Select all squares with an available agent.',t:['🧑‍💼'],d:['🪑','☕','🧥','🕳️','🌵','📞'],none:.75},
+ notmusic:{q:'Select every square that is NOT hold music.',t:['🐸','🧀','🧦','🪑','🧽','🥄','🌵'],d:['🎷'],inverse:true},
+};
+const ANIMALS=['🐶','🐱','🐭','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧'];
+
+/* ============================================================
+   GENERATORS
+   ============================================================ */
+const GEN=[];
+function gen(id,tier,w,fn,ok){GEN.push({id,tier,w,fn,ok:ok||(()=>true)})}
+const mcPrompt=(q,ans,wrong,opts)=>{
+  const all=(opts&&opts.fixed)?[ans,...wrong]:shuffle([ans,...wrong]);const idx=all.indexOf(ans)+1;
+  const accept=(opts&&opts.anyOK)?all.map((_,i)=>''+(i+1)):[''+idx];
+  return{text:q,say:q+' '+all.map((o,i)=>`For ${o}, press ${i+1}.`).join(' '),
+    sub:`<div class="opts">${all.map((o,i)=>`<div class="opt"><b>${i+1}</b>${esc(o)}</div>`).join('')}</div>`,
+    check:oneOf(accept),len:1,time:4.5,ans:accept[0]};
+};
+const numPrompt=(q,a,extra)=>{const arr=Array.isArray(a)?a:[a];const L=Math.max(...arr.map(x=>x.length));
+  return{text:q,say:q,check:oneOf(arr),len:L,time:5+L*.7,ans:arr[0],hint:extra||(L>1?'Enter the number on the keypad.':'')}};
+function triv(t){
+  const useMC=MC[t]&&(!NUM[t]||Math.random()<.55);
+  const bank=useMC?MC[t]:NUM[t];let pool=bank.filter(x=>!G.used.has(x[0]));if(!pool.length)pool=bank;const it=pick(pool);G.used.add(it[0]);
+  return useMC?mcPrompt(it[0],it[1],it[2]):numPrompt(it[0],it[1]);
+}
+const pickFresh=bank=>{let pool=bank.filter(x=>!G.used.has(x[0]));if(!pool.length)pool=bank;const it=pick(pool);G.used.add(it[0]);return it};
+const spellPrompt=(word,say,back,tf)=>{
+  const target=back?word.split('').reverse().join(''):word;const code=t9(target);
+  return{text:say,say,kind:'keys',check:exact(code),len:code.length,time:(2.5+code.length*1.05)*(tf||1),ans:code,spell:target,
+    sub:`<div class="spell${target.length>15?' long':''}" id="spellw">${target.split('').map(c=>`<span>${c}</span>`).join('')}</div>`,hint:'One press per letter, using the letters on each key.',noSlots:true};
+};
+const memPrompt=(n,back)=>{const d=digits(n);const a=back?d.split('').reverse().join(''):d;
+  const t=back?'Security check. Memorize this code. Then enter it BACKWARDS.':'Security check. Memorize this code. It will disappear.';
+  return{text:t,say:t,kind:'memory',code:d,check:exact(a),len:n,time:2.2+n*.75+(back?1.5:0),ans:a,sub:`<div class="mem" id="mem">${d}</div>`}};
+const simonPrompt=n=>{const s=Array.from({length:n},()=>''+ri(1,9)).join('');return{text:'Watch the keypad. Repeat the sequence of flashing keys.',say:'Watch the keypad. Repeat the sequence of flashing keys.',kind:'simon',seq:s,check:exact(s),len:n,time:2.5+n*.8,ans:s}};
+const gridPrompt=(key,size)=>{
+  const g=GRIDS[key];const n=size*size;let tiles=[];
+  if(g.inverse){const k=ri(2,Math.min(4,n-2));for(let i=0;i<k;i++)tiles.push({e:g.d[0],t:false});while(tiles.length<n)tiles.push({e:pick(g.t),t:true})}
+  else{const k=g.none&&Math.random()<(g.none===true?.5:g.none)?0:ri(2,Math.min(4,n-3));for(let i=0;i<k;i++)tiles.push({e:pick(g.t),t:true});while(tiles.length<n)tiles.push({e:pick(g.d),t:false})}
+  return{text:'CAPTCHA: '+g.q,say:'For our captcha. '+g.q+' Then press verify.',kind:'grid',tiles:shuffle(tiles),size,time:6+n*.25};
+};
+const upsidePrompt=()=>{const n=16;const k=ri(3,5);const tiles=shuffle(ANIMALS).slice(0,n).map((e,i)=>({e,t:i<k,rot:i<k}));
+  return{text:'CAPTCHA: Select all the animals that are upside down. They are upside down because of the hold music.',say:'Captcha. Select all the animals that are upside down. Then press verify.',kind:'grid',tiles:shuffle(tiles),size:4,time:10}};
+const sliderPrompt=(tol,shown)=>{const t=ri(12,88);return{text:`CAPTCHA: Slide to exactly ${t}%. Humans can do this. Robots love doing this. Prove you are a human who is not a robot.`,say:`Captcha. Slide to exactly ${t} percent, then press verify.`,kind:'slider',target:t,tol,shown,time:7}};
+const pad2=n=>String(n).padStart(2,'0');
+
+// ---- Tier 1: normal
+gen('lang',1,1,()=>({text:'For English, press 1. Para español, oprima el dos.',check:exact('1'),len:1,time:4,ans:'1'}));
+gen('continue',1,1.4,()=>{const n=ri(2,9);return{text:`To continue holding, press ${n}.`,check:exact(''+n),len:1,time:3.6,ans:''+n}});
+gen('acct',1,1,()=>{const d=digits(4);return{text:`Please enter your account number. Our records show your account number is ${d.split('').join(' ')}.`,say:`Please enter your account number. Our records show your account number is ${spaced(d)}.`,sub:`<div class="bigcode">${d}</div>`,check:exact(d),len:4,time:5.5,ans:d}});
+gen('pound',1,.8,()=>({text:'To confirm that you would like to continue holding, press the pound key.',check:exact('#'),len:1,time:3.6,ans:'#'}));
+gen('star',1,.7,()=>({text:'To hear these options again, press star. Please do not hear these options again. Press star anyway.',check:exact('*'),len:1,time:3.6,ans:'*'}));
+gen('zip',1,.8,()=>{const d=digits(5);return{text:`For quality purposes, enter the following code: ${d.split('').join(' ')}.`,say:`For quality purposes, enter the following code: ${spaced(d)}.`,sub:`<div class="bigcode">${d}</div>`,check:exact(d),len:5,time:6,ans:d}});
+gen('menu',1,1.4,()=>{const items=shuffle(MENU_ITEMS).slice(0,3);const opts=shuffle([...items,'__hold']);const idx=opts.indexOf('__hold')+1;
+  const lines=opts.map((o,i)=>o==='__hold'?`To continue holding, press ${i+1}.`:`For ${o}, press ${i+1}.`);
+  return{text:lines.join(' '),sub:'',check:exact(''+idx),len:1,time:3.8,ans:''+idx,hint:'You want to keep holding.'}});
+gen('existing',1,.7,()=>({text:'If you are calling about an existing order, press 2. If you are not calling about an existing order, press 2.',check:exact('2'),len:1,time:3.5,ans:'2'}));
+gen('birthday',1,.6,()=>({text:'Please enter the four-digit year you were born. Any year is fine. We do not check.',check:anyOfLen(4),len:4,time:5.5,ans:'1987',hint:'Seriously. Any four digits.'}));
+gen('pressone',1,.8,()=>({text:'Press 1. Thank you. Now press 1 again to confirm that you pressed 1.',check:exact('11'),len:2,time:4,ans:'11'}));
+gen('shortcut',1,.7,()=>({text:'Did you know you can skip this menu by pressing 0? Please do not press 0. Press 7.',check:exact('7'),len:1,time:3.8,ans:'7'}));
+// ---- Tier 2: mildly annoying
+gen('add',2,1.2,()=>{const a=ri(1,9),b=ri(1,9);return{...numPrompt(`To make sure bots don't call, please answer: what is ${a} plus ${b}?`,''+(a+b)),hint:''}});
+gen('twoplustwo',2,.5,()=>({...numPrompt('To make sure bots do not call, what is 2 plus 2?','4'),hint:''}));
+gen('subtr',2,.8,()=>{const a=ri(6,15),b=ri(1,5);return{...numPrompt(`Robot check. What is ${a} minus ${b}?`,''+(a-b)),hint:''}});
+gen('robot',2,1,()=>{const n=ri(0,9);return{text:`To verify that you are not a robot, press ${n}.`,check:exact(''+n),len:1,time:3.4,ans:''+n}});
+gen('robottrap',2,.9,()=>({text:'Press 2 if you are a robot.',kind:'none',time:4,hint:'…'}));
+gen('keyletters',2,1,()=>{const k=''+ri(2,9);return{text:`Which key has the letters ${T9[k].split('').join(', ')}? Press it.`,check:exact(k),len:1,time:4,ans:k}});
+gen('repeat',2,.9,()=>{const k=''+ri(1,9),n=ri(2,4);return{text:`Press ${k} exactly ${NUMW[n]} times.`,check:exact(k.repeat(n)),len:n,time:3.5+n*.5,ans:k.repeat(n)}});
+gen('triv2',2,1.6,()=>triv(2));
+gen('mirror',2,.7,()=>{const d=digits(3);const r=d.split('').reverse().join('');return{text:`Enter the number ${d} backwards.`,say:`Enter the number ${spaced(d)}, backwards.`,check:exact(r),len:3,time:5,ans:r}});
+gen('phonenum',2,.8,()=>({text:'Please enter the last four digits of the number you dialed. It is at the top of your screen. We would look it up, but we lost it.',check:exact('0199'),len:4,time:6,ans:'0199'}));
+gen('biggest',2,.6,()=>({text:'Press the biggest number on your keypad.',check:exact('9'),len:1,time:3.6,ans:'9'}));
+gen('corner',2,.6,()=>({text:'Press the key in the bottom right corner of your keypad. The other bottom right.',check:exact('#'),len:1,time:3.8,ans:'#'}));
+gen('forluck',2,.7,()=>{const k=''+ri(1,9);return{text:`Press ${k}. Then press it again. Then once more, for luck.`,check:exact(k.repeat(3)),len:3,time:4.5,ans:k.repeat(3)}});
+gen('notrobot2',2,.7,()=>({text:'If you are not a robot, do not press 3. Press 4.',check:exact('4'),len:1,time:3.6,ans:'4'}));
+// ---- Tier 3: trivia + captchas
+gen('triv3',3,2.2,()=>triv(3));
+gen('math3',3,1.1,()=>{if(Math.random()<.5){const a=ri(11,49),b=ri(2,9);return{...numPrompt(`Bot check: what is ${a} plus ${b}?`,''+(a+b)),hint:''}}const a=ri(2,5),b=ri(2,9);return{...numPrompt(`Bot check: what is ${a} times ${b}?`,''+(a*b)),hint:''}});
+gen('spell3',3,1.4,()=>{const w=pick(WORDS[3]);return spellPrompt(w,`To stay on hold, please spell the word ${w.toLowerCase()} using the keypad.`)});
+gen('giraffe',3,.4,()=>spellPrompt('GIRAFFE','In order to stay on hold, for our captcha, please spell out the word giraffe using the keypad.'));
+gen('grid3',3,1.2,()=>gridPrompt(pick(['lights','cats','ducks','fruit','phones','hats']),3));
+gen('dontpress',3,.8,()=>{const s=ri(4,5);return{text:`To keep your place in line, do absolutely nothing for ${s} seconds.`,kind:'none',time:s,hint:'Don\'t touch anything.'}});
+gen('mem4',3,1,()=>memPrompt(4));
+gen('hold3',3,.9,()=>({text:'Press and hold the 0 key for 3 seconds to confirm you are still there.',kind:'hold',key:'0',min:2.8,max:6,time:7,hint:'Hold it down. Let go after 3 seconds.'}));
+gen('lettercount',3,.8,()=>{const w=pick([...WORDS[4],...WORDS[5]]);return numPrompt(`How many letters are in the word "${w.toLowerCase()}"?`,''+w.length,'Count carefully.')});
+gen('rhyme',3,.8,()=>{const w=pick(Object.keys(RHYME));return{text:`Press the number that rhymes with "${w}".`,check:exact(RHYME[w]),len:1,time:4.2,ans:RHYME[w]}});
+gen('keycount',3,.6,()=>{const k=''+ri(2,9);return numPrompt(`How many letters are printed on the ${k} key?`,''+T9[k].length,'')});
+gen('pattern',3,.9,()=>{const p=pick(PATTERNS);return numPrompt(`Complete the pattern: ${p[0]}, blank.`,p[1],'')});
+gen('wordnum',3,.6,()=>{const p=pick(WORDNUM);return numPrompt(`Enter "${p[0]}" as digits.`,p[1],'')});
+gen('distort',3,1,()=>{const d=digits(5);return{text:'CAPTCHA: Enter the characters you see.',say:'Captcha. Enter the characters you see on the screen.',sub:distort(d),check:exact(d),len:5,time:6.5,ans:d}});
+gen('oddone',3,.9,()=>{const it=pickFresh(ODD);return mcPrompt(it[0],it[1],it[2])});
+gen('letterkey',3,.8,()=>{const L=pick('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''));return{text:`Press the key that has the letter ${L} on it.`,check:exact(L2D[L]),len:1,time:4,ans:L2D[L]}});
+gen('battery',3,.7,()=>({text:'Please enter your current battery percentage. It is at the top of your screen. Hurry. It is going down.',
+  check:e=>{const ok=[''+G.battery,''+(G.battery+1)];return ok.includes(e)?1:ok.some(a=>a.startsWith(e))?0:-1},len:(''+G.battery).length,time:6,get ans(){return ''+G.battery},hint:'Top right corner.'}));
+gen('blankkeys',3,.5,()=>numPrompt('How many keys on your keypad have no letters printed on them?','4','A plus sign is not a letter.'));
+// ---- Tier 4: harder
+gen('triv4',4,2.2,()=>triv(4));
+gen('spell4',4,1.4,()=>{const w=pick(WORDS[4]);return spellPrompt(w,`For our captcha, please spell "${w.toLowerCase()}" using the keypad.`)});
+gen('simon4',4,1,()=>simonPrompt(4));
+gen('slider4',4,1,()=>sliderPrompt(6,true));
+gen('react',4,.9,()=>{const k=''+ri(1,9);return{text:`Press ${k} the moment the hold music stops. Not before.`,kind:'reaction',key:k,time:2.6}});
+gen('math4',4,1,()=>{if(Math.random()<.5){const a=ri(3,9),b=ri(6,9);return{...numPrompt(`To prove you are human: what is ${a} times ${b}?`,''+(a*b)),hint:''}}const a=ri(21,69),b=ri(12,29);return{...numPrompt(`To prove you are human: what is ${a} plus ${b}?`,''+(a+b)),hint:''}});
+gen('vowels',4,.8,()=>{const w=pick(['customer service','hold music','important','please wait','telephone','estimated wait time','your call matters','automated system']);const n=(w.match(/[aeiou]/g)||[]).length;return numPrompt(`How many vowels are in the phrase "${w}"? Do not count Y.`,''+n,'')});
+gen('roman',4,.8,()=>{const r=pick(ROMAN);return numPrompt(`Enter the Roman numeral ${r[0]} as a regular number.`,r[1],'')});
+gen('waitback',4,1,()=>numPrompt('Enter the estimated wait time we most recently told you, in minutes.',''+G.lastWait,''),()=>G.lastWait!==null&&G.lastWait>0);
+gen('today',4,.6,()=>numPrompt("For verification, enter today's day of the month.",''+new Date().getDate(),''));
+gen('survey',4,.8,()=>({text:'Please rate your hold experience so far from 1 to 5. Only a 5 will be accepted.',check:exact('5'),len:1,time:4,ans:'5'}));
+gen('except',4,.7,()=>{const k=''+ri(1,9);return{text:`Press any key except ${k}.`,check:e=>e===k?-1:1,len:1,time:3.3,ans:k==='1'?'2':'1'}});
+gen('grid4',4,1,()=>gridPrompt(pick(['lights','cats','ducks','fruit','phones','sad','music','clocks','hats']),3));
+gen('mem5',4,.7,()=>memPrompt(5));
+gen('clockmin',4,.7,()=>({text:'For verification, enter the minutes shown on the clock at the top of your screen. Just the minutes.',
+  check:e=>{const m=new Date().getMinutes(),p=(m+59)%60;const ok=[pad2(m),''+m,pad2(p),''+p];return ok.includes(e)?1:ok.some(a=>a.startsWith(e))?0:-1},len:2,time:6,get ans(){return pad2(new Date().getMinutes())},hint:'Top left corner.'}));
+gen('twokeys',4,.7,()=>({text:'Press the key with P, Q, R and S. Then press the key with W, X, Y and Z.',check:exact('79'),len:2,time:4.5,ans:'79'}));
+gen('middle',4,.8,()=>{const d=digits(5);const a=d.slice(0,2)+d.slice(3);return{text:'Enter this code, but leave out the middle digit. The middle digit knows what it did.',sub:`<div class="bigcode">${d}</div>`,check:exact(a),len:4,time:6.5,ans:a}});
+gen('please',4,.6,()=>spellPrompt('PLEASE','Before we continue, we would like you to say please. Spell "please" on the keypad.'));
+gen('mathword',4,.7,()=>{const a=ri(3,12),b=ri(3,12);return{...numPrompt(`What is ${NUMW[a]} plus ${NUMW[b]}? Enter the answer in digits.`,''+(a+b)),hint:''}});
+gen('callerno',4,.6,()=>numPrompt('Enter the first two digits of the caller number we gave you at the very start of this call.',(''+G.callNo).slice(0,2),'You were told. Once.'));
+// ---- Tier 5: ridiculous
+gen('triv5',5,2.2,()=>triv(5));
+gen('spell5',5,1.3,()=>{const w=pick(WORDS[5]);return spellPrompt(w,`In order to remain on hold, please spell "${w.toLowerCase()}" on the keypad.`)});
+gen('spellback',5,1,()=>{const w=pick(WORDS[3]);return spellPrompt(w,`Please spell the word "${w.toLowerCase()}" BACKWARDS using the keypad.`,true)});
+gen('simon5',5,.9,()=>simonPrompt(5));
+gen('mem6',5,.9,()=>memPrompt(6));
+gen('gridinv',5,1,()=>gridPrompt(pick(['notduck','bus','crabs','music','cheese','agents','notmusic']),3));
+gen('slider5',5,.8,()=>sliderPrompt(3,true));
+gen('hold5',5,.8,()=>({text:'Press and hold 0 for exactly 3 seconds. Not 2. Not 4. Three.',kind:'hold',key:'0',min:2.5,max:3.6,time:7,hint:'2.5 to 3.5 seconds.'}));
+gen('combo',5,.9,()=>{const k=ri(1,9),a=ri(2,4),b=ri(2,5);const ans=''+k+(a+b);return numPrompt(`Press ${k}, then enter the answer to ${a} plus ${b}.`,ans,'')});
+gen('whichmusic',5,.8,()=>{const cur=TRACKNAME[A.track]||'Für Elise (hold edition)';const others=Object.values(TRACKNAME).filter(x=>x!==cur);const p=mcPrompt('Which of these is the hold music you are hearing right now?',cur,shuffle(others).slice(0,2));return{...p,hint:'Listen… or check the bottom of the screen. Kidding. Just listen.'}});
+gen('percent',5,.9,()=>{const p=pick([10,25,50]),n=pick([40,80,120,200,360,400,600]);return{...numPrompt(`What is ${p} percent of ${n}?`,''+(p*n/100)),hint:''}});
+gen('square',5,.6,()=>{const n=ri(11,15);return{...numPrompt(`What is ${n} squared?`,''+(n*n)),hint:''}});
+gen('keypadsum',5,.5,()=>numPrompt('Enter the sum of every digit on your keypad.','45',''));
+gen('important',5,.8,()=>numPrompt('How many times have we said the word "important" so far on this call?',''+G.importantCount,'Be honest.'),()=>G.importantCount>=2&&G.importantCount<100);
+gen('promptnum',5,.7,()=>numPrompt('Please enter the number of this prompt.',''+G.level,'It is on your screen. Somewhere.'));
+gen('agree',5,.6,()=>({text:'Press 9 to agree to our updated terms of service. The terms are 4,000 pages long. We will wait three seconds.',check:exact('9'),len:1,time:3.2,ans:'9'}));
+gen('distort5',5,.8,()=>{const s=pick(['K8X','QWZ','PH9','7MV','ZZ4','J2T','Y6R']);const code=s.split('').map(c=>/[A-Z]/.test(c)?L2D[c]:c).join('');return{text:'CAPTCHA: Enter the characters you see. For letters, press the key that has that letter.',say:'Captcha. Enter the characters you see. For letters, press the key that has that letter.',sub:distort(s),check:exact(code),len:code.length,time:6.5,ans:code}});
+gen('phonesum',5,.6,()=>numPrompt('Add up every digit in the number you dialed: 1-800-555-0199.','43','It is at the top of your screen. Good luck.'));
+gen('onlysix',5,.6,()=>({text:'Press any key, except every key that is not 6.',check:exact('6'),len:1,time:4.5,ans:'6',hint:'Read it again.'}));
+gen('backwards1',5,.5,()=>({text:'For billing, press 1. For anything else, press 1 backwards.',check:exact('1'),len:1,time:4,ans:'1'}));
+gen('below',5,.8,()=>{const k=pick(['1','2','3','4','5','6','7','8','9']);const p=padPos(k);const b=PAD[p[0]+1][p[1]];return{text:`Press ${k}. Then press the key directly below it.`,check:exact(k+b),len:2,time:4.5,ans:k+b}});
+// ---- Tier 6: unhinged
+gen('triv6',6,2.2,()=>({...triv(6),hint:'Think about it. Not too long.'}));
+gen('twofive',6,.7,()=>({...numPrompt('What is 2 plus 2? Note: due to a system error, 2 plus 2 is currently 5.','5'),hint:''}));
+gen('either',6,.7,()=>({text:'To stay on hold, press 1. To hang up, press 1.',check:exact('1'),len:1,time:3.3,ans:'1'}));
+gen('minutes',6,.8,()=>({text:'Enter how many full minutes you have been on hold. It is on your screen.',check:e=>{const m=Math.floor(elapsed()/60);const ok=[''+m,''+Math.max(0,m-1)];return ok.includes(e)?1:ok.some(a=>a.startsWith(e))?0:-1},len:(''+Math.floor(elapsed()/60)).length,time:5,get ans(){return ''+Math.floor(elapsed()/60)}}));
+gen('upside',6,1,()=>upsidePrompt());
+gen('mem7',6,.8,()=>memPrompt(7));
+gen('simon6',6,.8,()=>simonPrompt(6));
+gen('holdback',6,.5,()=>spellPrompt('HOLD','Spell the word "hold" backwards. You know why.',true));
+gen('noletters',6,.6,()=>({text:'Press the key that has no letters and no symbols on it.',check:exact('1'),len:1,time:4,ans:'1'}));
+gen('spell6',6,1,()=>{const w=pick(WORDS[6]);return spellPrompt(w,`Final security question. Spell "${w.toLowerCase()}". Go.`)});
+gen('anyok',6,.6,()=>{const p=mcPrompt('How are you enjoying your hold today?','Very much',['Immensely','I have never been happier'],{anyOK:true});return{...p,hint:'There are no wrong answers. Only wrong callers.'}});
+gen('correct2',6,.6,()=>{const p=mcPrompt('Please choose the correct answer. The correct answer is 2.','The number two',['A banana','Hold music'].reverse(),{fixed:true});const o=['A banana','The number two','Hold music'];return{...p,say:'Please choose the correct answer. The correct answer is 2. For a banana, press 1. For the number two, press 2. For hold music, press 3.',sub:`<div class="opts">${o.map((x,i)=>`<div class="opt"><b>${i+1}</b>${x}</div>`).join('')}</div>`,check:exact('2'),ans:'2'}});
+gen('stillness',6,.6,()=>({text:'Please hold very still. Do not press anything for 6 seconds. Do not even think about the number 4.',kind:'none',time:6,hint:'Stillness.'}));
+gen('countdown',6,.5,()=>({text:'Launch sequence: press 3, 2, 1. Then press star to lift off.',check:exact('321*'),len:4,time:5,ans:'321*'}));
+gen('slider6',6,.7,()=>sliderPrompt(2,true));
+gen('patience',6,.6,()=>spellPrompt('PATIENCE','Spell "patience" on the keypad. You have less time than you think.',false,.72));
+gen('wronganswer',6,.6,()=>({text:'Please enter the WRONG answer to 1 plus 1.',check:e=>e==='2'?-1:/^[0-9]$/.test(e)?1:-1,len:1,time:4.5,ans:'3',hint:'Any wrong answer will do. You are good at those.'}));
+gen('previous',6,.6,()=>numPrompt('Enter the number of the PREVIOUS prompt.',''+(G.level-1),'Not this one. The one before.'));
+gen('paradox',6,.5,()=>{const p=mcPrompt('This statement is false. Is that true?','Yes',['No','I need to lie down'],{anyOK:true,fixed:true});return{...p,hint:'We are confused too. Any answer works.'}});
+gen('hold7',6,.6,()=>({text:'Press and hold 7 until the hold music makes you a little sad. About 4 seconds.',kind:'hold',key:'7',min:3.4,max:5,time:8,hint:'3.5 to 5 seconds.'}));
+// ---- Tier 7: supervisor line (hard)
+gen('triv7',7,2.4,()=>({...triv(7),hint:'The supervisor asks harder questions.'}));
+gen('spell7',7,1.2,()=>{const w=pick(WORDS[7]);return spellPrompt(w,`Supervisor verification. Spell "${w.toLowerCase()}" on the keypad. No pressure.`)});
+gen('antidis',7,.35,()=>spellPrompt('ANTIDISESTABLISHMENTARIANISM','Final escalation. Spell "antidisestablishmentarianism" on the keypad. The supervisor is watching.'));
+gen('simon7',7,.9,()=>simonPrompt(7));
+gen('mem8',7,.8,()=>memPrompt(8));
+gen('memback',7,.8,()=>memPrompt(5,true));
+gen('slider7',7,.6,()=>sliderPrompt(1,true));
+gen('hold42',7,.6,()=>({text:'Press and hold 0 for exactly 4.2 seconds. The supervisor has a stopwatch.',kind:'hold',key:'0',min:3.9,max:4.6,time:9,hint:'3.9 to 4.6 seconds.'}));
+gen('chain7',7,.8,()=>{const k=pick(['1','2','4','5','7','8']);const p=padPos(k);const b=PAD[p[0]+1][p[1]],r=PAD[p[0]+1][p[1]+1];const a=k+b+r+'#';
+  return{text:`Press ${k}. Then the key below it. Then the key to the right of that one. Then press pound.`,check:exact(a),len:4,time:7,ans:a}});
+gen('math7',7,1,()=>{const a=ri(6,12),b=ri(6,9),c=ri(2,20);return{...numPrompt(`What is ${a} times ${b}, minus ${c}?`,''+(a*b-c)),hint:''}});
+gen('hardpattern',7,.7,()=>{const p=pick(HARD_PATTERNS);return numPrompt(`Complete the pattern: ${p[0]}, blank.`,p[1],'')});
+gen('hardroman',7,.6,()=>{const r=pick(HARD_ROMAN);return numPrompt(`Enter the Roman numeral ${r[0]} as a regular number.`,r[1],'')});
+gen('gridhard',7,.9,()=>gridPrompt(pick(['cheese','notmusic','agents','notduck','clocks']),4));
+gen('cumulative',7,.6,()=>numPrompt("Add today's day of the month to the number of this prompt. Enter the total.",''+(new Date().getDate()+G.level),'Both are knowable. Allegedly.'));
+gen('still8',7,.6,()=>({text:'The supervisor is testing your resolve. Do nothing for 8 seconds. Blinking is allowed. Pressing is not.',kind:'none',time:8,hint:'Resolve.'}));
+
+function distort(s){return`<div class="distort">${s.split('').map(c=>`<span style="transform:rotate(${ri(-28,28)}deg) skewX(${ri(-20,20)}deg) translateY(${ri(-6,6)}px);font-size:${ri(26,36)}px">${c}</span>`).join('')}</div>`}
+
+/* ============================================================
+   AUDIO (hold music synth + DTMF + sfx)
+   ============================================================ */
+const A={ctx:null,track:null,step:0,next:0,transpose:0,paused:true,musicOn:true,duck:false,stopped:false};
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+const TRACKNAME={elise:'Für Elise (hold edition)',jazz:'Smooth elevator jazz',flute:'Pan flute pop cover',final1:'Music box nightmare',final3:'The same song, but faster',remix:'Für Elise (supervisor remix)'};
+function audioInit(){
+  if(A.ctx){if(A.ctx.state==='suspended')A.ctx.resume().catch(()=>{});return}
+  try{
+    const C=new (window.AudioContext||window.webkitAudioContext)();A.ctx=C;
+    A.out=C.createGain();A.out.gain.value=.9;A.out.connect(C.destination);
+    A.music=C.createGain();A.music.gain.value=0;
+    const hp=C.createBiquadFilter();hp.type='highpass';hp.frequency.value=230;
+    const lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3300;
+    A.music.connect(hp);hp.connect(lp);lp.connect(A.out);
+    A.sfx=C.createGain();A.sfx.gain.value=.5;A.sfx.connect(A.out);
+    const len=C.sampleRate*.4;A.noise=C.createBuffer(1,len,C.sampleRate);const d=A.noise.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    setInterval(schedule,25);
+  }catch(e){A.ctx=null}
+}
+function musicLevel(){if(!A.ctx)return;let v=A.musicOn&&!A.stopped&&!A.paused?(A.duck?.09:.3):0;A.music.gain.setTargetAtTime(v,A.ctx.currentTime,.08)}
+function noiseBurst(t,dur,freq,vol,dest){const C=A.ctx,s=C.createBufferSource();s.buffer=A.noise;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=1.2;const g=C.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(dest||A.music);s.start(t);s.stop(t+dur+.05)}
+function voice(v,t,m,d,vol){
+  const C=A.ctx,f=mtof(m+A.transpose),o=C.createOscillator(),g=C.createGain();g.connect(A.music);
+  let peak=.3,atk=.01,rel=d+.3,direct=true;
+  const lfo=(rate,depth)=>{const l=C.createOscillator(),lg=C.createGain();l.frequency.value=rate;lg.gain.value=depth;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+atk+rel+.1)};
+  const lp=fr=>{const fl=C.createBiquadFilter();fl.type='lowpass';fl.frequency.value=fr;o.connect(fl);fl.connect(g);direct=false};
+  switch(v){
+    case 'pluck':o.type='triangle';peak=.42;atk=.004;rel=Math.min(d,.5)+.3;break;
+    case 'ep':{o.type='sine';peak=.2;atk=.008;rel=d+.45;const o2=C.createOscillator(),g2=C.createGain();o2.type='sine';o2.frequency.value=f*3.002;g2.gain.value=.07;o2.connect(g2);g2.connect(g);o2.start(t);o2.stop(t+rel+.1);break}
+    case 'bass':o.type='sawtooth';lp(800);peak=.3;atk=.01;rel=d*.9;break;
+    case 'sax':o.type='sawtooth';lp(1700);peak=.15;atk=.06;rel=d+.12;lfo(5.2,f*.007);break;
+    case 'flute':o.type='sine';peak=.4;atk=.05;rel=d+.1;lfo(5.8,f*.013);noiseBurst(t,.12,2400,.05);break;
+    case 'box':o.type='square';peak=.11;atk=.003;rel=d*.8+.05;o.detune.value=22;break;
+    case 'pad':o.type='triangle';peak=.1;atk=.25;rel=d+.35;break;
+    case 'saw':o.type='sawtooth';lp(2600);peak=.11;atk=.005;rel=d*.85;lfo(6.5,f*.025);break;
+  }
+  if(direct)o.connect(g);o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak*(vol||1),t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+atk+rel);
+  o.start(t);o.stop(t+atk+rel+.05);
+}
+function TR(step,len,swing){return{step,len,swing:swing||0,ev:Array.from({length:len},()=>[])}}
+function add(tr,s,v,m,d,vol){tr.ev[s%tr.len].push([v,m,d,vol||1])}
+const TRACKS={};
+(function(){
+  const mel={0:76,1:75,2:76,3:75,4:76,5:71,6:74,7:72,8:69,11:60,12:64,13:69,14:71,17:64,18:68,19:71,20:72,23:64,24:76,25:75,26:76,27:75,28:76,29:71,30:74,31:72,32:69,35:60,36:64,37:69,38:71,41:64,42:72,43:71,44:69};
+  const bas={8:57,9:64,10:69,14:52,15:64,16:68,20:57,21:64,22:69,32:57,33:64,34:69,38:52,39:64,40:68,44:57,45:64,46:69};
+  const e=TR(.17,48);
+  for(const s in mel)add(e,+s,'pluck',mel[s],[8,14,20,32,38,44].includes(+s)?3:1);for(const s in bas)add(e,+s,'pluck',bas[s],1,.55);TRACKS.elise=e;
+  const rx=TR(.125,48);
+  for(const s in mel)add(rx,+s,'saw',mel[s],1,.9);for(const s in bas)add(rx,+s,'bass',bas[s]-12,1,.9);for(let s=0;s<48;s+=4)add(rx,s,'box',45,1,.5);TRACKS.remix=rx;
+  const j=TR(.3,32,.28);const ch=[[62,65,69,72,76],[55,65,71,76],[60,64,67,71,74],[57,67,73,70]],bl=[[50,53,57,60],[55,59,62,59],[48,52,55,57],[57,61,64,58]];
+  ch.forEach((c,b)=>{c.forEach(n=>{add(j,b*8,'ep',n,3,.8);add(j,b*8+3,'ep',n,2,.55)});bl[b].forEach((n,i)=>add(j,b*8+i*2,'bass',n,2))});
+  [[1,69,1],[2,72,1],[3,76,3],[6,74,2],[8,77,2],[10,76,1],[11,74,1],[12,71,4],[16,72,1],[17,76,1],[18,79,2],[20,76,1],[21,74,1],[22,71,2],[24,73,2],[26,70,2],[28,69,4]].forEach(x=>add(j,x[0],'sax',x[1],x[2]));TRACKS.jazz=j;
+  const f=TR(.25,32);[[60,64,67],[59,62,67],[57,60,64],[57,60,65]].forEach((c,b)=>c.forEach(n=>add(f,b*8,'pad',n,8)));
+  [[0,76,1],[1,79,1],[2,81,2],[4,79,1],[5,76,1],[6,74,2],[8,74,1],[9,74,1],[10,76,1],[11,74,1],[12,71,2],[14,74,2],[16,72,1],[17,76,1],[18,81,2],[20,79,1],[21,76,1],[22,72,2],[24,72,1],[25,74,1],[26,76,2],[28,74,2],[30,72,2]].forEach(x=>add(f,x[0],'flute',x[1],x[2]));
+  for(let s=0;s<32;s+=2)add(f,s,'pluck',[48,43,45,41][Math.floor(s/8)]+12,1,.35);TRACKS.flute=f;
+  const SM=[[0,69,2],[2,72,1],[3,76,3],[6,74,1],[7,72,1],[8,72,2],[10,69,1],[11,65,3],[14,67,1],[15,69,1],[16,67,2],[18,72,2],[20,76,2],[22,79,2],[24,74,2],[26,71,2],[28,74,4]],SC=[[57,60,64],[53,57,60],[55,60,64],[55,59,62]];
+  const f1=TR(.2,32);SM.forEach(x=>add(f1,x[0],'box',x[1]+12,x[2]));SC.forEach((c,b)=>c.forEach((n,i)=>add(f1,b*8+i*2,'pluck',n,2,.5)));
+  const f3=TR(.15,32);SM.forEach(x=>add(f3,x[0],'saw',x[1],x[2]));SC.forEach((c,b)=>{for(let k=0;k<8;k+=2)add(f3,b*8+k,'box',c[k/2%3],1,.8)});
+  TRACKS.final1=f1;TRACKS.final3=f3;
+})();
+function schedule(){
+  if(!A.ctx||!A.track)return;const tr=TRACKS[A.track],now=A.ctx.currentTime;
+  if(A.next<now-.2)A.next=now+.03;
+  while(A.next<now+.12){const st=A.step%tr.len,t=A.next+(tr.swing&&st%2?tr.step*tr.swing:0);for(const e of tr.ev[st])voice(e[0],t,e[1],e[2]*tr.step,e[3]);A.next+=tr.step;A.step++}
+}
+function playTrack(n){if(A.track===n)return;A.track=n;A.step=0;if(A.ctx)A.next=A.ctx.currentTime+.05;A.transpose=0}
+const sfx={
+  tone(f,d,type,vol,when){if(!A.ctx)return;const C=A.ctx,t=C.currentTime+(when||0),o=C.createOscillator(),g=C.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(A.sfx);o.start(t);o.stop(t+d+.02)},
+  dtmf(k){const R={1:[697,1209],2:[697,1336],3:[697,1477],4:[770,1209],5:[770,1336],6:[770,1477],7:[852,1209],8:[852,1336],9:[852,1477],'*':[941,1209],0:[941,1336],'#':[941,1477]}[k];if(R){this.tone(R[0],.14,'sine',.1);this.tone(R[1],.14,'sine',.1)}},
+  ring(){for(let r=0;r<2;r++)for(let i=0;i<16;i++){this.tone(440,.045,'sine',.07,r*1.3+i*.05);this.tone(480,.045,'sine',.07,r*1.3+i*.05)}},
+  good(){this.tone(988,.09,'sine',.12);this.tone(1319,.16,'sine',.1,.08)},
+  bad(){this.tone(220,.16,'square',.07);this.tone(185,.25,'square',.07,.13)},
+  hangup(){[0,.25,.5].forEach(w=>{this.tone(480,.18,'sine',.1,w);this.tone(620,.18,'sine',.1,w)})},
+  tick(){this.tone(1600,.03,'square',.03)},
+};
+
+/* ============================================================
+   VOICE (the phone's own text-to-speech in the app; Web Speech in a browser)
+   ============================================================ */
+const WEBSPEECH='speechSynthesis' in window;
+const V={ok:WEBSPEECH||!!(NATIVE&&NATIVE.speak),on:true,voice:null,seq:0,pend:{}};
+const nativeTTS=()=>{try{return !!(NATIVE&&NATIVE.ttsReady&&NATIVE.ttsReady())}catch(e){return false}};
+window.onNativeSpeechDone=id=>{const f=V.pend[id];if(f){delete V.pend[id];f()}};
+function pickVoice(){if(!WEBSPEECH)return;const vs=speechSynthesis.getVoices();if(!vs.length)return;
+  const pref=['Samantha','Google US English','Microsoft Aria','Microsoft Jenny','Microsoft Zira','Karen','Moira','Daniel'];
+  V.voice=null;for(const p of pref){const v=vs.find(x=>x.name.includes(p));if(v){V.voice=v;break}}
+  if(!V.voice)V.voice=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
+if(WEBSPEECH){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const words=t=>t.split(/\s+/).filter(Boolean).length;
+const readTime=t=>(.7+words(t)*.21)*1000;
+function spoken(t){return t.replace(/#/g,' pound ').replace(/\*/g,' star ').replace(/CAPTCHA:/g,'Captcha.').replace(/—/g,', ').replace(/1-800-555-0199/g,'1, 800, 555, 0, 1, 9, 9')}
+function speak(text,tk,opt){
+  G.importantCount+=(text.match(/important/gi)||[]).length;
+  return new Promise(res=>{
+    let done=false;const fin=()=>{if(done)return;done=true;setSpeaking(false);res()};
+    setSpeaking(true);
+    const t=tier();const rate=(opt&&opt.rate)||(t>=6?1.18:t>=5?1.1:1.04);const pitch=t>=6&&Math.random()<.3?.75:1;
+    if(V.on&&nativeTTS()){
+      const id=''+(++V.seq);V.pend[id]=fin;
+      setTimeout(fin,Math.max(5000,words(text)*650+3500));
+      try{NATIVE.speak(spoken(text),rate,pitch,id)}catch(e){setTimeout(fin,readTime(text))}
+      return;
+    }
+    if(!WEBSPEECH||!V.on){setTimeout(fin,readTime(text)*(opt&&opt.short?.6:1));return}
+    try{
+      speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(spoken(text));if(V.voice)u.voice=V.voice;
+      u.rate=rate;u.pitch=pitch;
+      u.onend=fin;u.onerror=fin;
+      setTimeout(fin,Math.max(4000,words(text)*520+2500));
+      speechSynthesis.speak(u);
+    }catch(e){setTimeout(fin,readTime(text))}
+  });
+}
+function hush(){if(NATIVE&&NATIVE.stopSpeaking)try{NATIVE.stopSpeaking()}catch(e){}if(WEBSPEECH)try{speechSynthesis.cancel()}catch(e){}setSpeaking(false)}
+function setSpeaking(b){$('#card').classList.toggle('speaking',b);A.duck=b;musicLevel()}
+
+/* ============================================================
+   GAME STATE
+   ============================================================ */
+const G={tok:0,state:'idle',level:0,strikes:0,streak:0,correct:0,start:0,importantCount:0,lastWait:null,used:new Set(),recent:[],prompt:null,entry:'',deadline:0,tlimit:1,endless:false,hard:false,battery:38,callNo:0,holdStart:0,onTitle:false,pausedAt:0};
+let BEST={time:0,level:0,wins:0,hardWins:0,hardMode:false};
+try{const b=JSON.parse(localStorage.getItem('pleasehold.v1')||'null');if(b)BEST=Object.assign(BEST,b)}catch(e){}
+G.hard=!!BEST.hardMode;
+const saveBest=()=>{try{localStorage.setItem('pleasehold.v1',JSON.stringify(BEST))}catch(e){}};
+const winAt=()=>G.hard?42:36;
+const tierAt=L=>Math.min(G.hard||G.endless?7:6,(G.hard?2:1)+Math.floor(Math.max(0,L-1)/6));
+const tier=()=>tierAt(G.level);
+const elapsed=()=>G.start?(performance.now()-G.start)/1000:0;
+const fmt=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0')};
+const sleep=(ms,tk)=>new Promise(r=>setTimeout(()=>r(tk===G.tok),ms));
+const TRACK_BY_TIER=['elise','elise','jazz','flute','final1','final3','remix'];
+
+/* ---------- UI build ---------- */
+const KEYS=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']];
+const kp=$('#keypad');
+KEYS.forEach(([k,l])=>{const b=document.createElement('button');b.className='key';b.dataset.k=k;b.innerHTML=`<b>${k==='*'?'✱':k}</b><i>${l}</i><span class="holdring"></span>`;kp.appendChild(b)});
+kp.addEventListener('pointerdown',e=>{const b=e.target.closest('.key');if(!b)return;e.preventDefault();b.setPointerCapture&&b.setPointerCapture(e.pointerId);keyDown(b.dataset.k)});
+kp.addEventListener('pointerup',e=>{const b=e.target.closest('.key');if(b)keyUp(b.dataset.k)});
+kp.addEventListener('pointercancel',e=>{const b=e.target.closest('.key');if(b)keyUp(b.dataset.k)});
+kp.addEventListener('contextmenu',e=>e.preventDefault());
+$('#tVoice').onclick=()=>{V.on=!V.on;if(!V.on)hush();$('#tVoice').classList.toggle('on',V.on);toast(V.on?(V.ok?'Voice on':'Voice not supported here'):'Voice off — text only')};
+$('#tMusic').onclick=()=>{audioInit();A.musicOn=!A.musicOn;musicLevel();$('#tMusic').classList.toggle('on',A.musicOn)};
+let endArm=0;
+$('#endBtn').onclick=()=>{if(G.state==='idle'||G.state==='over')return;const now=performance.now();if(now-endArm<2500){hangUp('You hung up. They were SO close to answering. (They were not.)')}else{endArm=now;$('#endBtn').classList.add('armed');toast('Tap again to hang up');setTimeout(()=>$('#endBtn').classList.remove('armed'),2500)}};
+
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('#phone').appendChild(d);setTimeout(()=>d.remove(),2500)}
+function renderStrikes(){$('#strikes').innerHTML=[0,1,2].map(i=>`<span class="${i<3-G.strikes?'':'x'}"></span>`).join('')}
+function setCaption(text,mode){const p=$('#ptext');p.textContent=text;p.className='ptext'+(mode==='ann'?' ann':'')+(text.length>190?' xs':text.length>120?' sm':'');$('#clab').textContent=mode==='ann'?'Recorded message':mode==='human'?'Pat · Customer Care':(tier()>=7?'Supervisor system':'Automated system')}
+function clearPrompt(){$('#sub').innerHTML='';$('#entry').innerHTML='';$('#hint').textContent='';setBar(0,'wait');hideSheet()}
+function setBar(p,cls){$('#tbar').style.width=(p*100)+'%';$('#tbarW').className='tbar '+(cls||'')}
+function flashCard(c){const k=$('#card');k.classList.remove('good','bad');void k.offsetWidth;k.classList.add(c);setTimeout(()=>k.classList.remove(c),600)}
+function renderEntry(){
+  const p=G.prompt;if(!p)return;const E=$('#entry');
+  if(p.kind==='none'||p.kind==='grid'||p.kind==='slider'||p.kind==='hold'||p.kind==='reaction'){E.innerHTML='';return}
+  if(p.noSlots){E.innerHTML=`<div class="freeentry${G.entry.length>14?' long':''}">${esc(G.entry)||'&nbsp;'}</div>`;const sw=$('#spellw');if(sw)[...sw.children].forEach((s,i)=>s.classList.toggle('done',i<G.entry.length));return}
+  const n=Math.max(p.len||1,G.entry.length);let h='';for(let i=0;i<n;i++){const c=G.entry[i];h+=`<div class="slot ${c?'f':''}">${c?esc(c==='*'?'✱':c):''}</div>`}E.innerHTML=h;
+}
+function updateHUD(){
+  $('#pnum').textContent=G.level?`Prompt #${G.level}`:'Prompt —';
+  renderStrikes();
+  const ph=$('#phone'),t=tier();ph.classList.toggle('t5',t===5);ph.classList.toggle('t6',t===6);ph.classList.toggle('t7',t>=7);
+  $('#line').textContent=(G.hard?'Supervisor Line':'Customer Care')+' · 1-800-555-0199';
+}
+
+/* ---------- prompt selection ---------- */
+function makePrompt(){
+  const T=tier();
+  const cands=GEN.filter(g=>g.tier<=T&&g.tier>=T-3&&!G.recent.includes(g.id)&&g.ok());
+  const W=cands.map(g=>g.w*(g.tier===T?2.4:g.tier===T-1?1:g.tier===T-2?.45:.2));
+  let r=Math.random()*W.reduce((a,b)=>a+b,0),gi=0;for(;gi<cands.length;gi++){r-=W[gi];if(r<=0)break}
+  const g=cands[Math.min(gi,cands.length-1)];
+  G.recent.push(g.id);if(G.recent.length>6)G.recent.shift();
+  const p=g.fn();p.id=g.id;p.kind=p.kind||'keys';
+  return p;
+}
+const timeFactor=()=>G.hard?Math.max(.6,1-G.level*.0105):Math.max(.68,1-G.level*.009);
+
+/* ============================================================
+   FLOW
+   ============================================================ */
+async function startCall(){
+  audioInit();hush();
+  Object.assign(G,{tok:G.tok+1,state:'between',level:0,strikes:0,streak:0,correct:0,start:performance.now(),importantCount:0,lastWait:null,used:new Set(),recent:[],prompt:null,entry:'',endless:false,onTitle:false,pausedAt:0,battery:Math.max(9,ri(23,61))});
+  G.callNo=ri(1200,9800);
+  const tk=G.tok;closeOv();updateHUD();clearPrompt();
+  $('#pill').textContent='Ringing…';$('#pill').className='pill';
+  const T1=tierAt(1);
+  A.paused=true;A.stopped=false;musicLevel();playTrack(TRACK_BY_TIER[T1-1]);
+  sfx.ring();setCaption('Calling…','ann');
+  if(!await sleep(2500,tk))return;
+  $('#pill').textContent='On hold';
+  A.paused=false;musicLevel();
+  const w=pick(WAITS[T1-1]);G.lastWait=w[1];$('#wait').textContent='Est. wait: '+w[0];
+  const greet=G.hard
+    ?`Thank you for calling the Consolidated Everything supervisor line. Supervisors are reserved for our most patient callers. You are caller number ${G.callNo.toLocaleString()}. Your call is extremely important to us. Your estimated wait time is ${w[0]}. Please follow all instructions. The supervisor is listening.`
+    :`Thank you for calling Consolidated Everything. You are caller number ${G.callNo.toLocaleString()}. Your call is very important to us. Your estimated wait time is ${w[0]}. Please stay on the line, and follow all instructions to keep your place in the queue.`;
+  setCaption(greet,'ann');await speak(greet,tk);
+  if(tk!==G.tok)return;
+  next(tk);
+}
+async function next(tk){
+  if(tk!==G.tok)return;
+  G.state='between';G.prompt=null;clearPrompt();
+  if(G.level>=winAt()&&!G.endless)return win(tk);
+  // new tier: new music + wait-time update
+  const upcoming=tierAt(G.level+1);
+  if(G.level>0&&G.level%6===0){
+    playTrack(TRACK_BY_TIER[upcoming-1]);
+    const w=pick(WAITS[upcoming-1]);G.lastWait=w[1];$('#wait').textContent='Est. wait: '+w[0];
+    const msg=(upcoming>=7?'You have been escalated to a supervisor. ':upcoming>=4?'We have updated our hold music for your enjoyment. ':'')+`Your call is very important to us. Your new estimated wait time is ${w[0]}.`;
+    if(!await sleep(500,tk))return;setCaption(msg,'ann');await speak(msg,tk);if(tk!==G.tok)return;
+  }else{
+    if(!await sleep(rnd(500,1100),tk))return;
+    const r=Math.random(),T=upcoming;
+    if(r<.36){const m=pick(FLAVOR[T-1]);setCaption(m,'ann');await speak(m,tk)}
+    else if(r<.5){const w=pick(WAITS[T-1]);G.lastWait=w[1];$('#wait').textContent='Est. wait: '+w[0];const m=`Your estimated wait time is ${w[0]}.`;setCaption(m,'ann');await speak(m,tk)}
+    else if(r<.58&&G.level>=4){await fakeAgent(tk)}
+    else{setCaption('♪ ♪ ♪','ann');if(!await sleep(rnd(900,1700),tk))return}
+    if(tk!==G.tok)return;
+  }
+  G.level++;updateHUD();
+  ask(makePrompt(),tk);
+}
+async function fakeAgent(tk){
+  $('#pill').textContent='Connecting…';$('#pill').className='pill live';A.stopped=true;musicLevel();
+  setCaption('Connecting you to the next available agent…','ann');sfx.ring();
+  if(!await sleep(2700,tk))return;
+  const m=pick(FAKE_AGENT);
+  setCaption(m,'ann');await speak(m,tk);
+  A.stopped=false;musicLevel();$('#pill').textContent='On hold';$('#pill').className='pill';
+}
+async function ask(p,tk){
+  if(tk!==G.tok)return;
+  G.prompt=p;G.entry='';G.state='reading';G.holdDown=null;
+  setCaption(p.text);$('#sub').innerHTML=p.sub||'';$('#hint').textContent=p.hint||'';
+  if(p.kind==='reaction')$('#sub').innerHTML='<div class="react on" id="react">♪ ♫ ♪ ♫</div>';
+  if(p.kind==='none')$('#sub').innerHTML='<div class="react" style="font-size:15px;letter-spacing:.05em;color:#9aa4b5">( do nothing )</div>';
+  if(p.kind==='grid'||p.kind==='slider')showSheet(p);
+  renderEntry();setBar(1,'wait');
+  await speak(p.say||p.text,tk);
+  if(tk!==G.tok||G.state!=='reading')return;
+  if(p.kind==='memory'){if(!await sleep(Math.max(900,2400-Math.min(6,tier())*200),tk))return;const m=$('#mem');if(m){m.textContent='•'.repeat(p.code.length);m.classList.add('hidden')}}
+  if(p.kind==='simon'){if(!await flashSeq(p.seq,tk))return}
+  if(G.state!=='reading')return;
+  if(p.kind==='reaction'){G.state='input';G.reactAt=performance.now()+rnd(1800,5200);G.deadline=G.reactAt+p.time*1000*timeFactor();G.tlimit=G.deadline-performance.now();return}
+  G.state='input';G.tlimit=p.time*1000*(p.kind==='none'?1:timeFactor());G.deadline=performance.now()+G.tlimit;
+}
+async function flashSeq(seq,tk){
+  if(!await sleep(400,tk))return false;
+  for(const k of seq){const b=document.querySelector(`.key[data-k="${k}"]`);b.classList.add('flash');sfx.dtmf(k);if(!await sleep(Math.max(330,520-tier()*30),tk)){b.classList.remove('flash');return false}b.classList.remove('flash');if(!await sleep(140,tk))return false}
+  return true;
+}
+function canInput(){return(G.state==='reading'||G.state==='input')&&G.prompt}
+function keyDown(k){
+  audioInit();sfx.dtmf(k);vib(12);const b=document.querySelector(`.key[data-k="${CSS.escape(k)}"]`);if(b)b.classList.add('down');
+  if(!canInput())return;const p=G.prompt;
+  if((p.kind==='memory'||p.kind==='simon')&&G.state!=='input')return;
+  if(p.kind==='grid'||p.kind==='slider')return;
+  if(p.kind==='none')return resolve(false,'You pressed something. We specifically asked you not to.');
+  if(p.kind==='reaction'){
+    if(G.state!=='input'||!A.stopped)return resolve(false,'Too early! The music was still playing. Sit with that.');
+    return k===p.key?resolve(true,'Lightning reflexes. Unsettling, frankly.'):resolve(false,`Wrong key. We said ${p.key}.`);
+  }
+  if(p.kind==='hold'){if(k!==p.key)return resolve(false,`Wrong key. Hold ${p.key}.`);G.holdDown=performance.now();return}
+  G.entry+=k;renderEntry();
+  const r=p.check(G.entry);
+  if(r===1)resolve(true);else if(r===-1)resolve(false);
+}
+function keyUp(k){
+  const b=document.querySelector(`.key[data-k="${CSS.escape(k)}"]`);if(b){b.classList.remove('down');b.querySelector('.holdring').style.borderColor='transparent'}
+  const p=G.prompt;
+  if(p&&p.kind==='hold'&&G.holdDown&&canInput()){const d=(performance.now()-G.holdDown)/1000;G.holdDown=null;
+    if(d>=p.min&&d<=p.max)resolve(true,`Held for ${d.toFixed(1)} seconds. Exquisite.`);else resolve(false,`You held it for ${d.toFixed(1)} seconds. ${d<p.min?'Too short.':'Too long.'} Commitment issues?`)}
+}
+/* grid & slider sheets */
+function showSheet(p){
+  const S=$('#sheet');S.classList.add('show');
+  if(p.kind==='grid'){
+    G.sel=new Set();
+    S.innerHTML=`<div class="shtitle"><span>I'm not a robot</span><span>${p.size}×${p.size}</span></div><div class="grid" style="grid-template-columns:repeat(${p.size},1fr)">${p.tiles.map((t,i)=>`<button class="tile" data-i="${i}"><span style="${t.rot?'display:inline-block;transform:rotate(180deg)':''}">${t.e}</span></button>`).join('')}</div><button class="verify" id="verify">VERIFY</button>`;
+    S.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{if(!canInput())return;sfx.tick();vib(10);const i=+b.dataset.i;G.sel.has(i)?G.sel.delete(i):G.sel.add(i);b.classList.toggle('sel')});
+    $('#verify').onclick=()=>{if(!canInput())return;const want=p.tiles.map((t,i)=>t.t?i:-1).filter(i=>i>=0);const ok=want.length===G.sel.size&&want.every(i=>G.sel.has(i));
+      resolve(ok,ok?(want.length?'Verified. You are probably a human.':'Correct. There were none. Trust no one.'):(want.length?`Wrong squares. There were ${want.length}.`:'There were none. You selected something anyway. Suspicious.'))};
+  }else{
+    G.slider=50;
+    S.innerHTML=`<div class="shtitle"><span>Slide to verify</span><span>target ${p.target}%</span></div><div class="slwrap"><div class="slval" id="slval">50%</div><input type="range" min="0" max="100" value="50" id="slr"></div><button class="verify" id="verify">VERIFY</button>`;
+    const r=$('#slr');r.oninput=()=>{G.slider=+r.value;$('#slval').textContent=r.value+'%'};
+    $('#verify').onclick=()=>{if(!canInput())return;const d=Math.abs(G.slider-p.target);resolve(d<=p.tol,d<=p.tol?`${G.slider}%. Close enough for government work.`:`${G.slider}%? We asked for ${p.target}. Off by ${d}.`)};
+  }
+}
+function hideSheet(){const S=$('#sheet');S.classList.remove('show');S.innerHTML=''}
+
+async function resolve(ok,msg){
+  if(!canInput())return;
+  const p=G.prompt;G.state='feedback';const tk=++G.tok;hush();
+  if(A.stopped&&p.kind==='reaction'){A.stopped=false;musicLevel()}
+  const sheetWasOpen=$('#sheet').classList.contains('show');
+  if(ok){
+    G.streak++;G.correct++;sfx.good();vib(25);flashCard('good');
+    let m=msg||pick(['Thank you.','Thank you. Please continue to hold.','Response accepted.','Verified. Please hold.','Correct. Your reward is more hold.','Thank you. Your call is still important to us.','Accepted. Grudgingly.','Correct. Please do not let it go to your head.','That is right. Nobody is more surprised than us.']);
+    if(G.streak%8===0&&G.strikes>0){G.strikes--;m+=' Loyalty bonus: one strike forgiven.';toast('Loyalty bonus! +1 chance')}
+    setCaption(m);updateHUD();
+  }else{
+    G.strikes++;G.streak=0;sfx.bad();vib(160);flashCard('bad');const ph=$('#phone');ph.classList.remove('shake');void ph.offsetWidth;ph.classList.add('shake');
+    let m=msg||(p.ans!==undefined?`I'm sorry, that is not a valid response.`:"I'm sorry, I didn't get that.");
+    if(p.ans!==undefined&&!msg&&p.kind==='keys'&&p.ans.length<=6)m+=` (Expected: ${p.ans.replace('*','✱')})`;
+    setCaption(m);updateHUD();
+  }
+  if(sheetWasOpen)hideSheet();
+  setBar(0,'wait');
+  if(G.strikes>=3){
+    const bye="We're sorry. We were unable to verify that you are a human. Goodbye.";
+    if(!await sleep(700,tk))return;setCaption(bye);await speak(bye,tk);if(tk!==G.tok)return;
+    return hangUp(bye,true);
+  }
+  await speak(ok?'Thank you.':"I'm sorry, I didn't get that.",tk,{short:true});
+  if(tk!==G.tok)return;
+  next(tk);
+}
+function timeout(){const p=G.prompt;if(p.kind==='none')return resolve(true,pick(['You did nothing. Perfectly. We are proud of you.','Stillness achieved. Please continue to hold.','Correct. Doing nothing is our specialty too.']));
+  if(p.kind==='reaction')return resolve(false,'The music stopped and you just… sat there.');
+  resolve(false,pick(["We did not receive your response in time.","Too slow. Our system has a very short attention span.","Time's up. We waited almost several seconds.","Our system got bored and wandered off."]))}
+
+/* ---------- endings ---------- */
+function hangUp(reason,byThem){
+  if(G.state==='over')return;
+  G.tok++;hush();G.state='over';A.paused=true;musicLevel();sfx.hangup();vib(300);
+  const t=elapsed();const newBest=t>BEST.time;if(newBest)BEST.time=t;BEST.level=Math.max(BEST.level,G.level);saveBest();
+  $('#pill').textContent='Call ended';$('#pill').className='pill';
+  setTimeout(()=>{
+    if(G.state!=='over')return;
+    ov(`<div class="ovs" style="margin-top:12px">Call ended</div><div class="ovt" style="font-size:54px;margin-top:6px;font-variant-numeric:tabular-nums">${fmt(t)}</div>
+      <div class="ovs">Consolidated Everything · ${G.hard?'Supervisor Line':'Customer Care'}</div>
+      <div class="quote">“${esc(reason)}”</div>
+      <div class="stats"><div><span>Prompts survived</span><b>${Math.max(0,G.level-(byThem?1:0))}</b></div><div><span>Correct responses</span><b>${G.correct}</b></div><div><span>Times we said "important"</span><b>${G.importantCount}</b></div><div><span>Longest hold ever</span><b>${fmt(BEST.time)}${newBest?' ★':''}</b></div><div><span>Agents reached</span><b>${BEST.wins}</b></div><div><span>Supervisors reached</span><b>${BEST.hardWins}</b></div></div>
+      <button class="bigbtn" id="again">📞 Call back</button>
+      <button class="bigbtn alt" id="menu">Main menu</button>
+      <div class="small" style="margin-top:12px">Your place in line has been lost. You are now caller number ${(G.callNo+ri(300,2000)).toLocaleString()}.</div>`);
+    $('#again').onclick=()=>{primeVoice();startCall()};
+    $('#menu').onclick=()=>{G.state='idle';title()};
+  },byThem?600:300);
+}
+async function win(tk){
+  G.state='between';A.stopped=true;musicLevel();$('#pill').textContent='Connecting…';$('#pill').className='pill live';
+  setCaption(G.hard?'Connecting you to a supervisor…':'Connecting you to an agent…','ann');sfx.ring();
+  if(!await sleep(2800,tk))return;
+  $('#pill').textContent='Connected';
+  const m=G.hard?"Hi, this is Pat's supervisor, Dee. I have never seen anyone make it this far. Honestly, I didn't know this line connected to anything. How can I help you?"
+                :"Hi! This is Pat, a real human being. Thank you so much for holding. I'm so sorry about the wait. How can I help you today?";
+  setCaption(m,'human');await speak(m,tk,{rate:1});if(tk!==G.tok)return;
+  if(G.hard)BEST.hardWins++;else BEST.wins++;const t=elapsed();if(t>BEST.time)BEST.time=t;saveBest();vib(80);
+  ov(`<div class="avatar" style="background:linear-gradient(135deg,${G.hard?'#ffcc00,#ff7a00':'#34c759,#0a84ff'})">${G.hard?'D':'P'}</div><div class="ovt">${G.hard?'A SUPERVISOR ANSWERED':'A HUMAN ANSWERED'}</div>
+    <div class="ovs">Connected to ${G.hard?'Dee, a supervisor':'Pat'} · after ${fmt(t)} on hold</div>
+    <div class="quote">“${G.hard?"I didn't know this line connected to anything. How can I help you?":'Hi! This is Pat. Thank you so much for holding. How can I help you today?'}”</div>
+    <p class="ovp">You survived ${winAt()} prompts, ${G.correct} correct answers, and approximately one eternity of hold music. You don't even remember why you called.</p>
+    <button class="bigbtn" id="happy">Hang up happy</button>
+    <button class="bigbtn alt" id="endless">“Actually, could you hold please?” (Endless mode)</button>`);
+  $('#happy').onclick=()=>{closeOv();hangUp(G.hard?'You hung up on a supervisor. They will tell stories about you.':'You hung up on a real human being. Legendary.')};
+  $('#endless').onclick=async()=>{closeOv();primeVoice();G.endless=true;const tk2=++G.tok;$('#pill').textContent='On hold';$('#pill').className='pill';A.stopped=false;musicLevel();
+    const m2='Sure! Please hold.';setCaption(m2,'human');await speak(m2,tk2);if(tk2!==G.tok)return;playTrack(G.hard?'remix':'final3');next(tk2)};
+}
+
+/* ---------- overlays ---------- */
+function ov(h){const o=$('#ov');o.innerHTML=h;o.classList.add('show');o.scrollTop=0}
+function closeOv(){$('#ov').classList.remove('show')}
+function primeVoice(){audioInit();if(WEBSPEECH&&V.on&&!nativeTTS()){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}}
+function title(){
+  G.onTitle=true;
+  ov(`<div class="avatar">CE</div><div class="ovt">Consolidated<br>Everything</div><div class="ovs">Customer Care · 1-800-555-0199</div>
+    <p class="ovp"><b>Your mission:</b> stay on hold. The automated system will keep asking you to prove you're still there — and its demands get worse. Respond within a few seconds of each message. Three strikes and they hang up on you.</p>
+    <div class="modes"><button class="mode ${G.hard?'':'on'}" id="mReg"><b>☎ Regular line</b><span>36 prompts to reach Pat</span></button><button class="mode hard ${G.hard?'on':''}" id="mHard"><b>🔥 Supervisor line</b><span>42 prompts, harder from the start, less time</span></button></div>
+    <button class="callbtn" id="call"><svg width="34" height="34" viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>
+    <div class="small">Tap to call ${G.hard?'the supervisor line':''}</div>
+    <div class="togrow"><button class="chipbtn ${V.on?'on':''}" id="ovVoice">🗣 Voice ${V.ok?(V.on?'on':'off'):'unavailable'}</button><button class="chipbtn ${A.musicOn?'on':''}" id="ovMusic">🎵 Music ${A.musicOn?'on':'off'}</button></div>
+    <ul class="howto">
+      <li>Prompts are read aloud and shown as captions. You can answer early.</li>
+      <li>Use the keypad: numbers, ✱, #. To spell a word, press the key with each letter once (G = 4).</li>
+      <li>Captchas may ask you to tap squares, slide, hold a key, wait, or remember things.</li>
+      <li>Some questions are tricks. Read them twice. Then read them again.</li>
+      <li>Every 8 correct answers in a row forgives one strike.</li>
+      <li>Survive 36 prompts to reach a human (42 on the supervisor line).</li>
+    </ul>
+    <div class="small" style="margin-top:12px">Longest hold: ${fmt(BEST.time)} · Furthest prompt: ${BEST.level} · Humans reached: ${BEST.wins} · Supervisors: ${BEST.hardWins}</div>
+    <div class="small" style="margin-top:6px;opacity:.6">Please Hold ${VERSION}</div>`);
+  $('#call').onclick=()=>{primeVoice();startCall()};
+  $('#mReg').onclick=()=>{G.hard=false;BEST.hardMode=false;saveBest();updateHUD();title()};
+  $('#mHard').onclick=()=>{G.hard=true;BEST.hardMode=true;saveBest();updateHUD();title()};
+  $('#ovVoice').onclick=()=>{if(!V.ok)return;V.on=!V.on;$('#tVoice').classList.toggle('on',V.on);title()};
+  $('#ovMusic').onclick=()=>{A.musicOn=!A.musicOn;$('#tMusic').classList.toggle('on',A.musicOn);title()};
+}
+
+/* ---------- main loop ---------- */
+function frame(t){
+  if(G.start&&G.state!=='over'&&G.state!=='idle')$('#calltime').textContent=fmt(elapsed());
+  const now=performance.now();
+  if(G.state==='input'&&G.prompt){
+    const p=G.prompt;
+    if(p.kind==='reaction'){
+      if(!A.stopped&&now>=G.reactAt){A.stopped=true;musicLevel();const r=$('#react');if(r){r.textContent='( silence )';r.classList.remove('on');r.style.fontSize='18px';r.style.letterSpacing='.05em'}}
+      if(A.stopped){const left=(G.deadline-now)/(G.deadline-G.reactAt);setBar(Math.max(0,left),left<.35?'crit':'warn')}else setBar(1,'wait');
+    }else{
+      const left=Math.max(0,(G.deadline-now)/G.tlimit);setBar(left,p.kind==='none'?'':left<.3?'crit':left<.55?'warn':'');
+    }
+    if(p.kind==='hold'&&G.holdDown){const d=(now-G.holdDown)/1000;const b=document.querySelector(`.key[data-k="${p.key}"] .holdring`);if(b)b.style.borderColor=d>=p.min?(d>p.max?'#ff3b30':'#34c759'):'#ffcc00';$('#hint').textContent=d.toFixed(1)+' s'}
+    else if(now>G.deadline)timeout();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+// clock + battery
+function tickClock(){const d=new Date();$('#clock').textContent=d.getHours()%12||12;$('#clock').textContent+=':'+String(d.getMinutes()).padStart(2,'0');
+  if(G.state!=='idle'&&G.state!=='over'&&G.battery>1){G.battery-=1;if(G.battery===5)toast('Low battery. Your phone is also giving up.')}
+  $('#bpct').textContent=G.battery+'%';$('#bfill').style.width=Math.max(4,G.battery)+'%';$('#batt').classList.toggle('low',G.battery<=20)}
+setInterval(tickClock,12000);tickClock();
+const inCall=()=>G.state!=='idle'&&G.state!=='over'&&!G.onTitle;
+const DROPPED='You left the app for too long. The call dropped. Classic.';
+let hidT=null;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidT=setTimeout(()=>{if(inCall())hangUp(DROPPED)},4000)}else{clearTimeout(hidT);if(A.ctx)A.ctx.resume().catch(()=>{})}});
+// app hooks: leaving the app, coming back, and the back gesture
+window.onNativePause=()=>{G.pausedAt=performance.now();if(NATIVE&&NATIVE.stopSpeaking)try{NATIVE.stopSpeaking()}catch(e){}if(A.ctx)A.ctx.suspend().catch(()=>{})};
+window.onNativeResume=()=>{if(A.ctx)A.ctx.resume().catch(()=>{});const away=G.pausedAt?performance.now()-G.pausedAt:0;G.pausedAt=0;if(away>4000&&inCall())hangUp(DROPPED)};
+window.onNativeBack=()=>{
+  if($('#ov').classList.contains('show')){
+    if(G.onTitle)return false;               // title screen: close the app
+    const h=$('#happy');if(h){h.click();return true}
+    G.state='idle';title();return true;      // call-ended screen: back to the menu
+  }
+  if(G.state==='idle'||G.state==='over'){title();return true}
+  $('#endBtn').click();return true;          // in a call: same as the red button (twice to hang up)
+};
+// keyboard
+const held=new Set();
+document.addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey)return;let k=e.key;if(k==='Enter'&&$('#ov').classList.contains('show')){const b=$('#ov .bigbtn')||$('#call');if(b)b.click();return}
+  if(/^[0-9*#]$/.test(k)){e.preventDefault();held.add(k);keyDown(k)}});
+document.addEventListener('keyup',e=>{const k=e.key;if(held.has(k)){held.delete(k);keyUp(k)}});
+updateHUD();setCaption('Ready when you are.','ann');title();
+window.PH={G,A,V,GEN,MC,NUM,WORDS,GRIDS,ODD,WAITS,FLAVOR,FAKE_AGENT,tierAt,makePrompt,winAt,startCall};
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Lane Nine</title>
+<meta name="description" content="Bowling for one to six, passing one phone."><meta name="theme-color" content="#07051a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lane Nine"><meta name="format-detection" content="telephone=no">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #07051a; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: #fff; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #retro { position: fixed; inset: 0; width: 100%; height: 100%; display: none; image-rendering: pixelated; image-rendering: crisp-edges; background: #000; }
+  #hud { position: fixed; inset: 0; pointer-events: none; display: none; }
+  #hud.on { display: block; }
+  #hud button { pointer-events: auto; }
+  #ui { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; display: none; }
+  #ui.on { display: block; }
+  #ui.dim { background: rgba(5, 3, 20, 0.62); }
+  button { font: inherit; font-weight: 800; border: 0; border-radius: 14px; padding: 13px 16px; margin: 5px 0; background: rgba(255,255,255,0.12); color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.16); cursor: pointer; font-size: 17px; width: 100%; }
+  button:active { transform: translateY(2px); }
+  button.big { font-size: 21px; padding: 17px; }
+  button.hot { background: linear-gradient(135deg, #ff2bd6, #7a3cff); box-shadow: 0 4px 22px rgba(255,43,214,0.45); }
+  button.cyan { background: linear-gradient(135deg, #18b8ff, #28e7ff); color: #04142a; }
+  button.retro { background: #000; color: #ffb000; font-family: "Courier New", monospace; letter-spacing: 2px; box-shadow: inset 0 0 0 3px #ffb000; }
+  button.ghost { background: transparent; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.25); }
+  button.small { font-size: 14px; padding: 9px 10px; width: auto; }
+  .row { display: flex; gap: 8px; } .row > button { flex: 1; }
+  .title { min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: max(30px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); box-sizing: border-box; background: radial-gradient(ellipse at 50% 25%, rgba(122,60,255,0.35), rgba(7,5,26,0.2) 60%), linear-gradient(rgba(7,5,26,0.15), rgba(7,5,26,0.85)); }
+  .logo { text-align: center; margin-top: 7vh; line-height: 0.9; }
+  .logo .l1 { display: block; font-size: min(19vw, 96px); font-weight: 900; font-style: italic; letter-spacing: 2px; color: #ffe1fb; text-shadow: 0 0 10px #ff2bd6, 0 0 30px #ff2bd6, 0 0 60px #ff2bd6; }
+  .logo .l2 { display: block; font-size: min(19vw, 96px); font-weight: 900; font-style: italic; color: #dffbff; text-shadow: 0 0 10px #28e7ff, 0 0 30px #28e7ff, 0 0 60px #28e7ff; }
+  .logo .nine { display: inline-block; cursor: pointer; }
+  .tag { margin-top: 14px; font-weight: 800; letter-spacing: 3px; font-size: 13px; color: #ffd23f; text-transform: uppercase; }
+  .title .col { width: min(100%, 380px); margin-top: auto; }
+  .foot { font-size: 12px; opacity: 0.6; text-align: center; margin-top: 8px; }
+  .page { max-width: 480px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom)); background: rgba(10,7,30,0.96); min-height: 100%; box-sizing: border-box; }
+  .page h2 { margin: 8px 0 4px; font-size: 27px; font-style: italic; } .page h3 { margin: 18px 0 6px; font-size: 18px; color: #28e7ff; }
+  .sub { opacity: 0.75; font-size: 14px; margin: 4px 0 10px; }
+  .help p { font-size: 15px; line-height: 1.45; margin: 7px 0; }
+  .pl { background: rgba(255,255,255,0.07); border-radius: 14px; padding: 10px; margin: 8px 0; }
+  .pl input { font: inherit; font-size: 19px; font-weight: 800; width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 0; background: rgba(255,255,255,0.92); color: #140c33; }
+  .balls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .balls i { width: 34px; height: 34px; border-radius: 50%; display: inline-block; box-shadow: inset -6px -6px 10px rgba(0,0,0,0.45), inset 4px 4px 8px rgba(255,255,255,0.25); position: relative; }
+  .balls i.on { outline: 3px solid #ffd23f; outline-offset: 2px; }
+  .balls i b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-style: italic; font-size: 15px; }
+  .seg { display: flex; gap: 6px; margin-top: 8px; } .seg button { margin: 0; padding: 9px 6px; font-size: 14px; }
+  .seg button.on { background: #ffd23f; color: #241900; box-shadow: none; }
+  .set { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .set span { font-weight: 700; } .set .seg { margin: 0; flex: 0 0 62%; }
+  /* in-game HUD */
+  .strip { position: absolute; left: 0; right: 0; top: 0; padding: max(8px, env(safe-area-inset-top)) 8px 6px; background: linear-gradient(rgba(5,3,20,0.85), rgba(5,3,20,0)); pointer-events: auto; }
+  .who { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 18px; padding: 0 4px 4px; }
+  .who .nm { color: #ffd23f; } .who .fr { opacity: 0.8; font-size: 14px; margin-left: auto; } .who .tot { font-size: 22px; }
+  .frames { display: grid; grid-template-columns: repeat(9, 1fr) 1.45fr; gap: 2px; }
+  .frames div { background: rgba(255,255,255,0.1); border-radius: 5px; text-align: center; padding: 2px 0 3px; min-height: 34px; }
+  .frames div.cur { background: rgba(255,210,63,0.3); box-shadow: inset 0 0 0 2px #ffd23f; }
+  .frames small { display: block; font-size: 9px; opacity: 0.6; } .frames .mk { font-size: 12px; font-weight: 800; letter-spacing: 1px; } .frames .tt { font-size: 13px; font-weight: 900; }
+  .others { display: flex; gap: 6px; flex-wrap: wrap; padding: 5px 2px 0; font-size: 13px; font-weight: 800; }
+  .others span { background: rgba(255,255,255,0.12); border-radius: 10px; padding: 3px 8px; }
+  #pauseBtn { position: absolute; right: 8px; top: calc(max(8px, env(safe-area-inset-top)) + 0px); width: 44px; height: 36px; padding: 0; margin: 0; font-size: 20px; background: rgba(255,255,255,0.15); }
+  .bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 10px max(12px, env(safe-area-inset-bottom)); }
+  .hint { text-align: center; font-weight: 800; font-size: 14px; text-shadow: 0 1px 4px #000; opacity: 0.9; margin-bottom: 6px; }
+  .hooks { display: flex; gap: 6px; justify-content: center; }
+  .hooks button { width: auto; flex: 0 1 31%; padding: 9px 4px; font-size: 14px; background: rgba(10,7,30,0.6); margin: 0; }
+  .hooks button.on { background: #28e7ff; color: #04142a; }
+  .nudge { position: absolute; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 90px); width: 54px; height: 54px; border-radius: 50%; padding: 0; font-size: 22px; background: rgba(10,7,30,0.55); }
+  #nL { left: 10px; } #nR { right: 10px; }
+  .banner { position: absolute; left: 0; right: 0; top: 34%; text-align: center; font-weight: 900; font-style: italic; font-size: min(17vw, 84px); letter-spacing: 1px; opacity: 0; transform: scale(0.6); transition: opacity 0.18s, transform 0.25s cubic-bezier(.2,1.6,.4,1); text-shadow: 0 0 18px currentColor, 0 4px 0 rgba(0,0,0,0.5); }
+  .banner.on { opacity: 1; transform: scale(1); }
+  .banner small { display: block; font-size: 0.32em; font-style: normal; color: #fff; text-shadow: 0 2px 6px #000; margin-top: 4px; }
+  .speed { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; top: calc(max(8px, env(safe-area-inset-top)) + 118px); font-weight: 900; font-size: 15px; background: rgba(10,7,30,0.6); padding: 5px 10px; border-radius: 10px; opacity: 0; transition: opacity 0.3s; }
+  .speed.on { opacity: 1; }
+  /* full scorecard */
+  .card { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12px; }
+  .card td { border: 1px solid rgba(255,255,255,0.18); text-align: center; padding: 2px 0; min-width: 22px; }
+  .card td.n { text-align: left; padding: 4px; font-weight: 800; font-size: 13px; white-space: nowrap; max-width: 70px; overflow: hidden; }
+  .card tr.cur td { background: rgba(255,210,63,0.16); }
+  .card .tt { font-weight: 900; font-size: 13px; } .card .tot { font-weight: 900; font-size: 16px; color: #ffd23f; }
+  .handoff { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; text-align: center; }
+  .handoff .pass { font-size: 18px; opacity: 0.8; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+  .handoff .to { font-size: min(15vw, 64px); font-weight: 900; font-style: italic; color: #ffd23f; margin: 6px 0 14px; text-shadow: 0 0 22px rgba(255,210,63,0.6); }
+  .handoff .col { width: min(100%, 360px); }
+  .scores { width: min(100%, 360px); margin: 8px 0 16px; }
+  .scores div { display: flex; justify-content: space-between; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,0.07); margin: 4px 0; font-weight: 800; font-size: 17px; }
+  .scores div.me { background: rgba(255,210,63,0.2); }
+  .toast { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); background: #ffd23f; color: #241900; font-weight: 900; padding: 12px 18px; border-radius: 14px; box-shadow: 0 6px 30px rgba(0,0,0,0.5); z-index: 10; text-align: center; max-width: 86%; }
+</style></head>
+<body>
+<canvas id="scene"></canvas>
+<canvas id="retro"></canvas>
+<div id="hud">
+  <div class="strip" id="strip"><div class="who"><span class="nm" id="hName"></span><span class="tot" id="hTot"></span><span class="fr" id="hFrame"></span></div><div class="frames" id="hFrames"></div><div class="others" id="hOthers"></div></div>
+  <button id="pauseBtn" aria-label="Pause">&#9776;</button>
+  <div class="banner" id="banner"></div>
+  <div class="speed" id="speed"></div>
+  <button class="nudge" id="nL" aria-label="Move left">&#9664;</button>
+  <button class="nudge" id="nR" aria-label="Move right">&#9654;</button>
+  <div class="bottom" id="bottom"><div class="hint" id="hint">Swipe up from the ball to bowl</div><div class="hooks" id="hooks"></div></div>
+</div>
+<div id="ui"></div>
+<script src="app.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body></html>

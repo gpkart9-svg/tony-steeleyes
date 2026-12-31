@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Linen Sky</title>
+<meta name="description" content="World War I air combat."><meta name="theme-color" content="#1c1a16">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Linen Sky"><meta name="format-detection" content="telephone=no">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1c1a16; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; font-family: Georgia, "Times New Roman", serif; }
+  #scene, #hud { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #ui { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; color: #2a2116; display: none; }
+  #ui.menu { display: block; }
+  #ui.dim { background: rgba(20, 14, 6, 0.5); }
+  #ui.side { pointer-events: none; }
+  #ui.side .page { pointer-events: auto; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 6px; padding: 12px 14px; margin: 5px 0; background: #efe5cc; color: #2a2116; box-shadow: 0 2px 0 #8a7448, inset 0 0 0 1px #b79c63; cursor: pointer; font-size: 16px; width: 100%; letter-spacing: 0.3px; }
+  button:active { transform: translateY(2px); box-shadow: 0 0 0 #8a7448, inset 0 0 0 1px #b79c63; }
+  button.big { font-size: 20px; padding: 15px; }
+  button.gold { background: linear-gradient(#f4d98a, #c99a3a); color: #2a1a00; box-shadow: 0 2px 0 #6e5018, inset 0 0 0 1px #8e6a22; }
+  button.small { font-size: 14px; padding: 8px; background: #e6dbc0; }
+  button.back { width: auto; padding: 7px 14px; font-size: 14px; }
+  .row { display: flex; gap: 8px; } .row > button { flex: 1; }
+  .title { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(22px, env(safe-area-inset-top)) 18px max(14px, env(safe-area-inset-bottom)); box-sizing: border-box; background: linear-gradient(180deg, rgba(20,14,6,0.0) 40%, rgba(20,14,6,0.55)); }
+  .logo { text-align: center; margin-top: 3vh; }
+  .logo span { display: block; font-size: min(13vw, 88px); font-weight: 900; letter-spacing: 8px; color: #f3e6c4; text-shadow: 0 3px 0 #3a2a14, 0 8px 22px rgba(0,0,0,0.55); font-variant: small-caps; }
+  .logo small { display: inline-block; margin-top: 6px; font-style: italic; font-size: 16px; letter-spacing: 1px; color: #f3e6c4; background: rgba(30,20,8,0.6); padding: 4px 14px; border-radius: 4px; }
+  .title .col { width: min(100%, 400px); margin-top: auto; }
+  .foot { font-size: 12px; color: #f3e6c4; background: rgba(30,20,8,0.6); padding: 6px 10px; border-radius: 4px; margin-top: 6px; text-align: center; font-style: italic; }
+  .page { max-width: 470px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px max(26px, env(safe-area-inset-bottom)); background: #f4ecd6f2; min-height: 100%; box-sizing: border-box; box-shadow: 0 0 40px rgba(0,0,0,0.5); background-image: linear-gradient(rgba(140,110,60,0.06) 1px, transparent 1px); background-size: 100% 26px; }
+  #ui.side .page { margin: 0 0 0 auto; max-width: 430px; }
+  @media (max-aspect-ratio: 6/5) { #ui.side .page { margin: 45vh auto 0; min-height: 55%; } }
+  .page h2 { margin: 8px 0 4px; font-size: 25px; font-variant: small-caps; letter-spacing: 1px; } .page h3 { margin: 16px 0 4px; font-size: 17px; font-variant: small-caps; }
+  .page p { font-size: 15px; line-height: 1.45; margin: 7px 0; }
+  .sub { color: #5d4e34; font-size: 13.5px !important; margin: 4px 0 10px; font-style: italic; }
+  .tip { background: #e9dcb8; padding: 10px 12px; border-radius: 6px; font-size: 14px; margin: 10px 0; line-height: 1.45; border-left: 4px solid #b08a3e; }
+  .goal { background: #2a2116; color: #f3e6c4; padding: 10px 12px; border-radius: 6px; margin: 10px 0; font-size: 15px; } .goal b { display: block; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #d6b86e; margin-bottom: 3px; }
+  .when { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #7a6440; margin-top: 8px; }
+  .camp { text-align: left; padding: 14px; } .camp b { display: block; font-size: 19px; } .camp small { display: block; font-weight: 400; font-style: italic; color: #5d4e34; margin: 3px 0; } .camp em { font-style: normal; font-size: 13px; color: #8a6a22; }
+  .mis { display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; } .mis .n { font-size: 22px; width: 28px; text-align: center; color: #8a6a22; } .mis .t { flex: 1; display: flex; flex-direction: column; } .mis .t small { font-weight: 400; color: #5d4e34; font-size: 12.5px; } .mis .s { color: #b08a3e; font-size: 16px; letter-spacing: 1px; }
+  .mis.locked { opacity: 0.5; }
+  .ev { display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; } .ev span { display: flex; flex-direction: column; } .ev b { font-size: 16px; } .ev small { font-weight: 400; color: #5d4e34; font-size: 12.5px; }
+  i.rd, i.cr, i.lv { display: inline-block; width: 22px; height: 22px; border-radius: 50%; flex: none; vertical-align: -4px; }
+  i.rd { background: radial-gradient(circle, #c8262d 0 33%, #f1ede2 34% 66%, #21418a 67%); }
+  i.cr { border-radius: 2px; background: linear-gradient(#111, #111) center/26% 100% no-repeat, linear-gradient(#111, #111) center/100% 26% no-repeat, #f2efe6; box-shadow: inset 0 0 0 1px #999; }
+  i.lv { background: radial-gradient(circle, #7fd8ff 0 30%, #c8a050 31% 60%, #2f3438 61%); }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; } .facts div { background: #e9dcb8; border-radius: 6px; padding: 6px 8px; } .facts small { display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #7a6440; } .facts b { font-size: 13.5px; }
+  .stats { margin: 10px 0; } .stat { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 3px 0; } .stat span { width: 82px; } .stat i { height: 10px; background: linear-gradient(90deg, #8a6a22, #d6b86e); border-radius: 5px; display: block; }
+  .set { margin: 12px 0; } .set > span { display: block; font-weight: 700; margin-bottom: 4px; }
+  .seg { display: flex; gap: 5px; flex-wrap: wrap; } .seg button { flex: 1; padding: 9px 6px; font-size: 13.5px; margin: 0; min-width: 58px; } .seg button.on { background: #2a2116; color: #f3e6c4; box-shadow: none; }
+  .set input[type=range] { width: 100%; accent-color: #8a6a22; }
+  .pause { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(86vw, 330px); background: #f4ecd6f5; border-radius: 10px; padding: 16px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+  .pause h2 { margin: 0 0 4px; font-variant: small-caps; }
+  .results { text-align: center; } .medal { font-size: 58px; line-height: 1.1; margin-top: 6px; }
+  .rank { font-size: 16px; font-style: italic; } .score { font-size: 34px; color: #b08a3e; letter-spacing: 4px; }
+  .grid { display: flex; gap: 6px; margin: 10px 0; } .grid div { flex: 1; background: #e9dcb8; border-radius: 6px; padding: 8px 2px; } .grid b { display: block; font-size: 19px; } .grid small { color: #5d4e34; font-size: 12px; }
+  .results .tip { text-align: left; }
+  .loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, #4a3a24, #17120a); }
+  .help p b { color: #6e4e12; }
+</style>
+</head><body>
+<canvas id="scene"></canvas><canvas id="hud"></canvas><div id="ui"></div>
+<script src="app.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body></html>

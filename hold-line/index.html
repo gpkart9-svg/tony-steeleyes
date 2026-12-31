@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Hold Line</title>
+<meta name="description" content="A night on a very strange help line."><meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hold Line"><meta name="format-detection" content="telephone=no">
+<style>
+/* Fonts are bundled (SIL Open Font License) so the game runs with no internet. */
+@font-face{font-family:'VT323';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/vt323.woff2) format('woff2')}
+@font-face{font-family:'Special Elite';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/special-elite.woff2) format('woff2')}
+@font-face{font-family:'Archivo Narrow';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/archivo-narrow.woff2) format('woff2')}
+</style>
+<style>
+:root{
+  --desk:#1b1815;
+  --shell:#e9e0cb; --shell2:#d8ccb2; --shell3:#b4a688;
+  --face:#37312b; --face2:#241f1b;
+  --key:#f4eddd; --key2:#d9cfb8; --ink:#2a2520;
+  --red:#c7372c; --red2:#8f2219; --led:#ff3a2a;
+  --lcd:#a9ba93; --lcd2:#93a57d; --lcdink:#1b2515; --lcdfade:#55664a;
+  --safe:#2c7c70; --risky:#b8740f; --wild:#9b2f86;
+  --paper:#fbf5e4;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--desk)}
+body{
+  font-family:'Archivo Narrow',system-ui,sans-serif;color:var(--ink);
+  display:flex;justify-content:center;overflow-x:hidden;
+  background:
+    repeating-linear-gradient(90deg,#ffffff05 0 2px,transparent 2px 9px),
+    radial-gradient(ellipse at 50% -10%,#3d352d 0%,#1b1815 65%);
+  min-height:100dvh;
+}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+#app{width:100%;max-width:430px;min-height:100dvh;display:flex;flex-direction:column;gap:7px;padding:max(8px,env(safe-area-inset-top)) 9px max(12px,env(safe-area-inset-bottom));position:relative;user-select:none;-webkit-user-select:none}
+#app.shake{animation:shake .32s}
+@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(3px,0)}}
+
+/* ---------- phone shell ---------- */
+.shell{
+  background:linear-gradient(180deg,#f1e9d6 0%,var(--shell) 40%,var(--shell2) 100%);
+  border-radius:20px;padding:9px;
+  box-shadow:inset 0 2px 0 #fffbef,inset 0 -4px 0 #0000001f,0 10px 26px #000a,0 2px 0 #0006;
+}
+.brand{display:flex;align-items:center;justify-content:space-between;padding:0 4px 5px;gap:8px}
+.logo{font-weight:700;letter-spacing:.22em;font-size:13px;color:#4b4339}
+.logo b{color:var(--red)}
+.model{font-size:10px;letter-spacing:.14em;color:#7d725f;text-transform:uppercase}
+.line1{display:flex;align-items:center;gap:5px;font-size:10px;letter-spacing:.1em;color:#7d725f}
+
+/* LCD */
+.lcd{
+  background:linear-gradient(180deg,var(--lcd) 0%,var(--lcd2) 100%);
+  border-radius:8px;padding:6px 10px 7px;position:relative;overflow:hidden;
+  box-shadow:inset 0 3px 8px #0006,inset 0 0 0 2px #5b6a4c,0 0 0 4px var(--face),0 0 0 5px #0005;
+  font-family:'VT323',monospace;color:var(--lcdink);
+  margin:4px 4px 10px;
+}
+.lcd::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,#0000000d 0 1px,transparent 1px 3px);}
+.lcd.rage{background:linear-gradient(180deg,#c4a08a,#b3846d)}
+.lcd.beautiful{background:linear-gradient(180deg,#b9c6dd,#cdb9d9)}
+.lcd.glitch{animation:glitch .45s steps(2) 1}
+@keyframes glitch{0%{filter:none;transform:none}25%{filter:invert(1);transform:skewX(8deg)}50%{filter:hue-rotate(90deg);transform:translateX(-6px)}75%{filter:invert(1);transform:skewX(-6deg)}100%{filter:none}}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tiny{font-size:16px;line-height:1;color:var(--lcdfade)}
+.cname{font-size:27px;line-height:.95;letter-spacing:.02em;margin-top:3px}
+.ctag{font-size:17px;line-height:1;color:#33402a}
+.res{display:flex;align-items:center;gap:6px;margin:4px 0 2px;font-size:15px}
+.resbar{flex:1;height:9px;border:1px solid var(--lcdink);padding:1px;display:flex}
+.resbar i{display:block;height:100%;background:var(--lcdink);transition:width .35s}
+.speech{font-size:20px;line-height:1.02;min-height:46px;margin-top:4px;padding:4px 7px;border:1px dashed #1b251566;background:#ffffff14}
+.you{font-size:16px;line-height:1.05;color:#34452b;min-height:17px;margin-top:3px}
+.music{margin-top:5px;font-size:16px}
+.loopbar{height:7px;border:1px solid var(--lcdink);margin-top:2px;padding:1px}
+.loopbar i{display:block;height:100%;background:var(--lcdink);width:0}
+.loopbar.hot i{background:#7a1e14}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.chips:empty{display:none}
+.chip{font-size:15px;line-height:1;padding:1px 5px 2px;background:var(--lcdink);color:var(--lcd)}
+.chip.r{background:#7a1e14;color:#ffd9cf;animation:blink .6s steps(2) infinite}
+.chip.t{background:#4b2360;color:#f1dcff}
+.lcd.tough{box-shadow:inset 0 3px 8px #0006,inset 0 0 0 2px #5b6a4c,0 0 0 4px #4b2360,0 0 0 5px #0005}
+
+/* meters */
+.meters{padding:0 4px;display:grid;gap:4px}
+.mlabel{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.14em;color:#5d5345}
+.pat{height:15px;border-radius:4px;background:#3a332c;box-shadow:inset 0 2px 3px #000a;padding:2px;position:relative}
+.pat i{display:block;height:100%;border-radius:2px;background:linear-gradient(180deg,#e9654f,#b8392a);transition:width .3s;width:100%}
+.pat.low i{animation:pulse .8s infinite}
+@keyframes pulse{50%{filter:brightness(1.6)}}
+.combo{display:flex;gap:3px}
+.combo span{flex:1;height:11px;border-radius:2px;background:#3a332c;box-shadow:inset 0 1px 2px #000a;position:relative}
+.combo span.on{background:linear-gradient(180deg,#ffd768,#e19a1c);box-shadow:0 0 6px #ffbf3a99}
+.combo span.mark::after{content:attr(data-m);position:absolute;top:-1px;left:50%;transform:translate(-50%,-100%);font-size:8px;font-weight:700;color:#7d725f;letter-spacing:.05em}
+
+/* reply bubbles */
+#bubbles{display:grid;gap:5px}
+.bub{
+  position:relative;text-align:left;border:0;border-radius:14px;padding:6px 10px;
+  background:var(--paper);color:var(--ink);font-size:14px;line-height:1.12;font-weight:600;
+  box-shadow:0 3px 0 #0005,inset 0 0 0 2px var(--c);
+  display:flex;gap:9px;align-items:center;transition:transform .08s,opacity .2s;
+  animation:pop .28s ease-out both;
+}
+.bub:nth-child(2){animation-delay:.05s}.bub:nth-child(3){animation-delay:.1s}
+@keyframes pop{from{transform:scale(.85) translateY(6px);opacity:0}to{transform:none;opacity:1}}
+.bub::after{content:"";position:absolute;right:24px;bottom:-7px;border:7px solid transparent;border-top-color:var(--paper);border-bottom:0}
+.bub:active{transform:translateY(2px)}
+.bub[disabled]{opacity:.45;cursor:default}
+.bub .k{flex:none;font-size:10px;font-weight:700;letter-spacing:.1em;color:#fff;background:var(--c);border-radius:6px;padding:3px 4px;width:50px;text-align:center;line-height:1.1}
+.bub .k small{display:block;font-size:9px;font-weight:600;letter-spacing:.02em;opacity:.9;margin-top:1px}
+.bub.safe{--c:var(--safe)}.bub.risky{--c:var(--risky)}.bub.wild{--c:var(--wild)}
+
+/* log */
+#log{min-height:31px;font-size:12.5px;line-height:1.2;color:#e9dfc8;padding:0 4px;display:grid;gap:2px}
+#log div{animation:fadein .25s}
+#log div:nth-child(2){opacity:.5}
+#log .good{color:#9ee6a5}#log .bad{color:#ff9d8a}
+@keyframes fadein{from{opacity:0;transform:translateY(-3px)}}
+
+/* base */
+.deck{display:grid;grid-template-columns:57% 1fr;gap:9px;background:linear-gradient(180deg,var(--face),var(--face2));border-radius:13px;padding:9px;box-shadow:inset 0 2px 5px #000c,0 1px 0 #fff8}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.key{
+  height:45px;border:0;border-radius:7px;background:linear-gradient(180deg,#fbf6ea,var(--key) 55%,var(--key2));
+  box-shadow:0 3px 0 #8f846c,0 4px 4px #0008,inset 0 1px 0 #fff;color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:0;
+}
+.key:active,.key.down{transform:translateY(3px);box-shadow:0 0 0 #8f846c,0 1px 2px #0008,inset 0 1px 0 #fff}
+.key b{font-size:21px;line-height:1;font-weight:700}
+.key i{font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.08em;color:#6c6152;margin-top:2px}
+.key.hot i{color:var(--red)}
+.key.cool{opacity:.45}
+.key .cd{position:absolute;top:3px;right:5px;font-size:10px;font-weight:700;color:var(--red)}
+.lines{display:grid;grid-template-rows:repeat(4,45px);gap:7px}
+.lrow{display:grid;grid-template-columns:9px 30px minmax(0,1fr);align-items:center;gap:5px}
+.led{width:9px;height:9px;border-radius:50%;background:#4a1a15;box-shadow:inset 0 1px 1px #000a}
+.led.on{background:radial-gradient(circle at 35% 35%,#ffb3a6,var(--led) 55%,#a3150b);box-shadow:0 0 7px var(--led),0 0 2px #fff}
+.led.blink{animation:blink .5s steps(2) infinite}
+.led.amber.on{background:radial-gradient(circle at 35% 35%,#fff0b0,#ffb52a 55%,#a86a07);box-shadow:0 0 7px #ffb52a}
+.led.green.on{background:radial-gradient(circle at 35% 35%,#d9ffcf,#4fdc3a 55%,#1e7a12);box-shadow:0 0 7px #4fdc3a}
+@keyframes blink{50%{opacity:.25}}
+.lkey{height:30px;border:0;border-radius:5px;background:linear-gradient(180deg,#fbf6ea,var(--key2));box-shadow:0 3px 0 #8f846c,0 4px 4px #0008;padding:0}
+.lkey:active{transform:translateY(3px);box-shadow:none}
+.lkey.red{background:linear-gradient(180deg,#e2564a,var(--red) 60%,var(--red2));box-shadow:0 3px 0 #5e140e,0 4px 4px #0008}
+.card{background:var(--paper);border-radius:2px;padding:3px 5px;font-family:'Special Elite',monospace;font-size:11.5px;line-height:1.05;color:#2b2622;box-shadow:inset 0 0 0 1px #0002;min-height:34px;white-space:nowrap;overflow:hidden;display:flex;flex-direction:column;justify-content:center;
+  background-image:linear-gradient(transparent 92%,#9fb7d633 92%);background-size:100% 8px}
+.card small{font-size:9.5px;color:#6d6458}
+.grille{height:8px;margin:7px 30px 0;border-radius:6px;background:repeating-linear-gradient(90deg,#8d816a 0 2px,transparent 2px 6px);opacity:.55}
+
+/* floats */
+.float{position:absolute;pointer-events:none;font-family:'VT323',monospace;font-size:26px;font-weight:700;z-index:30;animation:floatup .9s ease-out forwards;text-shadow:0 2px 0 #000a}
+.float.bad{color:#ff6b55}.float.good{color:#7cf08a}.float.hit{color:#ffd34d}
+@keyframes floatup{from{opacity:1;transform:translateY(0) scale(1.1)}to{opacity:0;transform:translateY(-40px) scale(.9)}}
+.banner{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);z-index:35;pointer-events:none;
+  font-family:'VT323',monospace;font-size:34px;color:#fff;background:#1b1815e6;padding:6px 16px;border:2px solid #fff;white-space:nowrap;animation:bannerA 1.1s ease-out forwards}
+@keyframes bannerA{0%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+
+/* overlay */
+#ov{position:fixed;inset:0;z-index:50;display:none;align-items:flex-start;justify-content:center;background:#120f0dd9;overflow-y:auto;padding:18px 12px 30px}
+#ov.show{display:flex}
+.memo{width:100%;max-width:400px;background:var(--paper);border-radius:3px;padding:18px 18px 20px;position:relative;
+  box-shadow:0 12px 40px #000c;font-family:'Special Elite',monospace;color:#2a2520;font-size:14.5px;line-height:1.4;animation:pop .3s ease-out;
+  background-image:linear-gradient(transparent 95%,#9fb7d640 95%);background-size:100% 22px}
+.memo .hd{font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:11px;letter-spacing:.25em;color:#8a7f6d;border-bottom:2px solid #2a2520;padding-bottom:6px;margin-bottom:10px;display:flex;justify-content:space-between}
+.memo h1{font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:58px;line-height:.85;margin:6px 0 2px;letter-spacing:-.01em}
+.memo h1 em{font-style:normal;color:var(--red)}
+.memo h2{font-family:'Archivo Narrow',sans-serif;font-size:26px;line-height:1;margin:4px 0 8px}
+.memo p{margin:8px 0}
+.memo .sub{font-size:13px;color:#7d725f;margin-top:0}
+.stamp{position:absolute;right:14px;top:46px;transform:rotate(9deg);border:3px solid var(--red);color:var(--red);font-family:'Archivo Narrow',sans-serif;font-weight:700;letter-spacing:.12em;padding:3px 8px;font-size:13px;opacity:.85;border-radius:4px}
+.how{padding-left:18px;margin:8px 0;font-size:13.5px}
+.how li{margin:3px 0}
+.btn{display:block;width:100%;margin-top:12px;border:0;border-radius:8px;padding:13px 10px;font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:17px;letter-spacing:.08em;color:#fff;
+  background:linear-gradient(180deg,#e2564a,var(--red) 60%,var(--red2));box-shadow:0 4px 0 #5e140e,0 6px 10px #0006}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #5e140e}
+.btn.alt{background:linear-gradient(180deg,#4a433b,#2a2520);box-shadow:0 4px 0 #0e0c0a}
+.life{margin-top:12px;font-size:12px;color:#7d725f;text-align:center}
+.shop{display:grid;gap:7px;margin-top:8px}
+.item{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:1px solid #2a252033;border-radius:6px;padding:7px 8px;background:#fffdf5}
+.item b{font-family:'Archivo Narrow',sans-serif;font-size:15px;display:block}
+.item span{font-size:12px;color:#5f564b;line-height:1.25;display:block}
+.item button{border:0;border-radius:6px;padding:8px 9px;font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:13px;background:#2a2520;color:#ffd768;min-width:62px}
+.item button[disabled]{opacity:.35}
+.kpis{font-family:'VT323',monospace;font-size:24px}
+.stat{display:flex;justify-content:space-between;border-bottom:1px dotted #2a252055;padding:2px 0;font-size:13.5px}
+.rumor{font-size:12.5px;color:#6d6458;border-left:3px solid #c7372c88;padding-left:8px;margin-top:10px}
+.sig{font-size:22px;margin-top:6px;transform:rotate(-3deg);display:inline-block}
+.mgr{position:fixed;left:50%;top:40%;z-index:40;transform:translate(-50%,-50%);font-size:80px;pointer-events:none;animation:mgr 1.2s ease-out forwards}
+@keyframes mgr{0%{transform:translate(-50%,40%) scale(.3);opacity:0}30%{transform:translate(-50%,-50%) scale(1.2);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="shell">
+    <div class="brand">
+      <div class="logo">HOLD<b>·</b>LINE</div>
+      <div class="line1"><span class="led" id="ledLine"></span>LINE 1</div>
+      <div class="model">Model 2600</div>
+    </div>
+    <div class="lcd" id="lcd">
+      <div class="row tiny"><span id="where">FLOOR 1 · CALL 1/3</span><span id="kpi">KPI 0</span></div>
+      <div class="row"><div class="cname" id="cname">—</div></div>
+      <div class="ctag" id="ctag"></div>
+      <div class="res"><span>UNRESOLVED</span><div class="resbar"><i id="resbar" style="width:100%"></i></div><span id="resnum"></span></div>
+      <div class="speech" id="speech"></div>
+      <div class="you" id="you"></div>
+      <div class="music"><div class="row"><span id="track">♪</span><span id="loopsec"></span></div><div class="loopbar" id="loopbarW"><i id="loopbar"></i></div></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="meters">
+      <div class="mlabel"><span>PATIENCE</span><span id="patnum">100 / 100</span></div>
+      <div class="pat" id="patW"><i id="pat"></i></div>
+      <div class="mlabel" style="margin-top:2px"><span>COMBO <span id="combonum">×0</span></span><span id="concern"></span></div>
+      <div class="combo" id="combo"></div>
+    </div>
+  </div>
+
+  <div id="bubbles"></div>
+  <div id="log"></div>
+
+  <div class="shell">
+    <div class="deck">
+      <div class="keypad" id="keypad"></div>
+      <div class="lines">
+        <div class="lrow"><span class="led" id="ledHold"></span><button class="lkey red" data-line="hold" aria-label="Hold"></button><span class="card">HOLD<small>3 combo·stun</small></span></div>
+        <div class="lrow"><span class="led amber" id="ledEsc"></span><button class="lkey" data-line="esc" aria-label="Escalate"></button><span class="card">MANAGER<small>6 combo·hit</small></span></div>
+        <div class="lrow"><span class="led green" id="ledBall"></span><button class="lkey" data-line="ball" aria-label="Stress ball"></button><span class="card" id="ballCard">STRESS BALL<small>×1 · +30</small></span></div>
+        <div class="lrow"><span class="led amber" id="ledSpk"></span><button class="lkey" data-line="spkr" aria-label="Sound"></button><span class="card" id="spkCard">SPEAKER<small>sound on</small></span></div>
+      </div>
+    </div>
+    <div class="grille"></div>
+  </div>
+</div>
+<div id="ov"></div>
+
+<script>
+/* =========================================================
+   HOLD LINE — a phone-call roguelike
+   ========================================================= */
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------------- DATA ---------------- */
+const KEYS=[
+ ['1','BILLING'],['2','TECH'],['3','SALES'],
+ ['4','RETURNS'],['5','HR'],['6','LEGAL'],
+ ['7','FACILITIES'],['8','THE VOID'],['9','JOKE LINE'],
+ ['*','MANUAL'],['0','HANG UP'],['#','POUND']
+];
+const DEPT={1:'BILLING',2:'TECH SUPPORT',3:'SALES',4:'RETURNS'};
+
+const CALLERS=[
+ {name:'GARY',tag:'"I was charged twice"',dept:1,lines:[
+  "I've been charged twice. For the same thing. TWICE.",
+  {t:'I see two charges. Do YOU see two charges? Count them out loud.',o:['I do see two charges, sir.','Could one be a pending authorization?','One... two... ah ah ah.']},
+  'I want both of them back. Plus interest. Plus EMOTIONAL interest.',
+  "My cousin says you're legally required to give me a free month.",
+  'Is this call being recorded? Good. Let the record show: TWICE.']},
+ {name:'DORIS',tag:'"The internet is broken"',dept:2,lines:[
+  'The internet is broken. All of it. The whole internet.',
+  {t:'The little light is blinking. Is it supposed to dance like that?',o:["What color is the light, ma'am?",'Have you tried unplugging it?',"It's happy to see you."]},
+  "I unplugged it. Now the TV doesn't work either. Coincidence?",
+  'My grandson says it\'s "the cloud." Which cloud? I can see three.',
+  'Can you just come over? I made a casserole.']},
+ {name:'CHAD',tag:'"Wants the biggest plan"',dept:3,lines:[
+  'Yeah hi. I want to buy the biggest one. Of whatever you have.',
+  "No, BIGGER. What's above Premium?",
+  {t:'Can I get Premium Premium? Like, Premium squared?',o:['Let me check what we offer.','Sir, Premium is the top tier.','Premium Premium Gold Infinity. Sure.']},
+  'Throw in a hat and we have a deal, bro.',
+  "Do you guys do a loyalty program? I'm extremely loyal. Ask anyone."]},
+ {name:'LINDA',tag:'"Returning a toaster from 1997"',dept:4,lines:[
+  'I would like to return this toaster.',
+  {t:'I bought it in 1997. Receipt? I have the VIBE of a receipt.',o:['Let me see what I can do.','Our return window is 30 days.','The vibe has been processed.']},
+  "It works perfectly. I just don't like its attitude.",
+  'Your website said "hassle-free." I AM the hassle.',
+  'I want my refund in 1997 dollars.']},
+ {name:'BRENDA',tag:'"Wants your manager"',dept:null,lines:[
+  {t:'I want to speak to your manager.',o:['One moment please.','What seems to be the problem?',"Sir, this is a Wendy's."]},
+  'Not you. Your MANAGER. Are you deaf or just entry-level?',
+  "Your manager's manager, then.",
+  'Whoever manages the managers. The Manager Manager.',
+  'I am going to write a review so long it has chapters.']},
+ {name:'UNKNOWN CALLER',tag:'"..."',dept:3,lines:[
+  '...',
+  '*heavy breathing*',
+  {t:'...is this the pizza place?',o:['This is customer service. How can I help?','Sir, are you trying to place an order?','Large pepperoni, thirty minutes.']},
+  '...extra cheese.',
+  '...and garlic knots.']},
+ {name:'KEVIN',tag:'"Forgot my password"',dept:2,lines:[
+  'I forgot my password.',
+  'It\'s not "password." I tried. And "password1." And "Password1!"',
+  {t:'Security question: "Name of your first pet." I\'ve never had a pet. Or have I?',o:["Let's try another way to verify you.",'Did you maybe have a goldfish?',"Everyone's first pet is anxiety."]},
+  "Can you just tell me what my password is? I'll wait.",
+  "Okay new idea: what's YOUR password?"]},
+ {name:'MARGARET',tag:'"Disputing a late fee"',dept:1,lines:[
+  'There is a late fee on my bill and I would like it gone.',
+  'I paid on time. Spiritually.',
+  {t:'Time is a construct, and so is your late fee.',o:['I understand. Let me review the account.',"The due date was the 14th, ma'am.",'Then I am also a construct.']},
+  "I'll pay it if you sing the hold music.",
+  'I have been a customer since before you were born. Possibly before electricity.']},
+ {name:'TODD',tag:'"Your blender ate my phone"',dept:4,lines:[
+  'Your blender ate my phone.',
+  'Yes, I put it in there. That is NOT the point.',
+  {t:'Can I return the blender AND the phone?',o:['I can help with the blender.',"We don't sell phones, sir.",'Smoothie or no smoothie?']},
+  "The phone had my homework on it. I'm 41.",
+  'Can I speak to someone who also has a blender?']},
+ {name:'DESMOND',tag:'"The app updated itself"',dept:2,lines:[
+  'Your app updated and now all the buttons are in different places.',
+  {t:'Where did the button go? The button. You know the button.',o:['Which button were you using?','Have you tried the menu icon?','The button is within you.']},
+  'I liked it better when it was worse.',
+  'Can you un-update it? Like, emotionally?',
+  'My dog is better at this app than me and he is a dog.']},
+ /* ---- added for the Android version ---- */
+ {name:'PHIL',tag:`"My bill is in Roman numerals"`,dept:1,lines:[
+  `My bill says I owe you MMXXVI dollars. What does that even mean?`,
+  {t:`Is that a lot? It looks like a lot. It has a lot of M's.`,o:[`Let me translate that for you, sir.`,`Did we mail you a bill from ancient Rome?`,`It means you owe us one gladiator.`]},
+  `I tried to pay with a check. I wrote the check in Roman numerals too. To be fair.`,
+  `The bank called me. They asked who Julius is.`,
+  `Can I pay it in installments? Like, in Latin?`]},
+ {name:'BEVERLY',tag:`"The printer is haunted"`,dept:2,lines:[
+  `My printer is printing things I never sent it.`,
+  {t:`It printed one page that just says "why." In MY handwriting.`,o:[`Let's check the print queue together.`,`Is the printer connected to your Wi-Fi?`,`Some printers are just honest.`]},
+  `I unplugged it. It printed one more page. It says "rude."`,
+  `My neighbor says I need a priest. I said no, I need TECH SUPPORT.`,
+  `If it prints "behind you" I am hanging up and moving.`]},
+ {name:'RONNIE',tag:`"Wants to buy the hold music"`,dept:3,lines:[
+  `Hi. That song you play while I wait. How much for it?`,
+  {t:`I want it on vinyl. I want it at my wedding. I want it on my headstone.`,o:[`Let me see what's available for purchase.`,`Sir, the hold music isn't for sale.`,`It comes with a lifetime of waiting.`]},
+  `My fiancee does not know about this plan yet.`,
+  `Do you have a deluxe edition? With MORE waiting?`,
+  `I'll also buy the silence between the loops. That part is my favorite.`]},
+ {name:'GLORIA',tag:`"Returning half a cake"`,dept:4,lines:[
+  `I would like to return a cake.`,
+  `Half of a cake. I ate the other half. As a test.`,
+  {t:`It failed the test. I needed a second slice to be sure. And a third.`,o:[`I'm sorry it didn't meet your expectations.`,`Ma'am, did you buy the cake from us?`,`The cake has been found guilty.`]},
+  `I have the receipt. It has frosting on it, but I have it.`,
+  `I'll hold. I have the other half to keep me company.`]},
+ {name:'STAN',tag:`"Nothing's wrong, just chatting"`,dept:null,lines:[
+  `Oh good, a real person! Or close enough.`,
+  {t:`Do you ever think about how a phone is just a very long ear?`,o:[`That's an interesting thought. How can I help?`,`Sir, is there an issue with your account?`,`I think about it every single day.`]},
+  `My wife says I need a hobby. I told her I have one. It's calling you.`,
+  `Did you catch the game last night? Me neither. Let's talk about it anyway.`,
+  `Anyway, nothing's wrong. I just wanted to hear the music again.`]},
+ {name:'TIFFANY',tag:`"Autocorrect keeps renaming her"`,dept:2,lines:[
+  `My phone keeps changing my name to "Tuffany."`,
+  {t:`My boss calls me Tuffany now. My mom calls me Tuffany. My DOG looks at me differently.`,o:[`Let's take a look at your keyboard settings.`,`Have you tried adding your name to the dictionary?`,`Honestly, Tuffany sounds stronger.`]},
+  `I tried to text "I'm fine" and it sent "I'm fire." Twice.`,
+  `It changed "meeting" to "meatloaf." I am in a meatloaf right now.`,
+  `If you fix this I'll name my next phone after you.`]},
+ {name:'HAROLD',tag:`"Paid his bill in pennies"`,dept:1,lines:[
+  `I mailed you a jar of pennies for my bill. Did you get it?`,
+  {t:`It was 4,000 pennies. Forty whole dollars. I counted them twice. Out loud.`,o:[`Let me check whether a payment was posted.`,`Sir, we can't accept coins by mail.`,`We're still counting. Out loud.`]},
+  `Some of them were wheat pennies. I'd like those back. With interest.`,
+  `The post office said the box was making noises. That's just money talking.`,
+  `Can I get a receipt? Printed on a penny?`]},
+ {name:'DWAYNE',tag:`"Wants to buy the cloud"`,dept:3,lines:[
+  `Yeah, hi. I'd like to buy the cloud.`,
+  `Not storage. THE cloud. The whole thing. I want to own it.`,
+  {t:`How much for the cloud, and does it come with rain?`,o:[`Let me walk you through our storage plans.`,`Sir, the cloud isn't one thing you can buy.`,`Rain is a premium add-on.`]},
+  `Fine. What's the biggest piece of the cloud I can get today?`,
+  `Can I name my piece? I'm thinking "Dwayne's Cloud."`]},
+ {name:'YOLANDA',tag:`"These shoes are too loud"`,dept:4,lines:[
+  `These shoes squeak. Every single step. I want to send them back.`,
+  {t:`I'm a librarian. I got shushed in my own library. By myself.`,o:[`I'm so sorry. Let's start a return.`,`Have you tried a little baby powder?`,`*squeaks supportively*`]},
+  `My cat follows me around now. He thinks I'm a toy.`,
+  `I tried tiptoeing. They just squeak in a higher key.`,
+  `*squeak squeak* That's me walking to the trash can to think about it.`]},
+ {name:'MARCUS',tag:`"The smart fridge locked him out"`,dept:2,lines:[
+  `My smart fridge won't open. It says it needs to update.`,
+  {t:`It's been updating for three hours. My milk is in there. My MILK.`,o:[`Let's try restarting the fridge.`,`Is the fridge connected to the internet?`,`The milk is safe. The milk is updating too.`]},
+  `It just asked me to accept new terms and conditions. To get to my cheese.`,
+  `Now it says "face not recognized." I've owned this fridge for two years.`,
+  `It's showing me ads now. For a different fridge.`]},
+ {name:'AUNT CAROL',tag:`"Is this Debbie?"`,dept:null,lines:[
+  `Is this Debbie?`,
+  `It's not Debbie? Well, you sound nice. How are you, dear?`,
+  {t:`Are you eating enough? You sound thin. Over the phone.`,o:[`I'm well, thank you. Can I help you with anything?`,`Ma'am, I think you have the wrong number.`,`I've had nothing but hold music for weeks.`]},
+  `Tell Debbie I said hi when you see her.`,
+  `I'll call back tomorrow. Same time. To check on you.`]},
+ {name:'WALTER',tag:`"Charged for a call to Belgium"`,dept:1,lines:[
+  `My bill says I made a nine-hour call to Belgium.`,
+  `I have never been to Belgium. I don't KNOW anyone in Belgium.`,
+  {t:`Unless... it was the parrot. Could a parrot call Belgium?`,o:[`Let me go over the call records with you.`,`Does the parrot have access to the phone, sir?`,`Belgium called back. They miss him.`]},
+  `He does do my voice. Very well. Better than I do.`,
+  `If I pay it, does the parrot get the reward points?`]},
+ {name:'JUNIPER',tag:`"Needs the best plan. Today."`,dept:3,lines:[
+  `I need your most expensive plan. Today. For... reasons.`,
+  {t:`My ex has the second-best plan. I need the best plan. For no reason at all.`,o:[`Let me show you our top plan.`,`Ma'am, is this about the service or about the ex?`,`Revenge comes with free unlimited texting.`]},
+  `Does it come with a certificate? Something I could frame. Or mail to someone.`,
+  `Can it play a little trumpet sound when I call him?`,
+  `I'm not petty. I'm premium.`]},
+ {name:'OTIS',tag:`"Returning a gift he never opened"`,dept:4,lines:[
+  `I'd like to return a gift.`,
+  `I haven't opened it. I don't know what it is. I just know I don't want it.`,
+  {t:`It's a box. It's heavy. It hums. Can you just take it back?`,o:[`Let me get a return started for you.`,`Sir, did you say it hums?`,`Send it to THE VOID. Extension 8.`]},
+  `It stopped humming. That's worse, right? That feels worse.`,
+  `Okay, I opened it. It's a karaoke machine. It already knows my name.`]},
+ {name:'PRIYA',tag:`"Stuck as a potato on video calls"`,dept:2,lines:[
+  `I'm stuck as a potato on all my video calls.`,
+  {t:`I presented the quarterly report as a potato. They promoted me. I still want it fixed.`,o:[`Let's find the filter settings together.`,`Have you tried leaving and rejoining the call?`,`Congratulations on the promotion, ma'am.`]},
+  `My boss keeps calling me "the potato." In meetings. On purpose.`,
+  `I tried to explain. The potato's mouth moved. It was not convincing.`,
+  `I have a budget review in five minutes. I can't be a potato for the budget review.`]},
+ {name:'NORMAN',tag:`"Calling to compliment the music"`,dept:null,lines:[
+  `Hello. I'm calling to say the hold music is beautiful.`,
+  {t:`Who composed it? Are they okay? Do they need a hug?`,o:[`I'll pass the compliment along. Anything else?`,`Sir, do you have an account issue today?`,`They're fine. They're on hold too.`]},
+  `I've been playing it on speaker for three days. My family moved out.`,
+  `Can you play it one more time? Just put me on hold. Please.`,
+  `No, don't transfer me. I'd lose my place in the song.`]},
+];
+
+/* ★ TOUGH callers (floors 2 and 3): what they SAY is wrong isn't what IS wrong.
+   Their tag is the claim; the lines reveal the department they really need. */
+const TOUGH=[
+ {name:'VICTOR',tag:`Says: "a billing error"`,dept:2,lines:[
+  `There is an error on my bill. A big one. I want it fixed.`,
+  {t:`Your app says I owe four million dollars. My paper bill says forty-one.`,o:[`Let me compare the two for you.`,`So the paper bill is the right one?`,`Pay the paper one. Frame the app one.`]},
+  `I paid the forty-one. The app said thank you. Then it said four million again.`,
+  `Every time I open the app the number gets bigger. Five million now. It's doing it live.`,
+  {t:`The paper bill is fine. The APP is the problem. Do you understand me? The app.`,o:[`I understand. The app is showing the wrong amount.`,`So it's a billing problem?`,`The app is in its villain era.`]},
+  `Whoever built this app owes ME four million dollars.`]},
+ {name:'GERALD',tag:`Says: "I want a refund"`,dept:3,lines:[
+  `I want my money back. Right now. All of it.`,
+  {t:`My plan is too small. I keep running out. Do you hear me? TOO SMALL.`,o:[`I hear you. Let's look at your plan.`,`Would you like to cancel, sir?`,`Have you tried a smaller life?`]},
+  `My nephew has the big plan. He never runs out. He brags about it at Thanksgiving.`,
+  `If there were a bigger plan I'd pay double. Triple. But you people never TELL me anything.`,
+  {t:`So give me the refund. Or a bigger plan. Whichever one makes my nephew quieter.`,o:[`A bigger plan sounds like the right fit.`,`I can do the refund, but you'd lose service.`,`Refund the nephew.`]},
+  `This is the most I've ever yelled about wanting to give someone more money.`]},
+ {name:'ROSALIND',tag:`Says: "the router is screaming"`,dept:4,lines:[
+  `My new router is making a screaming noise.`,
+  {t:`A high whine. Like a kettle. Like a kettle with regrets.`,o:[`When did you get the router, ma'am?`,`Have you tried restarting it?`,`It's singing. Let it finish.`]},
+  `I got it yesterday. It's brand new. It screamed the whole ride home.`,
+  `I don't want it fixed. I don't want it updated. I want it GONE. Back where it came from.`,
+  {t:`Can I send it back and get my money? It's been 24 hours. It screamed for 23 of them.`,o:[`Yes, that's well inside the return window.`,`Should I send a technician out first?`,`It can scream on the truck.`]},
+  `I'm wrapping it in a towel right now. For both our sakes.`]},
+ {name:'MR. FINCH',tag:`Says: "I'm sending something back"`,dept:1,lines:[
+  `I'd like to send something back.`,
+  `Not a product. A refund. You refunded me twice.`,
+  {t:`I returned ONE lamp. You paid me back for TWO lamps. I can't sleep. Ethically.`,o:[`Thank you for telling us. Let me check the refunds.`,`Would you like to return a second lamp?`,`Buy a second lamp. Problem solved.`]},
+  `My accountant says keep it. My conscience says call you. My conscience won.`,
+  {t:`Please charge my account for the extra refund. I WANT to be charged. Is that strange?`,o:[`Not strange at all. That's an account correction.`,`Are you sure you want to pay more?`,`You are the most honest man on this line.`]},
+  `My accountant is on the other line now. He's begging me to hang up.`]},
+ {name:'NADINE',tag:`Says: "only in riddles"`,dept:2,lines:[
+  `I speak and you cannot hear me. I knock and the door won't open. What am I?`,
+  {t:`I had a key. The key grew old. Now the door just says "expired." Riddle me that.`,o:[`Is this about your password, ma'am?`,`Are you locked out of your house?`,`You are a door. Next.`]},
+  `Ninety days it served me. Then it changed its mind. Now nothing I type is welcome.`,
+  `I tried my cat's name. I tried my cat's name backwards. I tried my cat.`,
+  {t:`Give me a new key and I'll give you the answer: the riddle was a password all along.`,o:[`Let's reset your password together.`,`So you need a locksmith?`,`The answer is a sphinx with Wi-Fi.`]},
+  `One last riddle. What waits forever and never complains? Not me.`]},
+ {name:'BARRY',tag:`Says: "my cat used my account"`,dept:4,lines:[
+  `My cat ordered forty pounds of tuna on my account.`,
+  {t:`He walked across the laptop. He hit "Buy Now." Twelve times. He looked me in the eye.`,o:[`Let's see what we can do with that order.`,`Would you like to set up purchase controls?`,`Put the cat on the phone.`]},
+  `It all arrived today. My porch smells like the ocean. The neighbors are concerned.`,
+  `It's all unopened. The cat is guarding it. I'm going to sneak it back out.`,
+  {t:`I'm not mad about the charge. I just need the tuna GONE. All of it. Shipped back.`,o:[`I can start a return for the unopened cans.`,`So you'd like to dispute the charge?`,`The cat will never forgive you.`]},
+  `He's watching me pack the boxes. He knows. He KNOWS.`]},
+ {name:'MARLA & CARLA',tag:`Says: "two problems" (twins)`,dept:1,lines:[
+  `MARLA: We have a problem. CARLA: We have TWO problems. MARLA: It's one problem, Carla.`,
+  {t:`CARLA: We want a better plan. MARLA: No! We want to stop paying for the same plan TWICE.`,o:[`Let me check the payments on the account.`,`So you'd like to upgrade?`,`I'll transfer one of you.`]},
+  `MARLA: We both set up autopay. Same account. Same day. CARLA: Great minds.`,
+  `CARLA: So it's been paying twice. Every month. For a year. MARLA: For a YEAR, Carla.`,
+  {t:`BOTH: We just want our money back for the double payments.`,o:[`I can look into a credit for the duplicate payments.`,`Would one of you like to cancel?`,`Finally. Something you agree on.`]},
+  `MARLA: Thank you. CARLA: Thank you. MARLA: I said it first.`]},
+ {name:'COUNSELOR DALE',tag:`Says: "I'm basically a lawyer"`,dept:null,lines:[
+  `I'll have you know I've watched a lot of courtroom shows. I'm basically a lawyer.`,
+  {t:`I object. To all of it. The bill, the music, your tone, the concept of Tuesday.`,o:[`Noted. What specifically can I help with?`,`On what grounds, sir?`,`Sustained. Tuesday is cancelled.`]},
+  `Is it legal to make a man listen to a pan flute? I'll answer that: probably.`,
+  `I'm going to need everything in writing. In cursive. Signed by a pelican.`,
+  {t:`Exhibit A: this call. Exhibit B: also this call. I rest my case. Or do I.`,o:[`I appreciate you walking me through it.`,`Sir, there's no case here.`,`The court of hold music finds you charming.`]},
+  `I'll be representing myself. And my cousin. He couldn't make it.`]},
+];
+/* Brain-busters only TOUGH callers ask. */
+const STUMPERS=[`If I'm on hold and you're on hold, who's holding?`,`What's the account number for the account I'm about to open?`,`Can you confirm my identity by guessing it?`,`If I pay early, can I complain early too?`,`Is the customer always right if the customer is me and I'm wrong?`,`Which came first, the bill or the service?`,`Can you read me the terms and conditions backwards? I want to know how it ends.`,`If my call is so important, why is it on hold?`,`If I cancel my cancellation, am I un-cancelled twice?`,`What's the password I need to reset my password?`,`If I'm calling from the future, is my late fee early?`,`Can I speak to whoever answers after you?`];
+
+const BOSSES=[
+ {name:'SMOOTH SAL',tag:'BOSS 1 · ELEVATOR JAZZ',genre:'Elevator Jazz',hp:120,atk:[3,7],track:'jazz',gimmick:'key',
+  intro:'A saxophone exhales directly into your ear. The bass begins to walk. It has nowhere to be. <br><br><b>Gimmick:</b> every 4th turn the band does a KEY CHANGE and recovers 8%.',
+  lines:[
+   {t:'♪ doo-bee-doo-bah ♪ "Your call is very important to us."',o:['Thank you. I know.','Is it, though?','*scat back at the saxophone*']},
+   'The sax solo enters its fourth minute. It is just getting comfortable.',
+   {t:'A brushed snare whispers "tss... tss..." like it knows something about you.',o:["Let's keep this professional.",'What do you know, snare?','tss... tss... *nods slowly*']},
+   '♪ "All of our agents are currently... vibing." ♪',
+   'The bass walks. And walks. Where is it going? It will not say.',
+   {t:'The keyboard plays a chord with eleven notes in it. You feel judged.',o:['That is a lovely chord.','Was that chord necessary?','*plays a twelfth note on the keypad*']},
+   '♪ "Please stay on the line. Or don\'t. We\'re jazz." ♪',
+   'Someone in the band says "yeah." Nobody knows who.',
+   {t:`A trumpet with a mute in it goes "wah-wah." It is clearly talking about you.`,o:[`I'll take that under advisement.`,`What did the trumpet say about me?`,`*wah-wahs back*`]},
+   `The drummer switches to a rim click. The tension is unbearable.`,
+   `♪ "Press 1 to keep holding. Press 2 to hold harder." ♪`,
+   `The band votes on whether to end the song. The vote is tied.`],
+  sc:['The sax hits a note so smooth your thoughts slide right off your brain.','Your foot starts tapping. You did not authorize this.']},
+ {name:'THE ANDEAN LOOP',tag:'BOSS 2 · PAN FLUTE COVER',genre:'Pan Flute Pop Cover',hp:170,atk:[4,8],track:'flute',gimmick:'stack',
+  intro:'A pan flute begins the chorus of a pop song you almost recognize. It reaches the end of the chorus and then, horrifyingly, begins the chorus.<br><br><b>Gimmick:</b> every loop stacks. Each loop hurts more than the last.',
+  lines:[
+   {t:'♪ fwee-fwee-FWOO ♪ The chorus of a pop song you almost recognize.',o:['Thank you for holding.','Is this... that one song?','*harmonizes on the dial tone*']},
+   'The chorus ends. The chorus begins. The chorus ends. The chorus begins.',
+   'Someone in the background adds a rainstick. Things are escalating.',
+   {t:'The flutist takes a breath. Hope rises in your chest. They do not stop.',o:['Breathe. Stay professional.',"Hey. Hey! Let's talk.",'*takes a breath in solidarity*']},
+   'The bridge arrives, but it is just the chorus wearing a hat.',
+   '♪ "Your estimated wait time is: yes." ♪',
+   {t:"A key change! No, wait. It's the same key. It was a trick.",o:['Noted.','Was that on purpose?','*claps on 1 and 3*']},
+   'The pan flute sounds slightly closer than before.',
+   `A second pan flute joins. They do not agree on the key.`,
+   {t:`The chorus ends on a hopeful pause. It is not hope. It is the chorus again.`,o:[`Thank you for your patience. And mine.`,`Is there a second verse? Anywhere?`,`*sings the chorus before it can*`]},
+   `Somewhere, a llama is singing backup. Probably.`,
+   `♪ "You are caller number... yes." ♪`],
+  sc:['The hook gets stuck in your head. And your neck. And your soul.','You catch yourself humming it. You hate yourself a little.']},
+ {name:'THE SONG',tag:'FINAL BOSS',genre:'The Song',hp:240,atk:[5,9],track:'final1',gimmick:'phases',
+  intro:'You have been on hold so long the song has become part of you. It is annoying. Give it time. It will become beautiful. Then it will become annoying again.<br><br><b>Gimmick:</b> three phases. In the beautiful one, the music heals you — but you hit softer.',
+  p1:[{t:'♪ The Song begins. You know it. You have always known it. ♪',o:['Thank you for holding.','Not this one. Please.','*sings the bass line*']},
+   'It is annoying in a way that feels personal.',
+   'The melody does that one bit. Again. It always does that one bit.',
+   'A tinny music-box version of joy is played at you.',
+   `The Song hits the high note. It knows you were hoping it wouldn't.`,
+   `You hum along against your will. The Song notices.`],
+  p2:[{t:'...wait. Listen to that chord. When did it get so... beautiful?',o:["It's... nice, actually.",'Am I crying? On a work call?','*closes eyes and sways*']},
+   'The melody unfolds like a sunrise over an office park. You understand everything.',
+   'You realize you have been holding your breath. And the phone. And a grudge.',
+   'This is the most beautiful thing you have ever heard. That is a problem.',
+   `A violin you didn't know was there quietly forgives you.`,
+   {t:`The Song asks how your day was. Gently. In chords.`,o:[`Honestly? Better now.`,`Songs can't ask questions.`,`*tells the Song everything*`]}],
+  p3:[{t:'And now it is annoying again. It was always annoying. It was ALWAYS annoying.',o:['Remain calm. Remain calm.','WHY ARE YOU LIKE THIS','*screams into the mute button*']},
+   'The tempo has increased. Nobody asked for this.',
+   'The tape warbles. The Song is falling apart and taking you with it.',
+   'The Song loops so fast it overlaps itself. There are two Songs now.',
+   `The music box is wound way too tight. It is going for a world record.`,
+   `The Song is in a minor key now. On purpose. At you, specifically.`],
+  sc:['You forget your own name. You remember every note.','The Song plays inside your teeth.']},
+];
+
+const SAFE=['One moment please.','I completely understand your frustration.','Let me pull up your account.','I apologize for the inconvenience.','Can I get your account number?','Thank you so much for your patience.',"I'm going to look into that for you.",'Let me make a note of that.','I hear you.','Absolutely, let me check on that.','I appreciate you bringing this to us.','Let me see what I can do.',`Thank you for holding. Truly.`,`Let me make sure I have this right.`,`I'll stay on the line with you.`,`That's a great question.`,`I'm writing all of this down.`,`Let's get this sorted out together.`,`I want to make this right for you.`,`Bear with me one moment.`];
+const RISKY=['What seems to be the problem?','Have you tried turning it off and on again?','Can you read me the exact error message?','Per our policy...','Is it plugged in?','Can you describe the issue in five words or fewer?',"I'll need your mother's maiden name. Again.","Let's walk through this together, step by step.","I'm going to need you to calm down.","That's actually covered in the FAQ.",'Have you checked your spam folder?',"So what I'm hearing is... it's fine?",`Have you read the email we sent?`,`Can you hold for just a moment?`,`Have you restarted it today?`,`Is anyone else in the house using it?`,`That would be a different department.`,`According to my screen, that isn't possible.`,`Did you try the website first?`,`Can you spell that? Slowly?`];
+const WILD=["Sir, this is a Wendy's.",'*plays kazoo*',"I'm actually also a customer.",'Have you considered simply... not?','New phone, who dis?','Let me transfer you to my mom.','*reads the terms of service aloud, dramatically*',"Hello? You're breaking up... kshhhhh",'Are you also trapped here? Blink twice.','I have reported this to the moon.','Honestly? Same.','*hums along to the hold music*','Great news: I have no idea.','Can I put YOU on hold?',`*holds the phone up to the hold-music speaker*`,`I'm going to need you to sing it.`,`Your call is very important to me. Personally.`,`*whispers* Is the manager there with you?`,`Would you like to hear about our extended warranty?`,`I, too, have been charged twice. By life.`,`Let's both hang up and see who blinks.`,`*answers in elevator jazz*`,`Can I tell you a secret? There is no department.`,`Press 9 for a joke. Too late, this is the joke.`];
+const FILLER=['Hello?? HELLO??',"I'm still here, by the way.",'Are you even typing?','I can hear you breathing.',"This is unacceptable. I don't know what yet, but it is.",'My time is VALUABLE.','Are you reading from a script?',`Testing. Testing. Is this thing on?`,`I'm going to count to ten. One...`,`My lunch is getting cold. My lunch is a salad.`,`Did you go on break? Are you on break right now?`,`I wrote down your name. I don't know it, but I wrote something.`,`Let the record show that I sighed.`,`Every second I wait I get more polite. Watch out.`,`I can hear typing. Type faster.`,`My dog has been on hold with me. He has questions too.`];
+const STUPID=['Can you email me this phone call?','Is this the internet?',"I didn't read your email but I disagree with it.","What's my address? You should know this.",'Can you hold while I put you on hold?',"Is it free if I don't pay for it?",'I am calling to report that I am calling.','Which button is the "any" key?','Can you fax me a screenshot?','Do you have this in a different phone number?',`Can you put the hold music on hold?`,`Is my voice coming through? Say yes in a different voice.`,`Do you have my email? What does it say?`,`Can you text me this call so I can read it later?`,`Is it still a charge if I close my eyes?`,`Can I get a refund on the time I've spent on hold?`,`What does "press 1" mean? Which 1?`,`Is this call being recorded? Can I get a copy for my album?`,`Can you talk louder? I put you in my pocket.`,`Is there a shorter version of this call?`,`I'm on hold with another company too. Which one of you is more important?`,`Do I need to be on this call?`,`Is now a good time? For me, I mean.`,`Can I unsubscribe from this conversation?`,`What year is it there?`,`Hang on. My microwave is calling me.`];
+const CONCERN=['Dave from IT glances over.','Someone slid their chair a little farther away.','You hear a coworker whisper the word "squeezing."','HR sent a calendar invite: "Just Checking In :)"','The office group chat is about you now.','Someone left a second stress ball on your desk. As a warning.'];
+const RUMORS=['Rumor: someone once cleared the whole queue without ever calling a manager. They say a human picked up.','Tip: dial the department that matches the caller\'s problem for a CORRECT TRANSFER (+big damage, +2 combo).','Tip: TECH (2) mutes the music for 5 seconds. Callers can\'t hurt you while muted.','Tip: BILLING (1) rewinds the hold music 6 seconds.','Tip: # POUND unloads your whole combo as damage.','Nobody knows what extension 8 does. Nobody who dialed it came back the same.','The vending machine has been out of B4 since 1987.','Tip: RETURNS (4) sends the last hit you took back at the caller, ×1.5.','Tip: HOLD (red key) stuns the caller for 2 turns.',`Tip: ★ TOUGH callers lie about their problem. Listen to the whole call before you dial a department.`,`Tip: ★ TOUGH callers hit harder, but they pay more KPI when you resolve them.`,`Rumor: the parrot that called Belgium is still on line 4.`,`Someone in accounting has been on hold since the old phone system. They seem happy.`,`Tip: a WILD reply can make a regular caller hang up. ★ TOUGH callers only half hang up.`,`The ficus from FACILITIES has outlasted three managers.`];
+
+const FLOORS=[
+ {name:'FLOOR 1 · LOBBY QUEUE',regs:2,hold:5,boss:0},
+ {name:'FLOOR 2 · OVERFLOW QUEUE',regs:3,hold:6,boss:1},
+ {name:'FLOOR 3 · THE ETERNAL QUEUE',regs:3,hold:7,boss:2},
+];
+const TRACKNAME={elise:'Für Elise (hold edition)',jazz:'Smooth Sal — "Floor Seventeen"',flute:'Pan Flute — "Pop Hit (Chorus Only)"',final1:'The Song',final2:"The Song (it's beautiful)",final3:"The Song (it's annoying again)"};
+
+/* ---------------- AUDIO ---------------- */
+const A={ctx:null,on:true,track:null,step:0,next:0,transpose:0,paused:true};
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function audioInit(){
+  if(A.ctx){if(A.ctx.state==='suspended'&&!document.hidden)A.ctx.resume().catch(()=>{});return}
+  try{
+    const C=new (window.AudioContext||window.webkitAudioContext)();A.ctx=C;
+    A.master=C.createGain();A.master.gain.value=A.on?.85:0;A.master.connect(C.destination);
+    A.music=C.createGain();A.music.gain.value=.32;
+    const hp=C.createBiquadFilter();hp.type='highpass';hp.frequency.value=220;
+    const lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3400;
+    A.music.connect(hp);hp.connect(lp);lp.connect(A.master);
+    A.delay=C.createDelay(1);A.delay.delayTime.value=.33;const fb=C.createGain();fb.gain.value=.42;
+    A.wet=C.createGain();A.wet.gain.value=0;A.music.connect(A.wet);A.wet.connect(A.delay);A.delay.connect(fb);fb.connect(A.delay);A.delay.connect(hp);
+    A.sfx=C.createGain();A.sfx.gain.value=.55;A.sfx.connect(A.master);
+    const len=C.sampleRate*.5;A.noise=C.createBuffer(1,len,C.sampleRate);const d=A.noise.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    setInterval(schedule,25);
+    if(A.track)resync();
+  }catch(e){A.ctx=null}
+}
+function noiseBurst(t,dur,freq,vol,dest){
+  const C=A.ctx,s=C.createBufferSource();s.buffer=A.noise;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=1.2;
+  const g=C.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(f);f.connect(g);g.connect(dest||A.music);s.start(t);s.stop(t+dur+.05);
+}
+function voice(v,t,m,d,vol){
+  const C=A.ctx,f=mtof(m+A.transpose),o=C.createOscillator(),g=C.createGain();g.connect(A.music);
+  let peak=.3,atk=.01,rel=d+.3,direct=true;
+  const lfo=(rate,depth)=>{const l=C.createOscillator(),lg=C.createGain();l.frequency.value=rate;lg.gain.value=depth;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+atk+rel+.1)};
+  const lp=fr=>{const fl=C.createBiquadFilter();fl.type='lowpass';fl.frequency.value=fr;o.connect(fl);fl.connect(g);direct=false};
+  switch(v){
+    case 'pluck':o.type='triangle';peak=.42;atk=.004;rel=Math.min(d,.5)+.3;break;
+    case 'ep':{o.type='sine';peak=.2;atk=.008;rel=d+.45;const o2=C.createOscillator(),g2=C.createGain();o2.type='sine';o2.frequency.value=f*3.002;g2.gain.value=.07;o2.connect(g2);g2.connect(g);o2.start(t);o2.stop(t+rel+.1);break}
+    case 'bass':o.type='sawtooth';lp(800);peak=.3;atk=.01;rel=d*.9;break;
+    case 'sax':o.type='sawtooth';lp(1700);peak=.15;atk=.06;rel=d+.12;lfo(5.2,f*.007);break;
+    case 'flute':o.type='sine';peak=.4;atk=.05;rel=d+.1;lfo(5.8,f*.013);noiseBurst(t,.12,2400,.05);break;
+    case 'box':o.type='square';peak=.11;atk=.003;rel=d*.8+.05;o.detune.value=22;break;
+    case 'pad':o.type='triangle';peak=.1;atk=.25;rel=d+.35;break;
+    case 'saw':o.type='sawtooth';lp(2600);peak=.11;atk=.005;rel=d*.85;lfo(6.5,f*.025);break;
+    case 'bell':o.type='sine';peak=.28;atk=.015;rel=d+1.1;break;
+  }
+  if(direct)o.connect(g);
+  o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak*(vol||1),t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+atk+rel);
+  o.start(t);o.stop(t+atk+rel+.05);
+}
+/* tracks: step seconds, len steps, ev[step] = [voice,midi,durSteps,vol] */
+function T(step,len,swing){return{step,len,swing:swing||0,ev:Array.from({length:len},()=>[])}}
+function add(tr,s,v,m,d,vol){tr.ev[s%tr.len].push([v,m,d,vol||1])}
+const TRACKS={};
+(function build(){
+  // Für Elise (public domain) — the hold-music classic
+  const e=T(.17,48);
+  const mel={0:76,1:75,2:76,3:75,4:76,5:71,6:74,7:72,8:69,11:60,12:64,13:69,14:71,17:64,18:68,19:71,20:72,23:64,
+    24:76,25:75,26:76,27:75,28:76,29:71,30:74,31:72,32:69,35:60,36:64,37:69,38:71,41:64,42:72,43:71,44:69};
+  const bas={8:57,9:64,10:69,14:52,15:64,16:68,20:57,21:64,22:69,32:57,33:64,34:69,38:52,39:64,40:68,44:57,45:64,46:69};
+  for(const s in mel)add(e,+s,'pluck',mel[s],[8,14,20,32,38,44].includes(+s)?3:1);
+  for(const s in bas)add(e,+s,'pluck',bas[s],1,.55);
+  TRACKS.elise=e;
+  // Elevator jazz (original): ii-V-I-VI, swung eighths
+  const j=T(.3,32,.28);
+  const ch=[[62,65,69,72,76],[55,65,71,76],[60,64,67,71,74],[57,67,73,70]];
+  const bl=[[50,53,57,60],[55,59,62,59],[48,52,55,57],[57,61,64,58]];
+  ch.forEach((c,b)=>{c.forEach(n=>{add(j,b*8,'ep',n,3,.8);add(j,b*8+3,'ep',n,2,.55)});bl[b].forEach((n,i)=>add(j,b*8+i*2,'bass',n,2))});
+  [[1,69,1],[2,72,1],[3,76,3],[6,74,2],[8,77,2],[10,76,1],[11,74,1],[12,71,4],[16,72,1],[17,76,1],[18,79,2],[20,76,1],[21,74,1],[22,71,2],[24,73,2],[26,70,2],[28,69,4]].forEach(x=>add(j,x[0],'sax',x[1],x[2]));
+  TRACKS.jazz=j;
+  // Pan flute pop cover (original hook)
+  const f=T(.25,32);
+  [[60,64,67],[59,62,67],[57,60,64],[57,60,65]].forEach((c,b)=>c.forEach(n=>add(f,b*8,'pad',n,8)));
+  [[0,76,1],[1,79,1],[2,81,2],[4,79,1],[5,76,1],[6,74,2],[8,74,1],[9,74,1],[10,76,1],[11,74,1],[12,71,2],[14,74,2],[16,72,1],[17,76,1],[18,81,2],[20,79,1],[21,76,1],[22,72,2],[24,72,1],[25,74,1],[26,76,2],[28,74,2],[30,72,2]].forEach(x=>add(f,x[0],'flute',x[1],x[2]));
+  for(let s=0;s<32;s+=2)add(f,s,'pluck',[48,43,45,41][Math.floor(s/8)]+12,1,.35);
+  TRACKS.flute=f;
+  // The Song (original) — same melody, three moods
+  const SM=[[0,69,2],[2,72,1],[3,76,3],[6,74,1],[7,72,1],[8,72,2],[10,69,1],[11,65,3],[14,67,1],[15,69,1],[16,67,2],[18,72,2],[20,76,2],[22,79,2],[24,74,2],[26,71,2],[28,74,4]];
+  const SC=[[57,60,64],[53,57,60],[55,60,64],[55,59,62]];
+  const f1=T(.2,32);SM.forEach(x=>add(f1,x[0],'box',x[1]+12,x[2]));SC.forEach((c,b)=>c.forEach((n,i)=>add(f1,b*8+i*2,'pluck',n,2,.5)));
+  const f2=T(.32,32);SM.forEach(x=>add(f2,x[0],'bell',x[1],x[2]));SC.forEach((c,b)=>c.forEach(n=>add(f2,b*8,'pad',n,8,1.4)));
+  const f3=T(.17,32);SM.forEach(x=>add(f3,x[0],'saw',x[1],x[2]));SC.forEach((c,b)=>{for(let k=0;k<8;k+=2)add(f3,b*8+k,'box',c[k/2%3],1,.8)});
+  TRACKS.final1=f1;TRACKS.final2=f2;TRACKS.final3=f3;
+})();
+function schedule(){
+  if(!A.ctx||!A.track)return;
+  const tr=TRACKS[A.track],now=A.ctx.currentTime;
+  if(A.paused){A.next=now+.05;return}
+  if(A.next<now-.2)A.next=now+.03;
+  while(A.next<now+.12){
+    const st=A.step%tr.len,t=A.next+(tr.swing&&st%2?tr.step*tr.swing:0);
+    for(const e of tr.ev[st])voice(e[0],t,e[1],e[2]*tr.step,e[3]);
+    A.next+=tr.step;A.step++;
+  }
+}
+function resync(){if(!A.ctx||!A.track)return;const tr=TRACKS[A.track];A.step=Math.floor(Math.max(0,S.loopT)/tr.step);A.next=A.ctx.currentTime+.03}
+function playTrack(n){A.track=n;A.transpose=0;resync();if(A.ctx)A.wet.gain.setTargetAtTime(n==='final2'?.5:0,A.ctx.currentTime,.3)}
+const sfx={
+  tone(f,d,type,vol,when){if(!A.ctx)return;const C=A.ctx,t=C.currentTime+(when||0),o=C.createOscillator(),g=C.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(A.sfx);o.start(t);o.stop(t+d+.02)},
+  dtmf(k){const R={1:[697,1209],2:[697,1336],3:[697,1477],4:[770,1209],5:[770,1336],6:[770,1477],7:[852,1209],8:[852,1336],9:[852,1477],'*':[941,1209],0:[941,1336],'#':[941,1477]}[k];if(R){this.tone(R[0],.15,'sine',.11);this.tone(R[1],.15,'sine',.11)}},
+  ring(){for(let i=0;i<18;i++){this.tone(440,.04,'sine',.07,i*.05);this.tone(480,.04,'sine',.07,i*.05)}},
+  tap(){this.tone(1900,.03,'square',.03)},
+  buzz(){this.tone(110,.2,'sawtooth',.1)},
+  hit(){if(!A.ctx)return;noiseBurst(A.ctx.currentTime,.12,900,.25,A.sfx);this.tone(140,.12,'square',.06)},
+  good(){this.tone(880,.08,'triangle',.12);this.tone(1320,.14,'triangle',.1,.07)},
+  combo(n){this.tone(520+n*70,.1,'triangle',.11)},
+  win(){[523,659,784,1047].forEach((f,i)=>this.tone(f,.2,'triangle',.12,i*.09))},
+  loop(){if(!A.ctx)return;const C=A.ctx,t=C.currentTime,o=C.createOscillator(),g=C.createGain();o.type='sawtooth';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(80,t+.35);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(A.sfx);o.start(t);o.stop(t+.45)},
+  dial(){this.tone(350,1.6,'sine',.08);this.tone(440,1.6,'sine',.08)},
+  squeak(){if(!A.ctx)return;const C=A.ctx,t=C.currentTime,o=C.createOscillator(),g=C.createGain();o.type='sine';o.frequency.setValueAtTime(1400,t);o.frequency.exponentialRampToValueAtTime(2600,t+.12);o.frequency.exponentialRampToValueAtTime(1100,t+.25);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g);g.connect(A.sfx);o.start(t);o.stop(t+.3)},
+};
+
+/* ---------------- STATE ---------------- */
+const S={};
+let LIFE={runs:0,quits:0,wins:0,secret:0,best:1};
+try{const l=JSON.parse(localStorage.getItem('holdline.v1')||'null');if(l)LIFE=Object.assign(LIFE,l)}catch(e){}
+A.on=LIFE.sound!==false;
+function saveLife(){try{localStorage.setItem('holdline.v1',JSON.stringify(LIFE))}catch(e){}}
+function newRun(){
+  Object.assign(S,{floor:0,callNum:0,maxPat:100,pat:100,combo:0,kpi:0,nc:0,balls:1,lanyard:0,headsetLv:0,concern:0,
+    escalated:false,escCount:0,caller:null,busy:false,inCall:false,dead:false,cd:{},once:{},loopT:0,loopLen:8,muteUntil:0,lastHurt:0,
+    used:[],usedT:[],opts:[],line:null,track:null,
+    st:{calls:0,loops:0,best:0,resp:0,hangups:0,correct:0,tough:0}});
+}
+newRun();
+
+/* ---------------- UI BUILD ---------------- */
+const kp=$('#keypad');
+KEYS.forEach(([k,l])=>{const b=document.createElement('button');b.className='key';b.dataset.k=k;b.innerHTML=`<b>${k}</b><i>${l}</i><span class="cd"></span>`;kp.appendChild(b)});
+kp.addEventListener('click',e=>{const b=e.target.closest('.key');if(b)press(b.dataset.k)});
+document.querySelectorAll('[data-line]').forEach(b=>b.addEventListener('click',()=>lineBtn(b.dataset.line)));
+const comboEl=$('#combo');
+for(let i=1;i<=10;i++){const s=document.createElement('span');if(i===3){s.className='mark';s.dataset.m='HOLD'}if(i===6){s.className='mark';s.dataset.m='MGR'}comboEl.appendChild(s)}
+
+/* ---------------- HELPERS ---------------- */
+function logMsg(txt,cls){const L=$('#log'),d=document.createElement('div');d.textContent=txt;if(cls)d.className=cls;L.prepend(d);while(L.children.length>2)L.lastChild.remove()}
+function floatAt(el,txt,cls){
+  const app=$('#app').getBoundingClientRect(),r=(typeof el==='string'?$(el):el).getBoundingClientRect();
+  const f=document.createElement('div');f.className='float '+(cls||'');f.textContent=txt;
+  f.style.left=(r.left-app.left+r.width/2-20+rnd(-25,25))+'px';f.style.top=(r.top-app.top-6)+'px';
+  $('#app').appendChild(f);setTimeout(()=>f.remove(),950);
+}
+function banner(txt){const b=document.createElement('div');b.className='banner';b.textContent=txt;$('#app').appendChild(b);setTimeout(()=>b.remove(),1150)}
+function shake(){const a=$('#app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
+function glitch(){const l=$('#lcd');l.classList.remove('glitch');void l.offsetWidth;l.classList.add('glitch')}
+const norm=l=>typeof l==='string'?{t:l}:l;
+const vib=ms=>{try{if(window.HoldLineNative)window.HoldLineNative.vibrate(ms)}catch(e){}};
+const mult=()=>{let m=1+S.combo*.1;if(S.caller&&S.caller.phase===2)m*=.7;return m};
+const riskP=()=>Math.min(.85,.62+S.lanyard*.1);
+const canAct=()=>S.inCall&&!S.busy&&!S.dead;
+
+/* ---------------- RENDER ---------------- */
+function render(){
+  const c=S.caller,F=FLOORS[S.floor];
+  $('#where').textContent=`FL${S.floor+1} · ${S.callNum>=F.regs?'BOSS':'CALL '+(S.callNum+1)+'/'+F.regs}`;
+  $('#kpi').textContent='KPI '+S.kpi;
+  if(c){
+    $('#cname').textContent=c.name;$('#ctag').textContent=c.tough?'★ '+c.tag:c.tag;
+    $('#resbar').style.width=(100*c.hp/c.maxHp)+'%';$('#resnum').textContent=Math.ceil(c.hp);
+  }
+  $('#pat').style.width=(100*S.pat/S.maxPat)+'%';
+  $('#patnum').textContent=`${Math.ceil(S.pat)} / ${S.maxPat}`;
+  $('#patW').classList.toggle('low',S.pat/S.maxPat<.25);
+  [...comboEl.children].forEach((s,i)=>s.classList.toggle('on',i<S.combo));
+  $('#combonum').textContent='×'+S.combo;
+  $('#concern').textContent=S.concern?`COWORKER CONCERN ${'●'.repeat(Math.min(S.concern,6))}`:'';
+  // chips
+  const ch=[];
+  if(c){
+    if(c.tough)ch.push(['★ TOUGH CALLER','t']);
+    if(c.rage>0)ch.push(['RAGE ×2 · '+c.rage,'r']);
+    if(c.stun>0)ch.push(['ON HOLD · '+c.stun]);
+    if(performance.now()<S.muteUntil)ch.push(['MUTED']);
+    if(c.stacks)ch.push(['LOOP STACK ×'+c.stacks]);
+    if(c.gimmick==='phases')ch.push(['PHASE '+c.phase+(c.phase===2?' · BEAUTIFUL':c.phase===3?' · ANNOYING':' · ANNOYING')]);
+    if(c.gimmick==='key')ch.push(['KEY CHANGE IN '+(4-(c.turns%4))]);
+  }
+  if(S.nc)ch.push(['NC ×'+S.nc]);
+  $('#chips').innerHTML=ch.map(x=>`<span class="chip ${x[1]||''}">${esc(x[0])}</span>`).join('');
+  $('#lcd').classList.toggle('rage',!!(c&&c.rage>0));
+  $('#lcd').classList.toggle('beautiful',!!(c&&c.phase===2));
+  $('#lcd').classList.toggle('tough',!!(c&&c.tough));
+  // LEDs
+  $('#ledHold').classList.toggle('on',S.combo>=3);
+  $('#ledEsc').classList.toggle('on',S.combo>=6);$('#ledEsc').classList.toggle('blink',S.combo>=6);
+  $('#ledBall').classList.toggle('on',S.balls>0);
+  $('#ledSpk').classList.toggle('on',A.on);
+  $('#ledLine').classList.toggle('on',S.inCall);
+  $('#ballCard').innerHTML=`STRESS BALL<small>×${S.balls} · +30</small>`;
+  $('#spkCard').innerHTML=`SPEAKER<small>sound ${A.on?'on':'off'}</small>`;
+  // key cooldowns
+  document.querySelectorAll('.key').forEach(b=>{
+    const k=b.dataset.k,cd=S.cd[k]||0,used=['5','6','7'].includes(k)&&S.once[k];
+    b.classList.toggle('cool',cd>0||!!used||(k==='#'&&S.combo<2));
+    b.querySelector('.cd').textContent=cd>0?cd:used?'✕':'';
+    b.classList.toggle('hot',!!(c&&c.dept&&+k===c.dept&&S.hint));
+  });
+  renderOpts();
+}
+function renderOpts(){
+  const B=$('#bubbles');
+  if(!S.opts.length){B.innerHTML='';return}
+  const hints={safe:['SAFE','+1 combo'],risky:['RISKY',Math.round(riskP()*100)+'% · hit'],wild:['WILD','???']};
+  if(B.dataset.sig!==S.optSig){
+    B.dataset.sig=S.optSig;B.innerHTML='';
+    S.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='bub '+o.type;
+      b.innerHTML=`<span class="k">${hints[o.type][0]}<small>${hints[o.type][1]}</small></span><span class="t"></span>`;
+      b.querySelector('.t').textContent=o.text;b.addEventListener('click',()=>respond(i));B.appendChild(b)});
+  }
+  [...B.children].forEach(b=>b.disabled=!canAct());
+}
+function setLine(line,stupid){
+  S.line=line;$('#speech').textContent=(stupid?'🧠 ':'')+line.t;
+  const used=new Set(S.opts.map(o=>o.text));
+  const pickN=(arr)=>{const a=arr.filter(x=>!used.has(x));return pick(a.length?a:arr)};
+  S.opts=line.o?[{type:'safe',text:line.o[0]},{type:'risky',text:line.o[1]},{type:'wild',text:line.o[2]}]
+    :[{type:'safe',text:pickN(SAFE)},{type:'risky',text:pickN(RISKY)},{type:'wild',text:pickN(WILD)}];
+  S.optSig=Math.random().toString(36);
+}
+
+/* ---------------- CALL FLOW ---------------- */
+function setTrack(n){S.track=n;const tr=TRACKS[n];S.loopLen=tr.len*tr.step;S.loopT=0;$('#track').textContent='♪ '+TRACKNAME[n];playTrack(n)}
+function startCall(){
+  const F=FLOORS[S.floor],boss=S.callNum>=F.regs;let c;
+  if(boss){const B=BOSSES[F.boss];c=Object.assign({},B,{hp:B.hp,maxHp:B.hp,boss:true,li:0,pi:0,phase:B.gimmick==='phases'?1:0})}
+  else{
+    // ★ TOUGH callers: the last regular call on floors 2 and 3, plus a 30% chance on any floor-3 call
+    const tough=S.floor>=1&&(S.callNum===F.regs-1||(S.floor===2&&Math.random()<.3));
+    const src=tough?TOUGH:CALLERS,key=tough?'usedT':'used';
+    let pool=src.filter(x=>!S[key].includes(x.name));if(!pool.length){S[key]=[];pool=src}
+    const t=pick(pool);S[key].push(t.name);let hp=38+14*S.floor,atk=[2+S.floor*2,5+S.floor*2];
+    if(tough){hp=Math.round(hp*1.5);atk=[atk[0]+2,atk[1]+2]}
+    c=Object.assign({},t,{hp,maxHp:hp,atk,boss:false,li:0,tough})
+  }
+  Object.assign(c,{stun:0,rage:0,turns:0,stacks:0});
+  S.caller=c;S.cd={};S.once={};S.busy=false;S.dead=false;S.muteUntil=0;S.hint=S.floor===0;
+  setTrack(boss?c.track:'elise');
+  S.inCall=true;sfx.ring();
+  $('#you').textContent='';
+  setLine(norm(c.gimmick==='phases'?c.p1[0]:c.lines[0]));if(c.gimmick==='phases')c.pi=1;
+  $('#log').innerHTML='';
+  if(S.floor===0&&S.callNum===0)logMsg('Tap a reply bubble. Dial departments on the keypad. Don\'t let the ♪ bar fill.');
+  else if(c.tough)logMsg('★ TOUGH CALLER. What they SAY is wrong isn\'t what IS wrong. Listen first.','bad');
+  else if(!c.boss&&c.dept)logMsg('Listen to the problem — the right department is a CORRECT TRANSFER.');
+  else if(!c.boss)logMsg('This one doesn\'t belong to any department. Good luck.');
+  render();
+}
+function nextLine(c){
+  if(c.gimmick==='phases'){const arr=c['p'+c.phase],l=arr[c.pi%arr.length];c.pi++;return norm(l)}
+  c.li++;return c.li<c.lines.length?norm(c.lines[c.li]):{t:pick(FILLER)};
+}
+function respond(i){
+  if(!canAct())return;audioInit();
+  const o=S.opts[i],c=S.caller,m=mult();S.busy=true;renderOpts();sfx.tap();S.st.resp++;
+  $('#you').textContent='YOU: "'+o.text+'"';
+  if(o.type==='safe'){dmgCaller(Math.round(rnd(6,9)*m));addCombo(1);hurt(1,true);logMsg('Safe. Professional. Soul-crushing.')}
+  else if(o.type==='risky'){
+    if(Math.random()<riskP()){dmgCaller(Math.round(rnd(14,20)*m));addCombo(2);logMsg('Risky play lands! +2 combo','good');sfx.good()}
+    else{breakCombo();c.rage=2;hurt(4);logMsg('It backfired. RAGE PHASE — double damage for 2 turns.','bad');sfx.buzz()}
+  }else wild(m);
+  endTurn();
+}
+function wild(m){
+  const c=S.caller,r=Math.random();
+  if(r<.25){dmgCaller(Math.round(rnd(22,30)*m));c.stun=Math.max(c.stun,1);addCombo(2);logMsg('Stunned silence. CRITICAL HIT. They need a minute.','good');sfx.good()}
+  else if(r<.45){heal(12);addCombo(1);logMsg('They laugh. Somehow it works. +12 patience','good')}
+  else if(r<.65){hurt(12);breakCombo();c.rage=2;logMsg('Backfire. They are LIVID. Rage phase.','bad');sfx.buzz()}
+  else if(r<.8){c.stun=Math.max(c.stun,1);logMsg('Confused silence. They lose a turn trying to process that.')}
+  else if(r<.9){if(c.tough){dmgCaller(Math.round(c.maxHp*.5));logMsg('They ALMOST hang up in disbelief. Almost. Half resolved!','good')}else if(!c.boss){dmgCaller(c.hp);logMsg('They hang up in pure disbelief. Technically: resolved!','good')}else{dmgCaller(Math.round(c.maxHp*.12));logMsg('The music skips in disbelief. −12%','good')}}
+  else{hurt(6);S.kpi+=10;S.concern++;logMsg('A supervisor overheard. −6 patience, +10 KPI for "engagement."')}
+}
+function endTurn(){render();if(S.dead)return;if(S.caller.hp<=0){setTimeout(resolveCall,650);return}setTimeout(callerTurn,700)}
+function callerTurn(){
+  if(S.dead||!S.inCall)return;
+  const c=S.caller;c.turns++;
+  for(const k in S.cd)if(S.cd[k]>0)S.cd[k]--;
+  let line,stupid=false,dmg=0;
+  if(c.stun>0){
+    c.stun--;
+    line={t:c.boss?'♪ (The music is on hold now. Listening to its own hold music. It looks confused.) ♪':'(On hold. You can hear them sighing at YOUR hold music.)'};
+  }else{
+    if(c.gimmick==='key'&&c.turns%4===0){const h=Math.round(c.maxHp*.08);c.hp=Math.min(c.maxHp,c.hp+h);A.transpose++;banner('♪ KEY CHANGE ♪');logMsg(`Smooth Sal modulates up a key and regains composure. +${h}`,'bad')}
+    line=nextLine(c);
+    if(Math.random()<(c.tough?.22:.15)){stupid=true;line={t:c.boss?pick(c.sc):c.tough&&Math.random()<.65?pick(STUMPERS):pick(STUPID)}}
+    dmg=ri(c.atk[0],c.atk[1]);
+    if(c.rage>0)dmg*=2;
+    if(stupid)dmg=Math.round(dmg*1.8);
+    if(c.phase===2)dmg=Math.round(dmg*.5);
+    if(performance.now()<S.muteUntil){dmg=0;logMsg('(Muted by Tech Support. Their words cannot reach you.)','good')}
+  }
+  if(c.rage>0)c.rage--;
+  setLine(line,stupid);
+  if(dmg>0){hurt(dmg);floatAt('#speech','-'+dmg,'bad')}
+  if(stupid&&!S.dead){glitch();logMsg('🧠 BRAIN SHORT-CIRCUIT. ×1.8 damage.','bad')}
+  if(S.dead)return;
+  S.busy=false;render();
+}
+function dmgCaller(d){
+  const c=S.caller;if(d<=0)return;c.hp=Math.max(0,c.hp-d);floatAt('#resbar','-'+d,'hit');
+  if(c.gimmick==='phases'&&c.hp>0){
+    const r=c.hp/c.maxHp;
+    if(c.phase===1&&r<=.66){c.phase=2;c.pi=0;setTrack('final2');banner('...it\'s beautiful');logMsg('The Song is... beautiful now? The music heals. Everything is softer.','good')}
+    if(c.phase===2&&r<=.33){c.phase=3;c.pi=0;setTrack('final3');banner('NOPE.');logMsg('It\'s annoying again. Faster. Worse. Loops hurt ×1.3.','bad')}
+  }
+}
+function hurt(d,quiet){
+  if(d<=0||S.dead)return;d=Math.round(d);S.pat=Math.max(0,S.pat-d);S.lastHurt=d;
+  if(!quiet){shake();sfx.hit();vib(d>=10?70:35);floatAt('#patW','-'+d,'bad')}
+  render();if(S.pat<=0)die();
+}
+function heal(d){S.pat=Math.min(S.maxPat,S.pat+d);floatAt('#patW','+'+d,'good');render()}
+function addCombo(n){S.combo=Math.min(10,S.combo+n);S.st.best=Math.max(S.st.best,S.combo);sfx.combo(S.combo)}
+function breakCombo(){if(S.combo>=3)floatAt('#combo','COMBO BROKEN','bad');S.combo=0}
+function musicLoop(){
+  const c=S.caller,F=FLOORS[S.floor];let d=F.hold+(c&&c.boss?2:0);
+  if(c&&c.gimmick==='stack'){c.stacks++;d+=2*c.stacks}
+  if(c&&c.phase===3)d=Math.round(d*1.3);
+  d=Math.max(1,Math.round(d*(1-.25*S.nc)));S.st.loops++;sfx.loop();
+  if(c&&c.phase===2){heal(6);logMsg('♪ The Song loops. It is gorgeous. +6 patience ♪','good');return}
+  banner('♪ THE MUSIC LOOPS ♪');
+  hurt(d,true);shake();vib(60);floatAt('#loopbarW','-'+d+' ♪','bad');
+  logMsg(`♪ The hold music loops. −${d} patience`+(c&&c.stacks?` (stack ×${c.stacks})`:''),'bad');
+}
+
+/* ---------------- KEYPAD ---------------- */
+function flashKey(k){const b=document.querySelector(`.key[data-k="${CSS.escape(k)}"]`);if(b){b.classList.add('down');setTimeout(()=>b.classList.remove('down'),120)}}
+function press(k){
+  audioInit();sfx.dtmf(k);flashKey(k);
+  if(k==='*'){manual();return}
+  if(!canAct())return;
+  const c=S.caller;
+  if(S.cd[k]>0){logMsg(`${keyName(k)} is busy for ${S.cd[k]} more turn${S.cd[k]>1?'s':''}.`);sfx.buzz();return}
+  if(['5','6','7'].includes(k)&&S.once[k]){logMsg(`${keyName(k)} already took your call this time. Once per call.`);sfx.buzz();return}
+  if(k==='#'&&S.combo<2){logMsg('# POUND needs at least 2 combo to unload.');sfx.buzz();return}
+  if(k==='0'){hangup();return}
+  S.busy=true;renderOpts();
+  const correct=c.dept&&+k===c.dept;
+  switch(k){
+    case '1':S.loopT-=6;resync();S.cd[k]=3;logMsg('BILLING put you in their queue: the hold music rewinds 6 seconds.');break;
+    case '2':S.muteUntil=performance.now()+5000;S.cd[k]=4;logMsg('TECH SUPPORT has them. Music and caller muted for 5 seconds.','good');break;
+    case '3':S.kpi+=12;S.cd[k]=3;if(correct)logMsg('SALES: they actually wanted an upsell! +12 KPI','good');else{c.rage=Math.max(c.rage,2);logMsg('SALES pitched them an upgrade. +12 KPI. They are now RAGING.','bad')}break;
+    case '4':{const d=Math.max(4,Math.round(S.lastHurt*1.5));dmgCaller(d);S.cd[k]=3;logMsg(`RETURNS sent their last insult back to sender. ${d} damage.`)}break;
+    case '5':S.once[k]=1;heal(12);S.combo=Math.floor(S.combo/2);logMsg('HR reminds you to "take care of yourself." +12 patience, combo halved.');break;
+    case '6':S.once[k]=1;S.kpi+=20;S.busy=false;musicLoop();if(S.dead)return;S.busy=true;logMsg('LEGAL: "Please hold." The music plays AT you. +20 KPI (billable).');break;
+    case '7':S.once[k]=1;heal(6);logMsg('FACILITIES delivers a small ficus. It is nice. +6 patience.','good');break;
+    case '8':S.cd[k]=3;if(Math.random()<.5){dmgCaller(20);logMsg('THE VOID answers. The caller hears something. 20 damage.','good')}else{hurt(10);logMsg('THE VOID answers. It knows your name. −10 patience.','bad')}break;
+    case '9':S.cd[k]=3;if(Math.random()<.5){c.stun=Math.max(c.stun,1);logMsg('JOKE LINE: they laughed! Stunned for a turn.','good')}else{hurt(4);logMsg('JOKE LINE: they did not get it. −4 patience.')}break;
+    case '#':{const d=S.combo*7;dmgCaller(d);logMsg(`# POUND! Unloaded a ×${S.combo} combo for ${d} damage.`,'good');banner('# POUND ×'+S.combo);S.combo=0;sfx.good()}break;
+  }
+  if(S.dead)return;
+  if(correct){const d=Math.round(22*mult()*(c.tough?1.25:1));dmgCaller(d);addCombo(2);S.st.correct++;banner(c.tough?'★ SAW RIGHT THROUGH IT!':'CORRECT TRANSFER!');logMsg(c.tough?`They never needed what they said. ${DEPT[k]} it is! ${d} damage, +2 combo`:`Correct transfer to ${DEPT[k]}! ${d} damage, +2 combo`,'good');sfx.good()}
+  else if(['1','2','3','4'].includes(k)&&!c.boss&&c.dept){/* wrong dept: just the effect */}
+  endTurn();
+}
+const keyName=k=>({1:'BILLING',2:'TECH',3:'SALES',4:'RETURNS',5:'HR',6:'LEGAL',7:'FACILITIES',8:'THE VOID',9:'JOKE LINE','#':'POUND'}[k]||k);
+function hangup(){
+  const c=S.caller;S.busy=true;renderOpts();S.st.hangups++;
+  hurt(25);if(S.dead)return;
+  if(Math.random()<.5){
+    sfx.dial();
+    if(c.boss){const d=Math.round(c.maxHp*.2);dmgCaller(d);logMsg(`CLICK. The line drops... and the music calls right back. Weaker. −${d}`,'good')}
+    else{c.hungUp=true;c.hp=0;S.combo=0;logMsg('CLICK. Dial tone. Sweet, sweet dial tone. (No KPI for this one.)','good')}
+  }else{logMsg('You slam 0. The line refuses to drop. The music swells.','bad');sfx.buzz()}
+  endTurn();
+}
+function lineBtn(id){
+  audioInit();sfx.tap();
+  if(id==='spkr'){A.on=!A.on;LIFE.sound=A.on;saveLife();if(A.master)A.master.gain.setTargetAtTime(A.on?.85:0,A.ctx.currentTime,.05);render();return}
+  if(!canAct())return;const c=S.caller;
+  if(id==='hold'){
+    if(S.combo<3){logMsg('HOLD needs 3 combo. Chain some good replies first.');sfx.buzz();return}
+    S.busy=true;S.combo-=3;c.stun=2;banner('ON HOLD');logMsg('You put THEM on hold. Stunned for 2 turns. Enjoy the music, pal.','good');endTurn();
+  }else if(id==='esc'){
+    if(S.combo<6){logMsg('ESCALATE needs 6 combo.');sfx.buzz();return}
+    S.busy=true;S.combo-=6;S.escalated=true;S.escCount++;
+    const m=document.createElement('div');m.className='mgr';m.textContent='👔';document.body.appendChild(m);setTimeout(()=>m.remove(),1250);
+    const d=c.boss?Math.round(c.maxHp*.35):c.hp;dmgCaller(d);sfx.win();
+    logMsg(`MANAGER DEB joins the call: "I'll take it from here." ${d} damage.`,'good');endTurn();
+  }else if(id==='ball'){
+    if(S.balls<1){logMsg('Out of stress balls. Buy more in the break room.');sfx.buzz();return}
+    S.balls--;S.concern++;heal(30);sfx.squeak();logMsg('*squeak squeak* +30 patience. '+CONCERN[Math.min(S.concern,CONCERN.length)-1]);render();
+  }
+}
+
+/* ---------------- BETWEEN CALLS ---------------- */
+function resolveCall(){
+  if(S.dead)return;
+  const c=S.caller;S.inCall=false;S.busy=true;S.st.calls++;sfx.win();
+  let reward=c.hungUp?0:c.boss?40+S.floor*15:12+S.floor*4+Math.min(S.combo,10)+(c.tough?15:0);
+  if(c.tough&&!c.hungUp)S.st.tough++;
+  S.kpi+=reward;S.opts=[];render();
+  banner(c.boss?'BOSS RESOLVED':'CALL RESOLVED');
+  setTimeout(()=>{
+    if(c.boss){if(S.floor===FLOORS.length-1)return ending();S.floor++;S.callNum=0;LIFE.best=Math.max(LIFE.best,S.floor+1);saveLife()}
+    else S.callNum++;
+    breakRoom(reward,c);
+  },1100);
+}
+const SHOP=[
+  {id:'coffee',name:'Vending Machine Coffee',desc:'Restore 35 patience. Tastes like a Tuesday.',cost:()=>12,ok:()=>S.pat<S.maxPat,buy:()=>{S.pat=Math.min(S.maxPat,S.pat+35)}},
+  {id:'ball',name:'Stress Ball',desc:'+1 charge. Squeeze any time for +30 patience. Free action. Coworkers will notice.',cost:()=>15,ok:()=>true,buy:()=>{S.balls++}},
+  {id:'headset',name:'Better Headset',desc:'+20 max patience (and +20 right now).',cost:()=>30+S.headsetLv*15,ok:()=>S.headsetLv<4,buy:()=>{S.headsetLv++;S.maxPat+=20;S.pat+=20}},
+  {id:'nc',name:'Noise-Canceling Headphones',desc:'−25% hold-music damage per level (max 3).',cost:()=>35+S.nc*20,ok:()=>S.nc<3,buy:()=>{S.nc++}},
+  {id:'lanyard',name:'Lucky Lanyard',desc:'+10% success on RISKY replies (max 2).',cost:()=>40,ok:()=>S.lanyard<2,buy:()=>{S.lanyard++}},
+];
+function breakRoom(reward,c){
+  const healAmt=Math.min(25,S.maxPat-S.pat);S.pat+=healAmt;S.combo=0;render();
+  const F=FLOORS[S.floor],nextBoss=S.callNum>=F.regs;
+  const draw=()=>{
+    ov(`<div class="memo"><div class="hd"><span>BREAK ROOM</span><span>${esc(F.name)}</span></div>
+      <h2>${c.boss?'You survived '+esc(c.genre)+'.':'Call resolved.'}</h2>
+      <p class="sub">${c.hungUp?'You hung up on them. No KPI. No regrets.':'+'+reward+' KPI.'} You take a deep breath: +${healAmt} patience. The silence is unbelievable.</p>
+      <div class="row" style="align-items:center"><span>Patience <b>${Math.ceil(S.pat)}/${S.maxPat}</b></span><span class="kpis">KPI ${S.kpi}</span></div>
+      <div class="shop">${SHOP.map(it=>{const can=it.ok(),cost=it.cost(),aff=S.kpi>=cost;return`<div class="item"><div><b>${it.name}</b><span>${it.desc}</span></div><button data-buy="${it.id}" ${(!can||!aff)?'disabled':''}>${can?cost+' KPI':'MAXED'}</button></div>`}).join('')}</div>
+      <div class="rumor">${esc(pick(RUMORS))}</div>
+      <button class="btn" data-go="next">${nextBoss?'☎ LINE 1 IS FLASHING RED…':'☎ TAKE NEXT CALL'}</button></div>`);
+    $('#ov').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=SHOP.find(x=>x.id===b.dataset.buy),cost=it.cost();if(S.kpi<cost||!it.ok())return;S.kpi-=cost;it.buy();sfx.tone(1200,.08,'triangle',.12);render();draw()});
+    $('#ov').querySelector('[data-go=next]').onclick=()=>{audioInit();if(nextBoss)bossIntro();else{closeOv();startCall()}};
+  };
+  draw();
+}
+function bossIntro(){
+  const F=FLOORS[S.floor],B=BOSSES[F.boss];sfx.ring();setTimeout(()=>sfx.ring(),1300);
+  ov(`<div class="memo"><div class="hd"><span>INCOMING · LINE 1</span><span>${esc(F.name)}</span></div>
+    <div class="stamp">${B.boss===undefined&&F.boss===2?'FINAL':'BOSS'}</div>
+    <p class="sub" style="margin-top:14px">${esc(B.tag)}</p><h1 style="font-size:46px">${esc(B.name)}</h1>
+    <p>${B.intro}</p><p class="sub">Resolution needed: ${B.hp}</p>
+    <button class="btn" data-go="ans">☎ ANSWER</button></div>`);
+  $('#ov').querySelector('[data-go=ans]').onclick=()=>{audioInit();closeOv();startCall()};
+}
+function die(){
+  if(S.dead)return;S.dead=true;S.inCall=false;S.busy=true;S.opts=[];
+  A.paused=true;sfx.dial();LIFE.quits++;saveLife();render();
+  const c=S.caller;
+  setTimeout(()=>{
+    ov(`<div class="memo"><div class="hd"><span>LETTER OF RESIGNATION</span><span>EFFECTIVE IMMEDIATELY</span></div>
+      <div class="stamp">I QUIT</div>
+      <p style="margin-top:22px">To Whom It May Concern (no one),</p>
+      <p>I am writing to inform you that my patience has reached zero. I have taken off the headset. I am walking out into the sunlight.</p>
+      <p>${c?'The last thing I heard was '+esc(c.name)+', over '+esc(TRACKNAME[S.track]||'the hold music')+'.':''} It is still playing in my head.</p>
+      <div class="stat"><span>Floor reached</span><b>${S.floor+1}</b></div>
+      <div class="stat"><span>Calls resolved</span><b>${S.st.calls}</b></div>
+      <div class="stat"><span>Hold-music loops endured</span><b>${S.st.loops}</b></div>
+      <div class="stat"><span>Best combo</span><b>×${S.st.best}</b></div>
+      <div class="stat"><span>Correct transfers</span><b>${S.st.correct}</b></div>
+      <div class="stat"><span>★ Tough callers resolved</span><b>${S.st.tough}</b></div>
+      <div class="stat"><span>Coworker concern</span><b>${'●'.repeat(Math.min(S.concern,6))||'none'}</b></div>
+      <p>Sincerely,<br><span class="sig">— You</span></p>
+      <button class="btn" data-go="again">GET A NEW JOB (IT'S THIS JOB)</button></div>`);
+    $('#ov').querySelector('[data-go=again]').onclick=()=>{audioInit();restart()};
+  },900);
+}
+function ending(){
+  S.inCall=false;A.paused=true;LIFE.wins++;const secret=!S.escalated;if(secret)LIFE.secret++;saveLife();
+  if(secret){
+    ov(`<div class="memo"><div class="hd"><span>★ LEGENDARY ENDING ★</span><span>NEVER ESCALATED</span></div>
+      <div class="stamp" style="border-color:#2c7c70;color:#2c7c70">HUMAN</div>
+      <h1 style="font-size:40px;margin-top:22px">TRANSFERRED TO THE RIGHT DEPARTMENT</h1>
+      <p>The music stops. Not loops. <i>Stops.</i></p>
+      <p>There is a click. A breath. Then a voice — warm, unhurried, unmistakably a person:</p>
+      <p><b>"Hi, this is Pat. I'm so sorry about the wait. Let me fix that for you right now."</b></p>
+      <p>Pat fixes it. It takes forty seconds. You don't remember what you originally called about. You don't have to.</p>
+      <p>You hang up. Outside, a bird is singing. It is not looping.</p>
+      ${endStats()}
+      <button class="btn" data-go="again">CLOCK IN AGAIN</button></div>`);
+  }else{
+    ov(`<div class="memo"><div class="hd"><span>SHIFT COMPLETE</span><span>THE QUEUE RESETS</span></div>
+      <div class="stamp">SURVIVED</div>
+      <h1 style="font-size:46px;margin-top:22px">YOU BEAT THE SONG</h1>
+      <p>The Song fades. The line goes quiet. Your monitor blinks: <b>QUEUE: 1 CALLER WAITING.</b></p>
+      <p>Somewhere, a pan flute inhales.</p>
+      <p class="sub">You called a manager ${S.escCount} time${S.escCount===1?'':'s'}. They say if you clear the whole queue without ever escalating, something else happens…</p>
+      ${endStats()}
+      <button class="btn" data-go="again">CLOCK IN AGAIN</button></div>`);
+  }
+  $('#ov').querySelector('[data-go=again]').onclick=()=>{audioInit();restart()};
+}
+const endStats=()=>`<div class="stat"><span>Calls resolved</span><b>${S.st.calls}</b></div><div class="stat"><span>Loops endured</span><b>${S.st.loops}</b></div><div class="stat"><span>Best combo</span><b>×${S.st.best}</b></div><div class="stat"><span>★ Tough callers resolved</span><b>${S.st.tough}</b></div><div class="stat"><span>Final KPI</span><b>${S.kpi}</b></div>`;
+function restart(){newRun();LIFE.runs++;saveLife();closeOv();startCall()}
+
+/* ---------------- OVERLAYS ---------------- */
+function ov(html){const o=$('#ov');o.innerHTML=html;o.classList.add('show');o.scrollTop=0;S.paused=true}
+function closeOv(){$('#ov').classList.remove('show');S.paused=false}
+function manual(){
+  const wasCall=S.inCall;
+  ov(`<div class="memo"><div class="hd"><span>OPERATOR MANUAL</span><span>REV. 2600</span></div>
+    <h2>How to survive the queue</h2>
+    <ul class="how">
+      <li><b>Reply bubbles:</b> <span style="color:var(--safe)">SAFE</span> (+1 combo, −1 patience) · <span style="color:var(--risky)">RISKY</span> (big hit +2 combo, or RAGE: double damage 2 turns) · <span style="color:var(--wild)">WILD</span> (anything).</li>
+      <li><b>The ♪ bar:</b> when the hold music loops, you lose patience. Noise-canceling helps.</li>
+      <li><b>Correct transfer:</b> dial the department that matches the caller's problem for a big hit.</li>
+      <li><b>★ TOUGH callers</b> (floors 2–3) say one thing and need another. Listen before you dial. They hit harder and ask brain-busters, but pay more KPI.</li>
+      <li><b>1 BILLING</b> rewind music 6s · <b>2 TECH</b> mute 5s · <b>3 SALES</b> +KPI, enrages · <b>4 RETURNS</b> reflect last hit ×1.5</li>
+      <li><b>5 HR</b> +12, halves combo · <b>6 LEGAL</b> +20 KPI, triggers a loop · <b>7 FACILITIES</b> +6 · (5–7 once per call)</li>
+      <li><b>8 THE VOID</b> 50/50 · <b>9 JOKE LINE</b> 50% stun · <b>0 HANG UP</b> −25 patience, 50% works · <b># POUND</b> combo × 7 damage</li>
+      <li><b>HOLD</b> (red, 3 combo) stuns 2 turns · <b>MANAGER</b> (6 combo) huge hit · <b>STRESS BALL</b> +30, free.</li>
+      <li>Patience hits zero → you quit. Start over. Your phone's back gesture opens this manual (and pauses).</li>
+    </ul>
+    <button class="btn alt" data-go="close">BACK TO THE PHONES</button></div>`);
+  $('#ov').querySelector('[data-go=close]').onclick=()=>{closeOv();if(!wasCall&&!S.caller)title()};
+}
+function title(){
+  ov(`<div class="memo"><div class="hd"><span>INTEROFFICE MEMO</span><span>RE: YOUR NEW POSITION</span></div>
+    <div class="stamp">URGENT</div>
+    <h1>HOLD<br><em>LINE</em></h1>
+    <p class="sub">a phone-call roguelike · ${CALLERS.length+TOUGH.length} callers on file</p>
+    <p>Congratulations! You are a customer service agent trapped in an infinite hold-music dungeon.</p>
+    <p>Your <b>patience</b> is your health. Every call is a fight. Every floor ends in a hold-music boss. When patience hits zero, you quit — and start over from the lobby.</p>
+    <ul class="how">
+      <li>Pick from 3 reply bubbles: safe, risky, wild.</li>
+      <li>Dial departments on the keypad. Match the caller's problem for a CORRECT TRANSFER.</li>
+      <li>Chain good replies to charge HOLD and MANAGER.</li>
+      <li>From floor 2, ★ TOUGH callers lie about what's wrong.</li>
+      <li>Watch the ♪ bar. When it fills, the music loops. It hurts.</li>
+    </ul>
+    <p class="sub">Sound recommended. Press * any time for the manual.</p>
+    <button class="btn" data-go="start">☎ PICK UP THE RECEIVER</button>
+    <div class="life">Shifts: ${LIFE.runs} · Quit: ${LIFE.quits} · Best floor: ${LIFE.best} · Cleared: ${LIFE.wins}${LIFE.secret?' · ★ A human picked up':''}</div></div>`);
+  $('#ov').querySelector('[data-go=start]').onclick=()=>{audioInit();LIFE.runs++;saveLife();closeOv();startCall()};
+}
+
+/* ---------------- LOOP ---------------- */
+let lastT=performance.now();
+function tick(t){
+  const dt=Math.min(.1,(t-lastT)/1000);lastT=t;
+  const live=S.inCall&&!S.dead&&!S.paused&&!document.hidden;
+  if(live){
+    const muted=t<S.muteUntil;
+    if(!muted){S.loopT+=dt;if(S.loopT>=S.loopLen){S.loopT-=S.loopLen;musicLoop()}}
+    const silent=muted||S.loopT<0;
+    if(silent!==A.paused){A.paused=silent;if(!silent)resync()}
+    const p=clamp(S.loopT/S.loopLen,0,1);$('#loopbar').style.width=(p*100)+'%';
+    $('#loopbarW').classList.toggle('hot',p>.75);
+    $('#loopsec').textContent=muted?'MUTED '+((S.muteUntil-t)/1000).toFixed(1)+'s':S.loopT<0?'BILLING QUEUE':(S.loopLen-S.loopT).toFixed(1)+'s';
+    if(muted&&Math.random()<.05)render();
+  }else A.paused=true;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+document.addEventListener('visibilitychange',()=>{if(!A.ctx)return;if(document.hidden)A.ctx.suspend().catch(()=>{});else A.ctx.resume().catch(()=>{})});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
+  if($('#ov').classList.contains('show')){if(k==='enter'||k===' '){const b=$('#ov .btn');if(b){e.preventDefault();b.click()}}return}
+  if('0123456789*#'.includes(k)&&k.length===1){press(k);return}
+  if(k==='q'||k==='a')respond(0);else if(k==='w'||k==='s')respond(1);else if(k==='e'||k==='d')respond(2);
+  else if(k==='h')lineBtn('hold');else if(k==='m')lineBtn('esc');else if(k==='b')lineBtn('ball');
+});
+/* ---------------- ANDROID APP HOOKS ---------------- */
+window.onNativeBack=()=>{
+  const o=$('#ov');
+  if(o.classList.contains('show')){const b=o.querySelector('[data-go=close]');if(b){b.click();return true}return !o.querySelector('[data-go=start]')}
+  if(S.inCall&&!S.dead){manual();return true}
+  return false;
+};
+window.onNativePause=()=>{if(S.inCall&&!S.dead&&!$('#ov').classList.contains('show'))manual();if(A.ctx)A.ctx.suspend().catch(()=>{})};
+window.onNativeResume=()=>{if(A.ctx)A.ctx.resume().catch(()=>{})};
+render();title();
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body>
+</html>

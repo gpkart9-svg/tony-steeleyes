@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quarter Past Par</title>
+<meta name="description" content="Arcade bar golf: pull a thumb back and flick."><meta name="theme-color" content="#8fd0f2">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Quarter Past Par"><meta name="format-detection" content="telephone=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light;--ink:#12304a;--red:#ff4a2b;--card:#ffffff;--t:max(10px,env(safe-area-inset-top,0px));--b:max(12px,env(safe-area-inset-bottom,0px))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#8fd0f2;color:var(--ink);font:600 18px/1.3 Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+h1,h2,p{margin:0}button,input{font:inherit;color:inherit;border:0;background:none;padding:0}button{cursor:pointer;touch-action:manipulation}button:focus-visible{outline:4px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
+.btn{min-height:58px;padding:6px 18px;border-radius:16px;background:var(--card);font-weight:800;font-size:20px;line-height:1.1;box-shadow:0 5px 0 rgba(18,48,74,.30)}.btn:active,.ico:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(18,48,74,.3)}.main{background:var(--red);color:#fff}
+.ico{width:50px;height:50px;border-radius:16px;background:var(--card);display:grid;place-items:center;box-shadow:0 4px 0 rgba(18,48,74,.30);flex:none}.ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="The course. Pull down and flick up to swing. Drag sideways to aim."></canvas>
+<style>
+#home{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:var(--t) 20px calc(var(--b) + 8px);pointer-events:none}#home>*{pointer-events:auto}
+#home .top{width:100%;max-width:560px;display:flex;justify-content:space-between}
+#home h1{font:400 clamp(46px,15.500vw,92px)/.92 "Bungee Inline",Bungee,Impact,sans-serif;color:#fff;text-align:center;margin-top:12px;text-shadow:0 4px 0 var(--red),0 8px 0 var(--ink)}
+#home .go{margin-top:auto;width:100%;max-width:440px;display:grid;grid-template-columns:1fr 1fr;gap:12px}#home .go .btn:first-child{grid-column:1/-1;min-height:74px;font-size:25px}
+</style>
+<section id="home"><div class="top"><button class="ico" data-snd aria-label="Sound"></button></div><h1>Quarter<br>Past Par</h1><div class="go"><button class="btn main" id="gPlay">Drop a quarter</button><button class="btn" id="gPass">Pass the phone</button><button class="btn" id="gPrac">Practice a hole</button><button class="btn" id="gHow">How to swing</button><button class="btn" id="gTop">High scores</button></div></section>
+<style>
+#play{position:fixed;inset:0;pointer-events:none}#play button{pointer-events:auto}
+#hud{position:absolute;left:12px;right:12px;top:var(--t);display:flex;gap:10px;align-items:flex-start;max-width:620px;margin:auto}
+#info{flex:1;background:var(--card);border-radius:16px;min-height:50px;padding:6px 14px 7px;box-shadow:0 4px 0 rgba(18,48,74,.30);line-height:1.12}#info b{font-weight:800;font-size:19px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#info span{font-size:16px}
+#wind{width:62px;height:62px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;position:relative;flex:none;box-shadow:0 4px 0 rgba(18,48,74,.30)}#wind b{font-weight:800;font-size:19px;line-height:1}#wind i{position:absolute;inset:0}#wind i::before{content:"";position:absolute;left:50%;top:3px;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom:12px solid #ffd23f}
+#map{position:absolute;right:12px;top:calc(var(--t) + 74px);width:70px;border-radius:14px;box-shadow:0 4px 0 rgba(18,48,74,.30);background:#2f7a3c;display:block}
+#pin{position:absolute;left:0;top:0;background:var(--ink);color:#fff;border-radius:10px;padding:2px 10px 3px;font-weight:800;font-size:18px;white-space:nowrap;opacity:0}
+#pow{position:absolute;left:0;top:0;font:400 38px/1 Bungee,sans-serif;color:#fff;text-shadow:0 3px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink);opacity:0;white-space:nowrap}#pow.hot{color:#ffb01f}
+#clubs{position:absolute;left:12px;right:12px;bottom:var(--b);display:grid;grid-template-columns:58px 1fr 58px;gap:10px;max-width:420px;margin:auto}#clubs .btn{padding:0;font-size:30px}#clubs div{background:var(--card);border-radius:16px;box-shadow:0 5px 0 rgba(18,48,74,.30);display:grid;place-content:center;text-align:center;line-height:1.1}#clubs b{font-weight:800;font-size:21px}#clubs span{font-size:16px}
+#tip{position:absolute;left:16px;right:16px;bottom:calc(var(--b) + 72px);margin:auto;max-width:420px;text-align:center;color:#fff;background:var(--ink);border-radius:16px;padding:9px 16px 11px;font-size:18px;line-height:1.28;opacity:0;transition:opacity .25s;text-wrap:balance}#tip.on{opacity:1}
+.big{position:fixed;left:0;right:0;top:27%;text-align:center;font:400 44px/1 Bungee,sans-serif;color:#fff;pointer-events:none;text-shadow:0 4px 0 var(--red),0 8px 0 var(--ink);text-wrap:balance;padding:0 14px}.big small{display:block;font:800 22px/1.2 Barlow,sans-serif;margin-top:16px;text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink)}
+</style>
+<section id="play" hidden><div id="hud"><button class="ico" id="menu" aria-label="Menu"><svg viewBox="0 0 32 32"><path d="M7 10h18M7 16h18M7 22h18"/></svg></button><div id="info"><b id="iA"></b><span id="iB"></span></div><div id="wind"><i></i><b>0</b></div></div><canvas id="map" width="140" height="300"></canvas><div id="pin"></div><div id="pow"></div><p id="tip" aria-live="polite"></p><div id="clubs"><button class="btn" id="cLess" aria-label="Shorter club">−</button><div><b id="cN"></b><span id="cD"></span></div><button class="btn" id="cMore" aria-label="Longer club">+</button></div></section>
+<style>
+#shade{position:fixed;inset:0;background:rgba(18,48,74,.5);display:grid;place-items:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s}#shade.on{opacity:1;pointer-events:auto}
+#sheet{width:100%;max-width:460px;max-height:100%;overflow-y:auto;background:var(--card);border-radius:26px;padding:24px 18px 20px;display:grid;gap:14px;text-align:center}
+#sheet h2{font:400 32px/1.05 Bungee,sans-serif;text-wrap:balance}#sheet p{font-size:19px;text-wrap:balance}#sheet .btn:not(.main){background:#dcecf5}#sheet .row{display:grid;gap:11px}#sheet .row.two{grid-template-columns:1fr 1fr}
+.card{border-collapse:collapse;width:100%;table-layout:fixed;font-size:17px;font-weight:600}.card th,.card td{padding:7px 0;border-bottom:2px solid #dcecf5;font-weight:600}.card th:first-child,.card td:first-child{text-align:left;width:19%;white-space:nowrap;overflow:hidden}.card .t{font-weight:800}.card td i{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px}.card .u{background:var(--red);color:#fff;border-radius:50%}.card .o{border:2px solid var(--ink)}
+.hs{display:grid;gap:2px;font-size:21px}.hs div{display:grid;grid-template-columns:36px 1fr auto;gap:10px;text-align:left;padding:7px 10px;border-radius:12px}.hs div.me{background:#ffe3a6}.hs b{font:400 21px/1.3 Bungee,sans-serif}
+.ini{display:flex;justify-content:center;gap:12px}.ini div{display:grid;gap:6px;justify-items:center}.ini button{width:66px;height:46px;border-radius:12px;background:#dcecf5;font-size:22px;font-weight:800}.ini b{font:400 52px/1 Bungee,sans-serif}
+.pk{display:grid;gap:9px}.pk .btn{display:grid;grid-template-columns:44px 1fr auto;text-align:left;align-items:center;font-size:19px;min-height:54px}.pk b{font:400 22px/1 Bungee,sans-serif}.pk span{font-weight:600;font-size:16px}
+.how{display:grid;gap:12px;text-align:left}.how p{text-wrap:wrap;font-weight:500}.how b{font-weight:800}
+</style>
+<div id="shade"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<script src="three.min.js"></script>
+<script src="engine.js"></script>
+<script src="kit.js"></script>
+<script src="world.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body>
+</html>
