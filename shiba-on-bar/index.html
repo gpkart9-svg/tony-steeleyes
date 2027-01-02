@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shiba on Bar</title>
+<meta name="description" content="A 3D barista game. Make real coffee drinks from behind a Shiba Inu, step by step or by heart.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shiba on Bar">
+<meta name="theme-color" content="#1a100b">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="lib/fonts.css">
+<style>
+:root{--ink:#26130a;--paper:#fff4e2;--paper2:#f4e2c4;--red:#c3202b;--red2:#8f1420;--sage:#7f9150;--bar:#2a160d;--bar2:#40251a;--gold:#f0b548;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a100b;color:var(--paper);font:500 16px/1.35 "M PLUS Rounded 1c",system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:"Dela Gothic One",sans-serif;font-weight:400;margin:0;line-height:1.05}
+.col{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,500px);padding:0 10px}
+[hidden]{display:none!important}
+/* ticket and coach */
+#top{top:calc(8px + var(--t));pointer-events:none;z-index:3}#top>*{pointer-events:auto}
+#ticket{display:flex;align-items:center;gap:10px;background:var(--paper);color:var(--ink);border-radius:12px 12px 0 0;padding:8px 8px 7px 14px}
+#ticket .n{flex:1}#ticket h2{font-size:19px}#ticket small{font-weight:800;font-size:13px;color:var(--red)}
+#mbtn{width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--paper);display:grid;place-items:center;flex:none}
+#coach{display:block;width:100%;text-align:left;background:var(--red);color:#fff;padding:9px 14px 10px;border-radius:0 0 12px 12px;position:relative}
+#coach b{display:block;font-weight:800;font-size:18px;line-height:1.2}#coach span{display:block;font-size:15px;margin-top:3px}#coach em{display:block;font-style:normal;font-size:13.5px;opacity:.86;margin-top:5px;padding-top:5px;border-top:1px solid #ffffff40}
+#coach .pr{position:absolute;left:0;bottom:0;height:4px;background:var(--gold);border-radius:0 2px 2px 12px;transition:width .3s}
+#coach.list{background:var(--bar2)}#coach.exp{background:var(--ink);color:var(--paper2)}
+#list{display:flex;flex-wrap:wrap;gap:4px 6px}#list i{font-style:normal;font-size:14px;font-weight:800;padding:2px 9px;border-radius:20px;background:#ffffff1c}#list i.d{background:var(--sage);color:#fff}
+#cupv{position:absolute;right:16px;top:calc(100% + 8px);width:74px;height:112px;pointer-events:none}
+#toast{position:absolute;left:10px;right:100px;top:calc(100% + 10px);pointer-events:none}#toast div{display:inline-block;background:var(--paper);color:var(--ink);font-weight:800;font-size:15px;padding:7px 13px;border-radius:4px 16px 16px 16px;animation:pop .22s}
+#toast div.bad{background:var(--ink);color:var(--gold)}#toast div.ok{background:var(--sage);color:#fff}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+/* controls */
+#bot{bottom:0;padding:0;z-index:3}
+#go{display:block;margin:0 auto 8px;background:var(--gold);color:var(--ink);font-weight:800;font-size:17px;padding:11px 22px;border-radius:30px;box-shadow:0 4px 14px #0007;animation:nud 1.3s infinite}
+@keyframes nud{50%{transform:translateY(-4px)}}
+#panel{background:var(--bar);border-radius:20px 20px 0 0;padding:12px 12px 8px;min-height:176px}
+#strip{display:flex;gap:6px;overflow-x:auto;background:var(--bar);padding:4px 12px calc(10px + var(--b));scrollbar-width:none;touch-action:pan-x}#strip::-webkit-scrollbar{display:none}
+#strip button{flex:none;height:44px;padding:0 14px;border-radius:12px;background:var(--bar2);font-weight:800;font-size:14px;color:#e9cfae;position:relative}
+#strip button.on{background:var(--paper);color:var(--ink)}#strip button.nx{box-shadow:inset 0 0 0 3px var(--gold);color:var(--gold)}#strip button.on.nx{color:var(--ink)}
+.g{display:grid;gap:8px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.row{display:flex;gap:8px}.row>*{flex:1}
+.k{min-height:56px;border-radius:14px;background:var(--paper);color:var(--ink);font-weight:800;font-size:15px;line-height:1.1;padding:6px 8px;position:relative;overflow:hidden;touch-action:none;box-shadow:0 4px 0 #0006;display:flex;align-items:center;justify-content:center;text-align:center;gap:7px}
+.k:active,.k.dn{transform:translateY(3px);box-shadow:0 1px 0 #0006}
+.k u{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px #0003}.k s{text-decoration:none;position:absolute;right:5px;top:4px;background:var(--red);color:#fff;border-radius:10px;font-size:12px;padding:1px 7px}
+.k.r s{background:var(--ink)}.k .f{position:absolute;left:0;bottom:0;height:6px;background:var(--red);width:0}
+.k.r{background:var(--red);color:#fff}.k.sg{background:var(--sage);color:#fff}.k.dk{background:var(--bar2);color:var(--paper2)}.k.sel{box-shadow:inset 0 0 0 4px var(--red),0 4px 0 #0006}.k.hi{animation:hi 1.1s infinite}
+@keyframes hi{50%{box-shadow:0 0 0 4px var(--gold),0 4px 0 #0006}}
+.k.big{min-height:74px;font-size:19px;font-family:"Dela Gothic One",sans-serif;font-weight:400}.k:disabled{opacity:.38}
+.gau{margin-bottom:10px}.gau p{margin:0 0 5px;display:flex;justify-content:space-between;font-weight:800;font-size:15px}.gau p b{font-size:19px;line-height:1;font-variant-numeric:tabular-nums}
+.gau>div{height:20px;border-radius:10px;background:#120805;position:relative;overflow:hidden}.gau .v{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#e9a24a,#f6cf7c);border-radius:10px 3px 3px 10px;width:0}.gau .z{position:absolute;top:0;bottom:0;background:#9fc45a80;border-inline:3px solid #c6ea7c}
+.pad{height:112px;border-radius:16px;background:var(--paper);color:var(--ink);position:relative;touch-action:none;overflow:hidden;font-weight:800;text-align:center;display:grid;place-items:center}
+.pad .h,.pad .l{position:absolute;left:0;right:0;height:50%;display:grid;place-items:center;font-size:17px}.pad .h{top:0;background:var(--paper2)}.pad .l{bottom:0;background:#e2b98a}.pad.hi .h{background:var(--gold)}.pad.lo .l{background:var(--red);color:#fff}
+.hint{font-size:14px;color:#e2c5a2;margin:8px 2px 0}
+/* sheets */
+#sheet{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;pointer-events:none}
+.sh{pointer-events:auto;width:min(100%,500px);background:var(--paper);color:var(--ink);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + var(--b));max-height:calc(94% - var(--t));overflow-y:auto;touch-action:pan-y;box-shadow:0 -10px 40px #0008}
+.sh h2{font-size:25px;margin-bottom:4px}.sh h3{font-size:17px;margin:16px 0 8px}.sh p{margin:0 0 10px}
+.ttl{position:fixed;top:calc(22px + var(--t));left:0;right:0;text-align:center;pointer-events:none;text-shadow:0 3px 22px #000a}.ttl h1{font-size:clamp(44px,14vw,66px);line-height:.95;color:var(--paper)}.ttl p{margin:8px 0 0;font-weight:800;font-size:16px}
+.seg{display:flex;background:var(--paper2);border-radius:14px;padding:4px;gap:4px;margin:10px 0}.seg button{flex:1;height:46px;border-radius:11px;font-weight:800}.seg button.on{background:var(--ink);color:var(--paper)}
+.sub{font-size:14.5px;color:#6b4630}.main{width:100%;height:62px;border-radius:16px;background:var(--red);color:#fff;font:400 21px "Dela Gothic One",sans-serif;box-shadow:0 5px 0 var(--red2)}.main:active{transform:translateY(4px);box-shadow:0 1px 0 var(--red2)}
+.alt{height:50px;border-radius:14px;background:var(--ink);color:var(--paper);font-weight:800;font-size:15px}.lt{background:var(--paper2);color:var(--ink)}
+.dr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 4px;border-bottom:1px solid #26130a24}.dr b{display:block;font-weight:800;line-height:1.15}.dr small{font-size:13.5px;color:#6b4630;display:block}
+.pw{letter-spacing:2px;white-space:nowrap}.pw svg{width:19px;height:19px;fill:#26130a2b}.pw svg.y{fill:var(--red)}.big .pw svg,.pw.big svg{width:40px;height:40px}
+.it{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px dashed #26130a30;font-size:15px;line-height:1.25}.it b{font-weight:800}.it span{color:#6b4630}.it i{width:18px;height:18px;border-radius:50%;margin-top:1px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}.bars>div{background:var(--paper2);border-radius:14px;padding:10px 12px;font-weight:800;font-size:14px}.bars b{display:block;font:400 30px/1.1 "Dela Gothic One"}
+.sw{display:flex;flex-wrap:wrap;gap:8px}.sw button{border-radius:12px;background:var(--paper2);padding:7px 11px 7px 8px;min-height:44px;display:flex;align-items:center;gap:7px;font-weight:800;font-size:14px}.sw button i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px #0002}.sw button.on{box-shadow:inset 0 0 0 3px var(--red)}.sw small{color:var(--red);font-weight:800}
+.tg{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;border-bottom:1px solid #26130a24;font-weight:800;text-align:left}.tg i{font-style:normal;background:var(--ink);color:var(--paper);border-radius:20px;padding:4px 14px;font-size:14px}.tg i.off{background:var(--paper2);color:#6b4630}
+table{border-collapse:collapse;width:100%;font-size:14.5px}td,th{padding:6px 4px;border-bottom:1px solid #26130a24;text-align:center;font-weight:800}td:first-child,th:first-child{text-align:left}
+#load{position:fixed;inset:0;z-index:9;background:#1a100b;display:grid;place-items:center;text-align:center;transition:opacity .6s}#load h1{font-size:50px}#load div div{height:8px;width:220px;background:#40251a;border-radius:4px;margin:18px auto;overflow:hidden}#load i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+@media(min-aspect-ratio:1/1){.col{left:auto;right:16px;transform:none;width:min(44%,460px)}#sheet{align-items:flex-start;padding-left:16px}.sh{width:min(46%,480px)}.ttl{left:16px;right:auto;width:min(46%,480px)}#cupv{right:auto;left:-86px;top:0}#toast{left:10px;right:10px}}
+@media(max-height:700px){#coach em{display:none}#panel{min-height:150px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Kohi the Shiba behind the coffee bar"></canvas>
+<div id="top" class="col" hidden>
+  <div id="ticket"><div class="n"><h2 id="tn"></h2><small id="tc"></small></div><button id="mbtn" aria-label="Pause and recipe"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M3 5h16M3 11h16M3 17h16"/></svg></button></div>
+  <button id="coach"></button><div id="toast" role="status" aria-live="polite"></div><canvas id="cupv" width="148" height="224" aria-hidden="true"></canvas>
+</div>
+<div id="bot" class="col" hidden><button id="go" hidden></button><div id="panel"></div><div id="strip"></div></div>
+<div id="sheet"></div>
+<div id="load"><div><h1>Shiba on Bar</h1><div><i id="lb"></i></div><span id="lt">Brushing the Shiba</span></div></div>
+<script src="lib/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/shiba.js"></script>
+<script src="js/bar.js"></script>
+<script src="js/game.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
